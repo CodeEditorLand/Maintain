@@ -1,7 +1,7 @@
 //! # Test::Validate::Support::Generator::Mulberry32: Deterministic seeded Mulberry32 pseudo-random generator.
 
 /// Deterministic seeded Mulberry32 pseudo-random generator.
-pub(crate) fn Fn(Seed:u32) -> impl FnMut() -> f64 {
+pub(crate) fn Fn(Seed: u32) -> impl FnMut() -> f64 {
 	let mut State = Seed;
 
 	move || {

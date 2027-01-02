@@ -2,16 +2,21 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Wire) -> Option<&'static str>`: the `Common::IPC::Channel::Route::Tier`
-//!   capability whose prefix governs the wire (exact prefix, else the longest
-//!   matching prefix for bare camelCase wires).
+//! - `Fn(Wire) -> Option<&'static str>`: the
+//!   `Common::IPC::Channel::Route::Tier` capability whose prefix governs the
+//!   wire (exact prefix, else the longest matching prefix for bare camelCase
+//!   wires).
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project::SurfaceDescriptor::Classify`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Classify`; the
+//!   parent module owns the shared contract.
 
 /// The tier capability whose Route::Tier prefix governs one IPC wire, if any.
-pub(in crate::Transport::Project::SurfaceDescriptor) fn Fn(Wire: &str) -> Option<&'static str> {
+pub(in crate::Transport::Project::SurfaceDescriptor) fn Fn(
+	Wire: &str,
+) -> Option<&'static str> {
 	let Prefix = Wire
 		.split(|Each: char| Each == ':' || Each == '.')
 		.next()

@@ -10,11 +10,7 @@
 //! - Dispatch only; the generator crate owns its work.
 
 /// Run one codegen verb and return whether any artefact changed.
-pub(crate) fn Fn(
-	Root: &Path,
-
-	DryRun: bool,
-) -> ErrorResultType<bool> {
+pub(crate) fn Fn(Root: &Path, DryRun: bool) -> ErrorResultType<bool> {
 	::CodegenLanguageFeatureSurface::LanguageFeatureSurface::Fn::Fn(
 		Root, DryRun,
 	)

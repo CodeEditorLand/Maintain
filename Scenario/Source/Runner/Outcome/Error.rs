@@ -15,5 +15,4 @@ pub(in crate::Runner) fn Fn(Text: String) -> Outcome {
 	Outcome { Status: Status::Error, Detail: None, Error: Some(Text) }
 }
 
-use crate::Model::Status;
-use crate::Runner::Outcome::Struct as Outcome;
+use crate::{Model::Status, Runner::Outcome::Struct as Outcome};

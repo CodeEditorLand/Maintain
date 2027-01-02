@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Render one capability document from the descriptor policy and required webview permissions.
+//! - `Fn`: Render one capability document from the descriptor policy and
+//!   required webview permissions.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Render one capability document from the descriptor policy and required
 /// webview permissions.
@@ -40,5 +42,7 @@ pub fn Fn(
 
 use bbtree::unsync::BBTreeSet;
 
-use crate::Tools::TauriSurface::Descriptor::CapabilityPolicy::Struct as CapabilityPolicy;
-use crate::Tools::TauriSurface::Surface::Capability::Struct as Capability;
+use crate::Tools::TauriSurface::{
+	Descriptor::CapabilityPolicy::Struct as CapabilityPolicy,
+	Surface::Capability::Struct as Capability,
+};

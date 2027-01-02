@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Render the typed Rust table compiled into Mountain from the same facts as the generated TOML/JSON artefacts.
+//! - `Fn`: Render the typed Rust table compiled into Mountain from the same
+//!   facts as the generated TOML/JSON artefacts.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Render the typed Rust table compiled into Mountain from the same facts as
 /// the generated TOML/JSON artefacts.

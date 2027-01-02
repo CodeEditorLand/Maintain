@@ -13,10 +13,7 @@
 impl Struct {
 	/// Wraps this Run_Result row as one canonical Container row.
 	pub fn As_Container(&self) -> Type {
-		Type::From_Body(
-			String::from("ScenarioRun_Result"),
-			self.clone(),
-		)
+		Type::From_Body(String::from("ScenarioRun_Result"), self.clone())
 	}
 }
 

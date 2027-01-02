@@ -41,7 +41,10 @@ fn Build_Projects_Package_Prune_Invalidated_And_Budgets() {
 	assert!(Report.Package.is_none());
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value::Fn(&Report, "reuse.package-misses"),
+		crate::Performance::Metrics::Budget::Value::Fn(
+			&Report,
+			"reuse.package-misses"
+		),
 		Some(0)
 	);
 
@@ -52,33 +55,46 @@ fn Build_Projects_Package_Prune_Invalidated_And_Budgets() {
 	let JSONL = Render_JSONL(&Report);
 
 	assert!(
-		JSONL
-			.lines()
-			.any(|Each| Each.contains("\"kind\":\"package-prune\""))
+		JSONL.lines().any(|Each| Each.contains("\"kind\":\"package-prune\""))
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value::Fn(&Report, "package.prune-pruned"),
+		crate::Performance::Metrics::Budget::Value::Fn(
+			&Report,
+			"package.prune-pruned"
+		),
 		Some(2)
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value::Fn(&Report, "package.prune-corrupt"),
+		crate::Performance::Metrics::Budget::Value::Fn(
+			&Report,
+			"package.prune-corrupt"
+		),
 		Some(1)
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value::Fn(&Report, "package.prune-failed"),
+		crate::Performance::Metrics::Budget::Value::Fn(
+			&Report,
+			"package.prune-failed"
+		),
 		Some(0)
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value::Fn(&Report, "package.prune-reclaimed-bytes"),
+		crate::Performance::Metrics::Budget::Value::Fn(
+			&Report,
+			"package.prune-reclaimed-bytes"
+		),
 		Some(4096)
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value::Fn(&Report, "package.prune-invalidated"),
+		crate::Performance::Metrics::Budget::Value::Fn(
+			&Report,
+			"package.prune-invalidated"
+		),
 		Some(2)
 	);
 
@@ -86,10 +102,19 @@ fn Build_Projects_Package_Prune_Invalidated_And_Budgets() {
 
 	assert!(Empty.Package_Prune.is_none());
 
-	assert_eq!(crate::Performance::Metrics::Budget::Value::Fn(&Empty, "package.prune-pruned"), None);
+	assert_eq!(
+		crate::Performance::Metrics::Budget::Value::Fn(
+			&Empty,
+			"package.prune-pruned"
+		),
+		None
+	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value::Fn(&Empty, "package.prune-invalidated"),
+		crate::Performance::Metrics::Budget::Value::Fn(
+			&Empty,
+			"package.prune-invalidated"
+		),
 		None
 	);
 
@@ -100,8 +125,9 @@ fn Build_Projects_Package_Prune_Invalidated_And_Budgets() {
 	assert_eq!(JSON["schema"], "Land.PackageCachePrune/1");
 }
 
-use crate::Performance::Metrics::Build::Fn as Build;
-use crate::Performance::Metrics::Render::JSON::Fn as Render_JSON;
-use crate::Performance::Metrics::Render::JSONL::Fn as Render_JSONL;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
-use crate::Performance::Metrics::Test::Record::Fn as Record;
+use crate::Performance::Metrics::{
+	Build::Fn as Build,
+	Render::{JSON::Fn as Render_JSON, JSONL::Fn as Render_JSONL},
+	Sample::Input::Struct as Sample,
+	Test::Record::Fn as Record,
+};

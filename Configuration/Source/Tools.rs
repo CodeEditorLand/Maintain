@@ -117,24 +117,29 @@ pub fn Fn(
 				crate::Tools::TauriSurface::Verb::Enum::Enum::Generate {
 					Check: true,
 				} => {
-					::Facts::Ensure::Check(&Root)
-						.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
+					::Facts::Ensure::Check(&Root).map_err(
+						::Generator::Runtime::Error::RuntimeErrorEnum::Refused,
+					)?;
 				},
 
 				crate::Tools::TauriSurface::Verb::Enum::Enum::Generate {
 					Check: false,
 				} => {
-					::Facts::Ensure::Auto(&Root)
-						.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
+					::Facts::Ensure::Auto(&Root).map_err(
+						::Generator::Runtime::Error::RuntimeErrorEnum::Refused,
+					)?;
 				},
 
 				_ => {
-					::Facts::Ensure::Check(&Root)
-						.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
+					::Facts::Ensure::Check(&Root).map_err(
+						::Generator::Runtime::Error::RuntimeErrorEnum::Refused,
+					)?;
 				},
 			}
 
-			match crate::Tools::TauriSurface::Operation::Run::Fn(&Root, Operation) {
+			match crate::Tools::TauriSurface::Operation::Run::Fn(
+				&Root, Operation,
+			) {
 				Ok(0) => Ok(()),
 
 				Ok(Code) => std::process::exit(Code),

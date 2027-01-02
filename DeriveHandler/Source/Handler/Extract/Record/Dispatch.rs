@@ -47,7 +47,8 @@ pub fn Pins(
 
 	Resolve: &dyn Fn(&str) -> Option<String>,
 ) -> Result<BBTreeMap<String, String>, String> {
-	let Vocabulary_Map = super::WireTable::Vocabulary(Vocabulary).unwrap_or_default();
+	let Vocabulary_Map =
+		super::WireTable::Vocabulary(Vocabulary).unwrap_or_default();
 
 	let File = syn::parse_file(Dispatcher_)
 		.map_err(|Why| format!("dispatcher parse: {Why}"))?;
@@ -146,7 +147,8 @@ fn Vocabulary_Key(
 
 	Index: usize,
 ) -> Option<String> {
-	if !matches!(&Tokens[Index], proc_macro2::TokenTree::Ident(Each) if Each == "Vocabulary") {
+	if !matches!(&Tokens[Index], proc_macro2::TokenTree::Ident(Each) if Each == "Vocabulary")
+	{
 		return None;
 	}
 

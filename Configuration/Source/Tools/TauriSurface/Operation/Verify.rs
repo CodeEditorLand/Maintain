@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Print the standalone `TauriSurface Verify` report and return its exit code.
+//! - `Fn`: Print the standalone `TauriSurface Verify` report and return its
+//!   exit code.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Print the standalone `TauriSurface Verify` report and return its exit code.
 pub(in crate::Tools::TauriSurface) fn Fn(Root: &std::path::Path) -> i32 {

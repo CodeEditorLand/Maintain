@@ -6,6 +6,7 @@
 fn Constructors_Record_Pass_File_And_State() {
 	let Target = crate::Target::Struct {
 		Path: PathBuf::from("Source/Main.rs"),
+
 		Kind: crate::Kind::FormatKindEnum::Rust,
 	};
 

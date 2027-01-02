@@ -198,7 +198,9 @@ pub fn Collect(LandRoot: &Path) -> ErrorResultType<Value> {
 			Hosted::ExtensionManifest::Parse::Fn(&Directory_Name, &Manifest);
 
 		let Enabled =
-			Hosted::ExtensionCompatibility::Proposal::Declared_Proposals::Fn(&Parsed);
+			Hosted::ExtensionCompatibility::Proposal::Declared_Proposals::Fn(
+				&Parsed,
+			);
 
 		if Enabled.is_empty() {
 			continue;

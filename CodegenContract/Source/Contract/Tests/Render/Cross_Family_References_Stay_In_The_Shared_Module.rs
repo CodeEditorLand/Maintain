@@ -4,76 +4,76 @@
 #[test]
 fn Cross_Family_References_Stay_In_The_Shared_Module() {
 	let Shared_Field = Field {
-		Name:String::from("id"),
+		Name: String::from("id"),
 
-		Type:Primitive::Fn("string"),
+		Type: Primitive::Fn("string"),
 
-		Optional:false,
+		Optional: false,
 
-		Nullable:false,
+		Nullable: false,
 
-		Alias:Vec::new(),
+		Alias: Vec::new(),
 
-		Doc:String::new(),
+		Doc: String::new(),
 	};
 
 	let Output = Output {
-		Schema:String::from(Output_Schema),
+		Schema: String::from(Output_Schema),
 
-		Source_Digest:"0".repeat(64),
+		Source_Digest: "0".repeat(64),
 
-		Types:vec![
+		Types: vec![
 			Type_Def {
-				Name:String::from("SharedDTO"),
+				Name: String::from("SharedDTO"),
 
-				Contract:String::from("Alpha"),
+				Contract: String::from("Alpha"),
 
-				Kind:String::from("struct"),
+				Kind: String::from("struct"),
 
-				Doc:String::new(),
+				Doc: String::new(),
 
-				Pins:Vec::new(),
+				Pins: Vec::new(),
 
-				Fields:vec![Shared_Field],
+				Fields: vec![Shared_Field],
 
-				Items:Vec::new(),
+				Items: Vec::new(),
 			},
 			Type_Def {
-				Name:String::from("ConsumerDTO"),
+				Name: String::from("ConsumerDTO"),
 
-				Contract:String::from("Beta"),
+				Contract: String::from("Beta"),
 
-				Kind:String::from("struct"),
+				Kind: String::from("struct"),
 
-				Doc:String::new(),
+				Doc: String::new(),
 
-				Pins:Vec::new(),
+				Pins: Vec::new(),
 
-				Fields:vec![Field {
-					Name:String::from("shared"),
+				Fields: vec![Field {
+					Name: String::from("shared"),
 
-					Type:Type_Expr::Ref { Ref:String::from("SharedDTO") },
+					Type: Type_Expr::Ref { Ref: String::from("SharedDTO") },
 
-					Optional:false,
+					Optional: false,
 
-					Nullable:false,
+					Nullable: false,
 
-					Alias:Vec::new(),
+					Alias: Vec::new(),
 
-					Doc:String::new(),
+					Doc: String::new(),
 				}],
 
-				Items:Vec::new(),
+				Items: Vec::new(),
 			},
 		],
 
-		TypeScript_Path:String::from(Render::TypeScript_Path),
+		TypeScript_Path: String::from(Render::TypeScript_Path),
 
-		Rust_Path:String::from(Render::Rust_Path),
+		Rust_Path: String::from(Render::Rust_Path),
 
-		Checks:Vec::new(),
+		Checks: Vec::new(),
 
-		Problems:Vec::new(),
+		Problems: Vec::new(),
 	};
 
 	let Shared = Render::Shared_Names(&Output);
@@ -90,17 +90,20 @@ fn Cross_Family_References_Stay_In_The_Shared_Module() {
 
 	assert!(Shared_Module.contains("from \"./CodecRuntime.js\";"));
 
-	assert!(Shared_Module.contains(
-		"Define_Container_Codec<SharedDTOKind>(\"SharedDTO\", ["
-	));
+	assert!(
+		Shared_Module
+			.contains("Define_Container_Codec<SharedDTOKind>(\"SharedDTO\", [")
+	);
 
-	assert!(Shared_Module.contains(
-		"export type SharedDTO = Container<SharedDTOKind>;"
-	));
+	assert!(
+		Shared_Module
+			.contains("export type SharedDTO = Container<SharedDTOKind>;")
+	);
 
-	assert!(Shared_Module.contains(
-		"@codeeditorland/common/Target/Function/Container.js"
-	));
+	assert!(
+		Shared_Module
+			.contains("@codeeditorland/common/Target/Function/Container.js")
+	);
 
 	assert!(!Shared_Module.contains("const Wire"));
 
@@ -131,8 +134,8 @@ fn Cross_Family_References_Stay_In_The_Shared_Module() {
 	assert!(!Beta.contains("export interface SharedDTO"));
 }
 
-use crate::Contract::Model::{Field, Output, Output_Schema, Type_Def, Type_Expr};
-
-use crate::Contract::Render;
-
-use crate::Contract::Tests::Support::Primitive;
+use crate::Contract::{
+	Model::{Field, Output, Output_Schema, Type_Def, Type_Expr},
+	Render,
+	Tests::Support::Primitive,
+};

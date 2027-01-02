@@ -43,10 +43,7 @@ fn CacheLayoutAndGcCompactionBudgetsReadReport() {
 
 	assert_eq!(Value(&Report, "cache.gc-temps"), Some(3));
 
-	assert_eq!(
-		Value(&Report, "cache.compaction-reclaimed-bytes"),
-		Some(4096)
-	);
+	assert_eq!(Value(&Report, "cache.compaction-reclaimed-bytes"), Some(4096));
 
 	assert_eq!(Value(&Report, "cache.garbage-removed"), Some(4));
 
@@ -71,6 +68,8 @@ fn CacheLayoutAndGcCompactionBudgetsReadReport() {
 	assert_eq!(Value(&Empty, "cache.gc-pruned"), None);
 }
 
-use crate::Performance::Metrics::Budget::Value::Fn as Value;
-use crate::Performance::Metrics::Build::Fn as Build;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
+use crate::Performance::Metrics::{
+	Budget::Value::Fn as Value,
+	Build::Fn as Build,
+	Sample::Input::Struct as Sample,
+};

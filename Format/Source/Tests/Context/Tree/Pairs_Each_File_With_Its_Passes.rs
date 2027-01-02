@@ -4,14 +4,13 @@
 /// pass, adding the Markdown and line-ending passes beside the owning pass.
 #[test]
 fn Pairs_Each_File_With_Its_Passes() {
-	let Root = std::env::temp_dir().join(format!(
-		"Maintain-Format-Tests-Tree-{}",
-		std::process::id()
-	));
+	let Root = std::env::temp_dir()
+		.join(format!("Maintain-Format-Tests-Tree-{}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&Root);
 
-	std::fs::create_dir_all(&Root).expect("the temporary fixture directory is created");
+	std::fs::create_dir_all(&Root)
+		.expect("the temporary fixture directory is created");
 
 	let Write = |Relative: &str, Text: &str| {
 		let At = Root.join(Relative);
@@ -39,10 +38,7 @@ fn Pairs_Each_File_With_Its_Passes() {
 
 	Write("Target/Output.rs", "pub fn Fn() {}\n");
 
-	Write(
-		"Dependency/Vendor/Dependency/Fork/File.rs",
-		"pub fn Fn() {}\n",
-	);
+	Write("Dependency/Vendor/Dependency/Fork/File.rs", "pub fn Fn() {}\n");
 
 	let Targets =
 		crate::Context::Tree::Fn(&Root).expect("the fixture tree is walked");
@@ -54,18 +50,13 @@ fn Pairs_Each_File_With_Its_Passes() {
 			.replace('\\', "/")
 	};
 
-	let Seen: Vec<(String, crate::Kind::FormatKindEnum)> = Targets
-		.iter()
-		.map(|Each| (Relative(&Each.Path), Each.Kind))
-		.collect();
+	let Seen: Vec<(String, crate::Kind::FormatKindEnum)> =
+		Targets.iter().map(|Each| (Relative(&Each.Path), Each.Kind)).collect();
 
 	assert_eq!(
 		Seen,
 		vec![
-			(
-				String::from("Source/Main.rs"),
-				crate::Kind::FormatKindEnum::Rust
-			),
+			(String::from("Source/Main.rs"), crate::Kind::FormatKindEnum::Rust),
 			(
 				String::from("Source/Main.rs"),
 				crate::Kind::FormatKindEnum::Dos2Unix

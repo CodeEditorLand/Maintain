@@ -22,10 +22,8 @@ fn Rust_Chunk_Keeps_Every_Call_Under_The_Budget() {
 
 	assert_eq!(Calls[1], vec![Short.clone()]);
 
-	let Used: usize = Calls[1]
-		.iter()
-		.map(|At| At.display().to_string().len() + 3)
-		.sum();
+	let Used: usize =
+		Calls[1].iter().map(|At| At.display().to_string().len() + 3).sum();
 
 	assert!(Used <= Budget, "the next call stays inside the budget");
 

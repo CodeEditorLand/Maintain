@@ -3,7 +3,6 @@
 /// Walk applies ignore directories extensions and ignore predicate.
 #[test]
 fn walk_applies_ignore_directories_extensions_and_ignore_predicate() {
-
 	let Root = TestSupport::Scratch::Dir::Fn("land-validate", "walk");
 
 	let Cleanup = || {
@@ -26,19 +25,19 @@ fn walk_applies_ignore_directories_extensions_and_ignore_predicate() {
 
 	std::fs::write(Root.join("Target/Ignored.rs"), "").expect("write");
 
-	let Ignore = |Name:&str| Name == "Tests.rs";
+	let Ignore = |Name: &str| Name == "Tests.rs";
 
 	let Walk_Options = Repository::Walk_Options {
-		Extensions:Some(&[".rs"]),
+		Extensions: Some(&[".rs"]),
 
-		Ignore_Directories:&["Target"],
+		Ignore_Directories: &["Target"],
 
-		Ignore_File:Some(&Ignore),
+		Ignore_File: Some(&Ignore),
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 	};
 
-	let Found:Vec<String> =
+	let Found: Vec<String> =
 		Repository::Walk(&Root.join("Source"), &Walk_Options)
 			.iter()
 			.map(|Each| Repository::Relative_To(&Root, Each))
@@ -52,10 +51,8 @@ fn walk_applies_ignore_directories_extensions_and_ignore_predicate() {
 
 	assert_eq!(
 		Sorted,
-
 		vec![
 			String::from("Source/Keep.rs"),
-
 			String::from("Source/Nested/Also.rs")
 		]
 	);

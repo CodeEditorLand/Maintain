@@ -2,12 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: One deduplicated profile security surface: the parts of a projection that are shared by every profile with identical grants.
-//! - `Type`: the canonical `ProfileSurfaceKind` Container row; `As_Container` wraps the body.
+//! - `Struct`: One deduplicated profile security surface: the parts of a
+//!   projection that are shared by every profile with identical grants.
+//! - `Type`: the canonical `ProfileSurfaceKind` Container row; `As_Container`
+//!   wraps the body.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// One deduplicated profile security surface: the parts of a projection that
 /// are shared by every profile with identical grants.

@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Pool:&Pool, Row:&Value) -> String`: encode all 24 method-row fields in order as one bracketed positional tuple.
+//! - `Fn(Pool:&Pool, Row:&Value) -> String`: encode all 24 method-row fields in
+//!   order as one bracketed positional tuple.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Render::Pool::Row`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `CodegenMainThreadProtocol::MainThreadProtocol::Render::Pool::Row`; the
+//!   parent module owns the shared contract.
 
 /// Encode one method row as the positional value tuple.
 pub fn Fn(Pool: &Pool, Row: &Value) -> String {
@@ -45,4 +48,18 @@ pub fn Fn(Pool: &Pool, Row: &Value) -> String {
 
 use serde_json::Value;
 
-use crate::MainThreadProtocol::Render::Pool::{Field::RowField::Fn as Row_Field, Row::{Guard::Fn as Guard_Positional, Parameters::Fn as Parameters_Positional, Payload::Fn as Payload_Positional, Provider::Fn as Provider_Positional, Refresh::Fn as Refresh_Positional}, State::Struct as Pool, String::{ArrayPositional::Fn as String_Array_Positional, RowRef::Fn as Row_String_Ref}};
+use crate::MainThreadProtocol::Render::Pool::{
+	Field::RowField::Fn as Row_Field,
+	Row::{
+		Guard::Fn as Guard_Positional,
+		Parameters::Fn as Parameters_Positional,
+		Payload::Fn as Payload_Positional,
+		Provider::Fn as Provider_Positional,
+		Refresh::Fn as Refresh_Positional,
+	},
+	State::Struct as Pool,
+	String::{
+		ArrayPositional::Fn as String_Array_Positional,
+		RowRef::Fn as Row_String_Ref,
+	},
+};

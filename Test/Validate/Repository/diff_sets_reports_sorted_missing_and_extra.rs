@@ -3,7 +3,6 @@
 /// Diff sets reports sorted missing and extra.
 #[test]
 fn diff_sets_reports_sorted_missing_and_extra() {
-
 	let Expected =
 		vec![String::from("b"), String::from("a"), String::from("c")];
 

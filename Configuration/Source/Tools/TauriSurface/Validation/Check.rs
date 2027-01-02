@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Validate the whole repository and return the shared-harness report.
 ///

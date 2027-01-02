@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Canonical resolved feature set of every Land profile, in profile-name order: `(profile name, Cargo profile, sorted unique Mountain features)`.
+//! - `Fn`: Canonical resolved feature set of every Land profile, in
+//!   profile-name order: `(profile name, Cargo profile, sorted unique Mountain
+//!   features)`.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Canonical resolved feature set of every Land profile, in profile-name
 /// order: `(profile name, Cargo profile, sorted unique Mountain features)`.

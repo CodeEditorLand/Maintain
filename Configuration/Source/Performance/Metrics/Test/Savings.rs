@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Savings_Projections_Expose_Validate_Report_Keys`.
+//! - `Schema index`: declares
+//!   `Savings_Projections_Expose_Validate_Report_Keys`.
 //!
 //! ## Limits
 //!

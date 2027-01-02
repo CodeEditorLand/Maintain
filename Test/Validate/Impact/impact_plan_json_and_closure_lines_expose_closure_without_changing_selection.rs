@@ -1,9 +1,10 @@
 //! # Test::Validate::Impact::impact_plan_json_and_closure_lines_expose_closure_without_changing_selection: Impact plan JSON and closure lines expose closure without changing selection.
 
-/// Impact plan JSON and closure lines expose closure without changing selection.
+/// Impact plan JSON and closure lines expose closure without changing
+/// selection.
 #[test]
-fn impact_plan_json_and_closure_lines_expose_closure_without_changing_selection() {
-
+fn impact_plan_json_and_closure_lines_expose_closure_without_changing_selection()
+ {
 	let Root = Root();
 
 	let Changed = vec![String::from(
@@ -11,19 +12,19 @@ fn impact_plan_json_and_closure_lines_expose_closure_without_changing_selection(
 	)];
 
 	let Request = Select::Request {
-		Affected:Changed.clone(),
+		Affected: Changed.clone(),
 		..Select::Request::default()
 	};
 
 	let Plan = Select::Build(&Root, &Request).expect("plan");
 
-	let Equivalent =
-		Select::Build_With_Changed(&Root, &Request, Vec::new()).expect("equivalent plan");
+	let Equivalent = Select::Build_With_Changed(&Root, &Request, Vec::new())
+		.expect("equivalent plan");
 
 	assert_eq!(Plan, Equivalent);
 
-	let JSON =
-		LibraryMaintain::Validate::Impact::Plan_JSON(&Root, &Plan).expect("plan json");
+	let JSON = LibraryMaintain::Validate::Impact::Plan_JSON(&Root, &Plan)
+		.expect("plan json");
 
 	assert_eq!(JSON["schema"], "Land.ImpactSelection/1");
 
@@ -47,8 +48,8 @@ fn impact_plan_json_and_closure_lines_expose_closure_without_changing_selection(
 
 	assert_eq!(Stripped, Selection);
 
-	let Again =
-		LibraryMaintain::Validate::Impact::Plan_JSON(&Root, &Plan).expect("plan json again");
+	let Again = LibraryMaintain::Validate::Impact::Plan_JSON(&Root, &Plan)
+		.expect("plan json again");
 
 	assert_eq!(JSON, Again);
 

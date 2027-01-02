@@ -6,11 +6,10 @@
 //!   sources: `Common::IPC::Channel`'s `DefineChannels!` table and `Priority`
 //!   match (`Channel.rs`, `Priority/Priority.rs`), `Store::Foundation::
 //!   Vocabulary`'s `IPC` wire constants (`Vocabulary/` module tree), and the
-//!   compact
-//!   `FileRows::ROWS` / `DomainRows::ROWS` policy tables of the canonical
-//!   `IPC::CommandDescriptor` owner, plus the canonical routing projection
-//!   sources of Mountain `IPC::ReactorSchema` (`Canonical`, `Projection`,
-//!   `VSCodeDts`, `VSCodeAPI`, `EffectClaim`, `Reverse`).
+//!   compact `FileRows::ROWS` / `DomainRows::ROWS` policy tables of the
+//!   canonical `IPC::CommandDescriptor` owner, plus the canonical routing
+//!   projection sources of Mountain `IPC::ReactorSchema` (`Canonical`,
+//!   `Projection`, `VSCodeDts`, `VSCodeAPI`, `EffectClaim`, `Reverse`).
 //! - `Derive` parses those sources with `syn` (never pattern-matching source
 //!   text) and independently derives, for every authored row, the columns the
 //!   Mountain compile-time expansion produces: `wire` from `channel.AsStr()`,

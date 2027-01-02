@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Regex fallback for `generate_handler![...]` when `syn::parse_file` fails.
+//! - `Fn`: Regex fallback for `generate_handler![...]` when `syn::parse_file`
+//!   fails.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Regex fallback for `generate_handler![...]` when `syn::parse_file` fails.
 pub(in crate::Tools::TauriSurface) fn Fn(
@@ -129,5 +131,7 @@ pub(in crate::Tools::TauriSurface) fn Fn(
 	Ok(Commands)
 }
 
-use crate::Tools::TauriSurface::Command::Parse::Identifier::Fn as IsIdentifier;
-use crate::Tools::TauriSurface::Command::Row::HandlerEntry::Struct as HandlerEntry;
+use crate::Tools::TauriSurface::Command::{
+	Parse::Identifier::Fn as IsIdentifier,
+	Row::HandlerEntry::Struct as HandlerEntry,
+};

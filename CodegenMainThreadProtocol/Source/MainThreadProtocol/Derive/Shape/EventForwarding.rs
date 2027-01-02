@@ -2,20 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Event_Like:bool, Owner:&str, Has_Refresh:bool) -> String`: `None` for non-events, `RefreshRoute` with a refresh route, `RawOnly` for StockRenderer and `MountainAndSky` otherwise.
+//! - `Fn(Event_Like:bool, Owner:&str, Has_Refresh:bool) -> String`: `None` for
+//!   non-events, `RefreshRoute` with a refresh route, `RawOnly` for
+//!   StockRenderer and `MountainAndSky` otherwise.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Derive::Shape`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `CodegenMainThreadProtocol::MainThreadProtocol::Derive::Shape`; the parent
+//!   module owns the shared contract.
 
 /// Derive the event-forwarding decision for one method.
-pub fn Fn(
-	Event_Like: bool,
-
-	Owner: &str,
-
-	Has_Refresh: bool,
-) -> String {
+pub fn Fn(Event_Like: bool, Owner: &str, Has_Refresh: bool) -> String {
 	if !Event_Like {
 		return "None".to_string();
 	}
@@ -30,4 +28,3 @@ pub fn Fn(
 		"MountainAndSky".to_string()
 	}
 }
-

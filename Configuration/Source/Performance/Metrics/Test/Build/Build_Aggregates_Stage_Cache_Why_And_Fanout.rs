@@ -66,7 +66,9 @@ fn Build_Aggregates_Stage_Cache_Why_And_Fanout() {
 	assert_eq!(Report.Fanout.Runs, 3);
 }
 
-use crate::Performance::Metrics::Build::Fn as Build;
-use crate::Performance::Metrics::Report::Schema::Const as Schema;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
-use crate::Performance::Metrics::Test::Record::Fn as Record;
+use crate::Performance::Metrics::{
+	Build::Fn as Build,
+	Report::Schema::Const as Schema,
+	Sample::Input::Struct as Sample,
+	Test::Record::Fn as Record,
+};

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Schema index: declares the children `Derive`, `Permission`, `Scan`, `WalkFiles`; holds no definition of its own.
+//! - Schema index: declares the children `Derive`, `Permission`, `Scan`,
+//!   `WalkFiles`; holds no definition of its own.
 //! - Each child owns its own contract; the nameless leaf items (`Fn`, `Struct`,
 //!   `Enum`, `Const`, `Type`) are reached by their full path.
 //!
@@ -13,6 +14,9 @@
 //! Because: authored webview source scanning for required plugin permissions.
 
 pub mod Derive;
+
 pub mod Permission;
+
 pub mod Scan;
+
 pub mod WalkFiles;

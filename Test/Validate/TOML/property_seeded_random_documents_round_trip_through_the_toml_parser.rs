@@ -3,16 +3,15 @@
 /// Property seeded random documents round trip through the TOML parser.
 #[test]
 fn property_seeded_random_documents_round_trip_through_the_toml_parser() {
-
 	for Seed in [0x1u32, 0xC0FFEE, 0x5EED, 0xDEADBEEF, 0x12345678] {
 		let mut Random = Mulberry32(Seed);
 
 		for _ in 0..60 {
 			let Table_Count = RandomInt(&mut Random, 1, 4);
 
-			let mut Lines:Vec<String> = Vec::new();
+			let mut Lines: Vec<String> = Vec::new();
 
-			let mut Expected:Vec<(String, Vec<(String, toml::Value)>)> =
+			let mut Expected: Vec<(String, Vec<(String, toml::Value)>)> =
 				Vec::new();
 
 			for Table_Index in 0..Table_Count {
@@ -22,17 +21,14 @@ fn property_seeded_random_documents_round_trip_through_the_toml_parser() {
 
 				let Key_Count = RandomInt(&mut Random, 1, 5);
 
-				let mut Rows:Vec<(String, toml::Value)> = Vec::new();
+				let mut Rows: Vec<(String, toml::Value)> = Vec::new();
 
 				for Key_Index in 0..Key_Count {
 					let Key = format!(
 						"{}_{Key_Index}",
-
 						RandomWord(
 							&mut Random,
-
 							3,
-
 							"abcdefghijklmnopqrstuvwxyz"
 						)
 					);
@@ -43,7 +39,6 @@ fn property_seeded_random_documents_round_trip_through_the_toml_parser() {
 
 							Lines.push(format!(
 								"{Key} = {}",
-
 								Escape_Basic(&Text)
 							));
 
@@ -70,13 +65,12 @@ fn property_seeded_random_documents_round_trip_through_the_toml_parser() {
 						3 => {
 							let Count = RandomInt(&mut Random, 0, 4);
 
-							let Items:Vec<String> = (0..Count)
+							let Items: Vec<String> = (0..Count)
 								.map(|_| RandomTrickyString(&mut Random))
 								.collect();
 
 							Lines.push(format!(
 								"{Key} = [{}]",
-
 								Items
 									.iter()
 									.map(|Each| Escape_Basic(Each))
@@ -95,7 +89,7 @@ fn property_seeded_random_documents_round_trip_through_the_toml_parser() {
 						_ => {
 							let Count = RandomInt(&mut Random, 0, 4);
 
-							let Items:Vec<i64> = (0..Count)
+							let Items: Vec<i64> = (0..Count)
 								.map(|_| {
 									(RandomInt(&mut Random, 0, 100) as i64) - 50
 								})
@@ -103,7 +97,6 @@ fn property_seeded_random_documents_round_trip_through_the_toml_parser() {
 
 							Lines.push(format!(
 								"{Key} = [{}]",
-
 								Items
 									.iter()
 									.map(i64::to_string)
@@ -140,9 +133,7 @@ fn property_seeded_random_documents_round_trip_through_the_toml_parser() {
 				for (Key, Value) in Rows {
 					assert_eq!(
 						Table.get(Key),
-
 						Some(Value),
-
 						"{Table_Name}.{Key}\n{Text}"
 					);
 				}
@@ -153,8 +144,12 @@ fn property_seeded_random_documents_round_trip_through_the_toml_parser() {
 
 use ::ValidateModel::Parse;
 
-use crate::Support::Generator::Mulberry32::Fn as Mulberry32;
-use crate::Support::Generator::Random_Integer::Fn as RandomInt;
-use crate::Support::Generator::Random_Word::Fn as RandomWord;
-use crate::Support::Generator::Random_Tricky_String::Fn as RandomTrickyString;
-use crate::Support::TOML::Escape_Basic::Fn as Escape_Basic;
+use crate::Support::{
+	Generator::{
+		Mulberry32::Fn as Mulberry32,
+		Random_Integer::Fn as RandomInt,
+		Random_Tricky_String::Fn as RandomTrickyString,
+		Random_Word::Fn as RandomWord,
+	},
+	TOML::Escape_Basic::Fn as Escape_Basic,
+};

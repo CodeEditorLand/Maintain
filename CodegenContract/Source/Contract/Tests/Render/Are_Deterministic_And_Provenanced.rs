@@ -1,6 +1,7 @@
 //! # Contract::Tests::Render::Are_Deterministic_And_Provenanced: both renderers are deterministic, provenanced and emit the Container codec surface
 
-/// Both renderers are deterministic, provenanced and emit the Container codec surface.
+/// Both renderers are deterministic, provenanced and emit the Container codec
+/// surface.
 #[test]
 fn Renderers_Are_Deterministic_And_Provenanced() {
 	let Output = Sample_Output::Fn();
@@ -23,22 +24,19 @@ fn Renderers_Are_Deterministic_And_Provenanced() {
 
 	assert!(First_Runtime.contains("export function Define_Tuple_Codec<T>("));
 
-	assert!(
-		First_Runtime.contains("export function Define_Container_Codec<Subject extends Kind>(")
-	);
+	assert!(First_Runtime.contains(
+		"export function Define_Container_Codec<Subject extends Kind>("
+	));
+
+	assert!(First_Runtime.contains(
+		"export function Define_Tuple_Container_Codec<Subject extends Kind>("
+	));
 
 	assert!(
-		First_Runtime.contains(
-			"export function Define_Tuple_Container_Codec<Subject extends Kind>("
-		)
-	);
-
-	assert!(
-		First_Runtime.contains(
-			"type Container,"
-		) && First_Runtime.contains(
-			"@codeeditorland/common/Target/Function/Container.js"
-		)
+		First_Runtime.contains("type Container,")
+			&& First_Runtime.contains(
+				"@codeeditorland/common/Target/Function/Container.js"
+			)
 	);
 
 	assert!(First_Runtime.contains("ExpectRecord(Wire, Name)"));
@@ -108,9 +106,11 @@ fn Renderers_Are_Deterministic_And_Provenanced() {
 		"Define_Container_Codec<StatusBarEntryPayloadKind>(\"StatusBarEntryPayload\", ["
 	));
 
-	assert!(First_StatusBar.contains(
-		"export interface StatusBarEntryPayloadKind extends Kind"
-	));
+	assert!(
+		First_StatusBar.contains(
+			"export interface StatusBarEntryPayloadKind extends Kind"
+		)
+	);
 
 	assert!(First_StatusBar.contains(
 		"export type StatusBarEntryPayload = Container<StatusBarEntryPayloadKind>;"
@@ -120,9 +120,10 @@ fn Renderers_Are_Deterministic_And_Provenanced() {
 		"export const CreateStatusBarEntryPayload = (NoticeID: NoticeID, Body: StatusBarEntryPayloadBody"
 	));
 
-	assert!(First_StatusBar.contains(
-		"@codeeditorland/common/Target/Function/Container.js"
-	));
+	assert!(
+		First_StatusBar
+			.contains("@codeeditorland/common/Target/Function/Container.js")
+	);
 
 	assert!(
 		First_StatusBar.contains("[\"id\", 0, 0, [\"handle\", \"entryID\"]]")
@@ -159,9 +160,10 @@ fn Renderers_Are_Deterministic_And_Provenanced() {
 
 	assert!(First_SourceControl.contains("export const SCMGroupFeaturesCodec"));
 
-	assert!(First_SourceControl.contains(
-		"Define_Tuple_Container_Codec<SCMRawResourceKind>"
-	));
+	assert!(
+		First_SourceControl
+			.contains("Define_Tuple_Container_Codec<SCMRawResourceKind>")
+	);
 
 	assert!(First_SourceControl.contains("[() => SCMRawResourceCodec],"));
 
@@ -180,9 +182,7 @@ fn Renderers_Are_Deterministic_And_Provenanced() {
 		"export const StorageEntryDTOCodec: Codec<StorageEntryDTO> = Define_Container_Codec<StorageEntryDTOKind>(\"StorageEntryDTO\", ["
 	));
 
-	assert!(First_Storage.contains(
-		"export interface StorageEntryDTOBody"
-	));
+	assert!(First_Storage.contains("export interface StorageEntryDTOBody"));
 
 	assert!(First_Storage.contains("[\"value\", 1, 3]"));
 
@@ -305,6 +305,4 @@ fn Renderers_Are_Deterministic_And_Provenanced() {
 	));
 }
 
-use crate::Contract::Render;
-
-use crate::Contract::Tests::Support::Sample_Output;
+use crate::Contract::{Render, Tests::Support::Sample_Output};

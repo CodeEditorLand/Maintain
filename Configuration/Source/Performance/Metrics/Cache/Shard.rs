@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one shard's fact-cache compaction, garbage-collection and migration counters from `Hosted::Cache::Metrics::Shard_Snapshot`; `From<&Shard_Snapshot>` projects one snapshot.
+//! - `Struct`: one shard's fact-cache compaction, garbage-collection and
+//!   migration counters from `Hosted::Cache::Metrics::Shard_Snapshot`;
+//!   `From<&Shard_Snapshot>` projects one snapshot.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// One shard's fact-cache compaction, garbage-collection and migration counters
 /// from `Hosted::Cache::Metrics::Shard_Snapshot`.

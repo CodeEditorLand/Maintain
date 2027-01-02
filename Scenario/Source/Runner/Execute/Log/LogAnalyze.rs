@@ -13,7 +13,11 @@
 //!   shared contract.
 
 /// Analyze the located extension host log against expected counts.
-pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -> Outcome {
+pub(in crate::Runner) fn Fn(
+	Step: &Step,
+	Context: &Context,
+	State: &mut State,
+) -> Outcome {
 	let Summary = if let Some(Summary) = State.Summary.clone() {
 		Summary
 	} else {
@@ -26,8 +30,7 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 
 	let mut Mismatches: Vec<String> = Vec::new();
 
-	let Expect_Present =
-		Arg_Or(Step, Context, "expect_present", "true");
+	let Expect_Present = Arg_Or(Step, Context, "expect_present", "true");
 
 	if Expect_Present == "true" && !Summary.Present {
 		Mismatches.push(String::from("expected a present log"));
@@ -37,22 +40,17 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 		Mismatches.push(String::from("expected no log"));
 	}
 
-	let Compare =
-		|Key: &str, Actual: usize, Mismatches: &mut Vec<String>| {
-			if let Some(Expected) = Arg(Step, Context, Key) {
-				if Expected.parse::<usize>().ok() != Some(Actual) {
-					Mismatches.push(format!(
-						"{Key}: expected {Expected}, found {Actual}"
-					));
-				}
+	let Compare = |Key: &str, Actual: usize, Mismatches: &mut Vec<String>| {
+		if let Some(Expected) = Arg(Step, Context, Key) {
+			if Expected.parse::<usize>().ok() != Some(Actual) {
+				Mismatches.push(format!(
+					"{Key}: expected {Expected}, found {Actual}"
+				));
 			}
-		};
+		}
+	};
 
-	Compare(
-		"expect_error_lines",
-		Summary.Error_Line_Count,
-		&mut Mismatches,
-	);
+	Compare("expect_error_lines", Summary.Error_Line_Count, &mut Mismatches);
 
 	Compare(
 		"expect_failed_activations",
@@ -60,17 +58,12 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 		&mut Mismatches,
 	);
 
-	Compare(
-		"expect_git_errors",
-		Summary.Git_Error_Line_Count,
-		&mut Mismatches,
-	);
+	Compare("expect_git_errors", Summary.Git_Error_Line_Count, &mut Mismatches);
 
-	let Detail = serde_json::to_string(&Summary)
-		.unwrap_or_else(|_| String::from("{}"));
+	let Detail =
+		serde_json::to_string(&Summary).unwrap_or_else(|_| String::from("{}"));
 
-	let Summary_Value =
-		serde_json::to_value(&Summary).unwrap_or(Value::Null);
+	let Summary_Value = serde_json::to_value(&Summary).unwrap_or(Value::Null);
 
 	let Name = Arg_Or(Step, Context, "name", &Step.ID);
 
@@ -97,12 +90,16 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 
 use serde_json::Value;
 
-use crate::Model::Step;
-use crate::Runner::Context::Struct as Context;
-use crate::Runner::Outcome::Error::Fn as Error;
-use crate::Runner::Outcome::Struct as Outcome;
-use crate::Runner::State::Struct as State;
-use crate::Runner::Step::Assertion::Apply::Fn as Apply_Assertions;
-use crate::Runner::Step::Input::Argument::Fn as Arg;
-use crate::Runner::Step::Input::Argument_Or::Fn as Arg_Or;
-use crate::Runner::Step::Locate_Log::Fn as Locate_Log;
+use crate::{
+	Model::Step,
+	Runner::{
+		Context::Struct as Context,
+		Outcome::{Error::Fn as Error, Struct as Outcome},
+		State::Struct as State,
+		Step::{
+			Assertion::Apply::Fn as Apply_Assertions,
+			Input::{Argument::Fn as Arg, Argument_Or::Fn as Arg_Or},
+			Locate_Log::Fn as Locate_Log,
+		},
+	},
+};

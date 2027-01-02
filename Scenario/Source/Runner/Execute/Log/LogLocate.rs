@@ -12,7 +12,11 @@
 //!   shared contract.
 
 /// Locate the extension host log and record its summary.
-pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -> Outcome {
+pub(in crate::Runner) fn Fn(
+	Step: &Step,
+	Context: &Context,
+	State: &mut State,
+) -> Outcome {
 	match Locate_Log(Step, Context, State) {
 		Ok(Summary) => {
 			Pass(
@@ -25,10 +29,12 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 	}
 }
 
-use crate::Model::Step;
-use crate::Runner::Context::Struct as Context;
-use crate::Runner::Outcome::Error::Fn as Error;
-use crate::Runner::Outcome::Pass::Fn as Pass;
-use crate::Runner::Outcome::Struct as Outcome;
-use crate::Runner::State::Struct as State;
-use crate::Runner::Step::Locate_Log::Fn as Locate_Log;
+use crate::{
+	Model::Step,
+	Runner::{
+		Context::Struct as Context,
+		Outcome::{Error::Fn as Error, Pass::Fn as Pass, Struct as Outcome},
+		State::Struct as State,
+		Step::Locate_Log::Fn as Locate_Log,
+	},
+};

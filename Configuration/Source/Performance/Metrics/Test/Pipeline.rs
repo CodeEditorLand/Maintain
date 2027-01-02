@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Pipeline_Report_Projects_Stage_Status_Cache_Why_And_Savings`.
+//! - `Schema index`: declares
+//!   `Pipeline_Report_Projects_Stage_Status_Cache_Why_And_Savings`.
 //!
 //! ## Limits
 //!

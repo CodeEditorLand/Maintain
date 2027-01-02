@@ -3,11 +3,13 @@
 //! ## Contract
 //!
 //! - `Struct`: The read-only validation result for the whole repository.
-//! - `Type`: the canonical `ValidationKind` Container row; `As_Container` wraps the body.
+//! - `Type`: the canonical `ValidationKind` Container row; `As_Container` wraps
+//!   the body.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// The read-only validation result for the whole repository.
 #[derive(Debug, Clone, Default)]

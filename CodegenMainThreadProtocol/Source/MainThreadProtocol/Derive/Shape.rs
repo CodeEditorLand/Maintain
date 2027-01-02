@@ -2,14 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - `BareMethod::Fn`, `EventLike::Fn`, `WordParts::Fn`, `ShapeCore::Fn` and `ObjectKey::Fn`: derive the bare method name, event classification and dotted object key of a shape.
-//! - `SideEffect::Fn`, `EventForwarding::Fn` and `Guard::Fn`: derive the explicit side-effect, event-forwarding and ownership-guard contract values.
+//! - `BareMethod::Fn`, `EventLike::Fn`, `WordParts::Fn`, `ShapeCore::Fn` and
+//!   `ObjectKey::Fn`: derive the bare method name, event classification and
+//!   dotted object key of a shape.
+//! - `SideEffect::Fn`, `EventForwarding::Fn` and `Guard::Fn`: derive the
+//!   explicit side-effect, event-forwarding and ownership-guard contract
+//!   values.
 //!
 //! ## Limits
 //!
-//! - Pure field derivations only; `Rows::Fn` and `Validate::Fn` own applying and checking them.
+//! - Pure field derivations only; `Rows::Fn` and `Validate::Fn` own applying
+//!   and checking them.
 //!
-//! Schema index: `Shape` declares its children and owns no definition of its own.
+//! Schema index: `Shape` declares its children and owns no definition of its
+//! own.
 
 pub mod BareMethod;
 

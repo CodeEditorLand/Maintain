@@ -3,23 +3,19 @@
 /// Property strip comments preserves length and newline count.
 #[test]
 fn property_strip_comments_preserves_length_and_newline_count() {
-
 	let mut Random = Mulberry32(0x51C0DE);
 
 	for _ in 0..300 {
-		let mut Parts:Vec<String> = Vec::new();
+		let mut Parts: Vec<String> = Vec::new();
 
 		for _ in 0..RandomInt(&mut Random, 1, 12) {
 			match RandomInt(&mut Random, 0, 5) {
 				0 => {
 					Parts.push(format!(
 						"// {}",
-
 						RandomWord(
 							&mut Random,
-
 							8,
-
 							"abcdefghijklmnopqrstuvwxyz"
 						)
 					))
@@ -28,12 +24,9 @@ fn property_strip_comments_preserves_length_and_newline_count() {
 				1 => {
 					Parts.push(format!(
 						"/* {} */",
-
 						RandomWord(
 							&mut Random,
-
 							5,
-
 							"abcdefghijklmnopqrstuvwxyz"
 						)
 					))
@@ -42,20 +35,14 @@ fn property_strip_comments_preserves_length_and_newline_count() {
 				2 => {
 					Parts.push(format!(
 						"\"{}//{}\"",
-
 						RandomWord(
 							&mut Random,
-
 							5,
-
 							"abcdefghijklmnopqrstuvwxyz"
 						),
-
 						RandomWord(
 							&mut Random,
-
 							3,
-
 							"abcdefghijklmnopqrstuvwxyz"
 						)
 					))
@@ -68,9 +55,7 @@ fn property_strip_comments_preserves_length_and_newline_count() {
 				_ => {
 					Parts.push(RandomWord(
 						&mut Random,
-
 						6,
-
 						"abcdefghijklmnopqrstuvwxyz",
 					))
 				},
@@ -85,7 +70,6 @@ fn property_strip_comments_preserves_length_and_newline_count() {
 
 		assert_eq!(
 			Stripped.matches('\n').count(),
-
 			Source.matches('\n').count()
 		);
 	}
@@ -93,6 +77,8 @@ fn property_strip_comments_preserves_length_and_newline_count() {
 
 use ::ValidateModel::Parse;
 
-use crate::Support::Generator::Mulberry32::Fn as Mulberry32;
-use crate::Support::Generator::Random_Integer::Fn as RandomInt;
-use crate::Support::Generator::Random_Word::Fn as RandomWord;
+use crate::Support::Generator::{
+	Mulberry32::Fn as Mulberry32,
+	Random_Integer::Fn as RandomInt,
+	Random_Word::Fn as RandomWord,
+};

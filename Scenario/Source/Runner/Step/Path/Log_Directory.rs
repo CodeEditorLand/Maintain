@@ -37,6 +37,7 @@ pub(in crate::Runner) fn Fn(
 
 use std::path::PathBuf;
 
-use crate::ProductionParity;
-use crate::Runner::Context::Struct as Context;
-use crate::Runner::State::Struct as State;
+use crate::{
+	ProductionParity,
+	Runner::{Context::Struct as Context, State::Struct as State},
+};

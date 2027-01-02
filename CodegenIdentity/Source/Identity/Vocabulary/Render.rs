@@ -42,12 +42,12 @@
 //!   published to `Target/Knowledge.redb` by `Publish::Fn` (`Vocabulary =
 //!   ContextKey` with `Identifier`, `Member` and `Ordinal` columns); both the
 //!   atom set and those rows are derived from upstream facts (`Facts::Fn` reads
-//!   the contribution rows in `Target/Knowledge.redb` extracted from pinned
-//!   VS Code, never a hand-maintained key list). The contract is gate-verified
-//!   by `Element/Common/tests/ContextKey.test.ts` (count, uniqueness, sorted
+//!   the contribution rows in `Target/Knowledge.redb` extracted from pinned VS
+//!   Code, never a hand-maintained key list). The contract is gate-verified by
+//!   `Element/Common/tests/ContextKey.test.ts` (count, uniqueness, sorted
 //!   order, exact binary search including the trailing-space key,
-//!   Rust/TypeScript lockstep) and by `Maintain` `Shape_Exhaustiveness`
-//!   (every `CONTEXT_KEYS` entry resolves to a `SurfaceDescriptor` row).
+//!   Rust/TypeScript lockstep) and by `Maintain` `Shape_Exhaustiveness` (every
+//!   `CONTEXT_KEYS` entry resolves to a `SurfaceDescriptor` row).
 //!
 //! ## Limits
 //!

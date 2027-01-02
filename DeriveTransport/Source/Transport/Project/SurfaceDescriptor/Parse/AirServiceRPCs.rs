@@ -9,7 +9,9 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project::SurfaceDescriptor::Parse`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Parse`; the
+//!   parent module owns the shared contract.
 
 /// Parse the Air daemon gRPC service RPCs from the first-party proto source.
 ///

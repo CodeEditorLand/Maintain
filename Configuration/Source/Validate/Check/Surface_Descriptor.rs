@@ -4,8 +4,8 @@
 //!
 //! - Derives the canonical `Common::Notice::SurfaceDescriptor`
 //!   (`Notice<SurfaceKind>`) rows through `DeriveTransport::Transport::Fn` and
-//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Derive::Fn` and validates
-//!   every row body through `Common::Surface::Validate::Rows`.
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Derive::Fn` and
+//!   validates every row body through `Common::Surface::Validate::Rows`.
 //! - Reports the measurement summary (counts by
 //!   kind/pattern/family/owner/state/ implementation/verification, weighted
 //!   support score, Disabled separate from Missing/Stub) and requires every

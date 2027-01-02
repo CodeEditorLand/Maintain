@@ -22,16 +22,14 @@ fn Sorts_TypeScript_Object_In_Script_File() {
 
 	let Target = crate::Target::Struct {
 		Path: At.clone(),
+
 		Kind: crate::Kind::FormatKindEnum::Prettier,
 	};
 
 	let Expected =
 		Style::Keys::Collect::Transform_TypeScript::Fn(Original, &At);
 
-	assert_ne!(
-		Expected, Original,
-		"the fixture object keys are out of order"
-	);
+	assert_ne!(Expected, Original, "the fixture object keys are out of order");
 
 	let Changed = crate::Rule::Keys::TypeScript::Fn(&Target)
 		.expect("the TypeScript key rule reads the file");

@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: test selection and execution counts projected from `Test::Impact::Plan` and `Test::Impact::Summary`; `From_Plan`, `With_Release` and `With_Summary` project them.
+//! - `Struct`: test selection and execution counts projected from
+//!   `Test::Impact::Plan` and `Test::Impact::Summary`; `From_Plan`,
+//!   `With_Release` and `With_Summary` project them.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// Test selection and execution counts projected from `Test::Impact::Plan`
 /// and `Test::Impact::Summary`.

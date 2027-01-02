@@ -40,9 +40,8 @@
 //!   on a hit because the full `Runner::RunResult::Struct` is replayed.
 //! - `Owner` and stage telemetry: `Runner::Entry::Run::Fn` records one
 //!   `Maintain.Test` `Hosted::Stage::Record` per scenario run with cache
-//!   status, why-rebuilt,
-//!   wall time, success and digests so `Performance::Metrics` verification rows
-//!   include scenario outcomes.
+//!   status, why-rebuilt, wall time, success and digests so
+//!   `Performance::Metrics` verification rows include scenario outcomes.
 //! - `Active_Names(Land_Root) -> Vec<String>`: the manifest of active scenario
 //!   cache slots (`scenario:<ID>`): every built-in identifier from
 //!   `Scenario::Builtin::Identifiers()` plus every `.toml` scenario definition

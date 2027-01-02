@@ -3,64 +3,57 @@
 /// Provenance generated regen commands skip empty and preserve finding order.
 #[test]
 fn provenance_generated_regen_commands_skip_empty_and_preserve_finding_order() {
-
 	use Check::Provenance::{Generated_Finding, Generated_Scan};
 
 	let Scan = Generated_Scan {
-		Scanned:0,
+		Scanned: 0,
 
-		Findings:vec![
+		Findings: vec![
 			Generated_Finding {
-				Check:"generated-stale-path",
+				Check: "generated-stale-path",
 
-				Output:"Element/A.rs".to_string(),
+				Output: "Element/A.rs".to_string(),
 
-				Regen:"cargo run -q -p Maintain -- Codegen DTO",
+				Regen: "cargo run -q -p Maintain -- Codegen DTO",
 
-				Detail:String::new(),
+				Detail: String::new(),
 			},
-
 			Generated_Finding {
-				Check:"generated-stale-path",
+				Check: "generated-stale-path",
 
-				Output:"Element/B.rs".to_string(),
+				Output: "Element/B.rs".to_string(),
 
-				Regen:"",
+				Regen: "",
 
-				Detail:String::new(),
+				Detail: String::new(),
 			},
-
 			Generated_Finding {
-				Check:"generated-stale-path",
+				Check: "generated-stale-path",
 
-				Output:"Element/C.rs".to_string(),
+				Output: "Element/C.rs".to_string(),
 
-				Regen:"cargo run -q -p Maintain -- Codegen DTO",
+				Regen: "cargo run -q -p Maintain -- Codegen DTO",
 
-				Detail:String::new(),
+				Detail: String::new(),
 			},
-
 			Generated_Finding {
-				Check:"generated-stale-path",
+				Check: "generated-stale-path",
 
-				Output:"Element/D.rs".to_string(),
+				Output: "Element/D.rs".to_string(),
 
-				Regen:"cargo run -q -p Maintain -- Ownership",
+				Regen: "cargo run -q -p Maintain -- Ownership",
 
-				Detail:String::new(),
+				Detail: String::new(),
 			},
 		],
 	};
 
 	assert_eq!(
 		Scan.Regen_Commands(),
-
 		vec![
 			"cargo run -q -p Maintain -- Codegen DTO",
-
 			"cargo run -q -p Maintain -- Ownership",
 		],
-
 		"{Scan:?}"
 	);
 
@@ -68,11 +61,9 @@ fn provenance_generated_regen_commands_skip_empty_and_preserve_finding_order() {
 
 	assert_eq!(
 		Scan.Regen_Summary().as_deref(),
-
 		Some(
 			"cargo run -q -p Maintain -- Codegen DTO; cargo run -q -p Maintain -- Ownership"
 		),
-
 		"{Scan:?}"
 	);
 

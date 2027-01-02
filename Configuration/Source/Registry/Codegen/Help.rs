@@ -19,5 +19,4 @@ pub fn Fn() -> Vec<(&'static str, &'static str)> {
 	Rows.into_iter().map(|Each| (Each.Name, Each.Description)).collect()
 }
 
-use super::Verb;
-use super::Verbs;
+use super::{Verb, Verbs};

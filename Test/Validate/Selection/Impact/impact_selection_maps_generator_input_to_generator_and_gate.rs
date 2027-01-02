@@ -3,7 +3,6 @@
 /// Impact selection maps generator input to generator and gate.
 #[test]
 fn impact_selection_maps_generator_input_to_generator_and_gate() {
-
 	let Plan =
 		Impact(&["Element/Common/Configuration/Source/Endpoint/Table.rs"]);
 
@@ -14,21 +13,16 @@ fn impact_selection_maps_generator_input_to_generator_and_gate() {
 			Each.Name == "Maintain.Codegen.Endpoint"
 				&& Each.Reasons.iter().any(|Reason| {
 					Reason.contains("Endpoint/Table.rs")
-
 						&& Reason.contains("input")
 				})
 		}),
-
 		"{:?}",
-
 		Plan.Generators
 	);
 
 	assert!(
 		Plan.Gates.iter().any(|Each| Each.Name == "CodegenCheck"),
-
 		"{:?}",
-
 		Plan.Gates
 	);
 
@@ -40,9 +34,7 @@ fn impact_selection_maps_generator_input_to_generator_and_gate() {
 					.iter()
 					.any(|Reason| Reason.contains("Maintain.Codegen.Endpoint"))
 		}),
-
 		"{:?}",
-
 		Plan.Gates
 	);
 }

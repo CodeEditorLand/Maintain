@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Hosted::Stage::Budget::Evaluation) -> serde_json::Value`: additive JSON
-//!   projection of one stage budget evaluation.
+//! - `Fn(&Hosted::Stage::Budget::Evaluation) -> serde_json::Value`: additive
+//!   JSON projection of one stage budget evaluation.
 //!
 //! ## Limits
 //!

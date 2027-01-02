@@ -12,11 +12,11 @@ fn Invariants_Report_Errors() {
 	Broken.Schema = String::from("Wrong/1");
 
 	Broken.Checks.push(::Generator::Validate::CheckRow {
-		Check:String::from("Broken"),
+		Check: String::from("Broken"),
 
-		Detail:String::from("deliberate"),
+		Detail: String::from("deliberate"),
 
-		Level:String::from("error"),
+		Level: String::from("error"),
 	});
 
 	let Invariants = Render::Invariants(&Broken);
@@ -26,6 +26,4 @@ fn Invariants_Report_Errors() {
 	assert!(Invariants.iter().any(|Each| Each.ID == "Checks" && !Each.Ok));
 }
 
-use crate::Contract::Render;
-
-use crate::Contract::Tests::Support::Sample_Output;
+use crate::Contract::{Render, Tests::Support::Sample_Output};

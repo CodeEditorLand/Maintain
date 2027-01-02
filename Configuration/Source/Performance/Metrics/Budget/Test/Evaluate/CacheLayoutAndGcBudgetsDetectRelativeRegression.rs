@@ -9,13 +9,15 @@ fn CacheLayoutAndGcBudgetsDetectRelativeRegression() {
 			..Default::default()
 		}),
 
-		Cache_Layout: vec![crate::Performance::Metrics::Cache::Layout::Struct {
-			Kind: String::from("stage-cache"),
-			Entries: 1,
-			Total_Bytes: 100,
-			Collects: 1,
-			..Default::default()
-		}],
+		Cache_Layout: vec![
+			crate::Performance::Metrics::Cache::Layout::Struct {
+				Kind: String::from("stage-cache"),
+				Entries: 1,
+				Total_Bytes: 100,
+				Collects: 1,
+				..Default::default()
+			},
+		],
 
 		..Default::default()
 	});
@@ -26,13 +28,15 @@ fn CacheLayoutAndGcBudgetsDetectRelativeRegression() {
 			..Default::default()
 		}),
 
-		Cache_Layout: vec![crate::Performance::Metrics::Cache::Layout::Struct {
-			Kind: String::from("stage-cache"),
-			Entries: 4,
-			Total_Bytes: 300,
-			Collects: 4,
-			..Default::default()
-		}],
+		Cache_Layout: vec![
+			crate::Performance::Metrics::Cache::Layout::Struct {
+				Kind: String::from("stage-cache"),
+				Entries: 4,
+				Total_Bytes: 300,
+				Collects: 4,
+				..Default::default()
+			},
+		],
 
 		..Default::default()
 	});
@@ -45,10 +49,7 @@ fn CacheLayoutAndGcBudgetsDetectRelativeRegression() {
 		"cache.layout-entries",
 		"cache.layout-collects",
 	] {
-		assert!(
-			Error.contains(Expected),
-			"missing `{Expected}` in {Error}"
-		);
+		assert!(Error.contains(Expected), "missing `{Expected}` in {Error}");
 	}
 
 	let Results = Evaluate(&Regressed, &Baseline);
@@ -62,15 +63,16 @@ fn CacheLayoutAndGcBudgetsDetectRelativeRegression() {
 		let Row = Results.iter().find(|Each| Each.ID == ID).expect("row");
 
 		assert!(
-			Row.Evaluation.as_ref().is_some_and(
-				Hosted::Stage::Budget::Evaluation::Is_Regression
-			),
+			Row.Evaluation
+				.as_ref()
+				.is_some_and(Hosted::Stage::Budget::Evaluation::Is_Regression),
 			"{ID}: {Row:?}"
 		);
 	}
 }
 
-use crate::Performance::Metrics::Budget::Check::Fn as Check;
-use crate::Performance::Metrics::Budget::Evaluate::Fn as Evaluate;
-use crate::Performance::Metrics::Build::Fn as Build;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
+use crate::Performance::Metrics::{
+	Budget::{Check::Fn as Check, Evaluate::Fn as Evaluate},
+	Build::Fn as Build,
+	Sample::Input::Struct as Sample,
+};

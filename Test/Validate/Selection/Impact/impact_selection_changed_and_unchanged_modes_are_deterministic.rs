@@ -3,9 +3,8 @@
 /// Impact selection changed and unchanged modes are deterministic.
 #[test]
 fn impact_selection_changed_and_unchanged_modes_are_deterministic() {
-
 	let Request =
-		Select::Request { Changed:true, ..Select::Request::default() };
+		Select::Request { Changed: true, ..Select::Request::default() };
 
 	let Unchanged = Select::Build_With_Changed(&Root(), &Request, Vec::new())
 		.expect("unchanged plan");
@@ -18,9 +17,7 @@ fn impact_selection_changed_and_unchanged_modes_are_deterministic() {
 
 	let Changed = Select::Build_With_Changed(
 		&Root(),
-
 		&Request,
-
 		vec![String::from(
 			"Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs",
 		)],
@@ -31,9 +28,7 @@ fn impact_selection_changed_and_unchanged_modes_are_deterministic() {
 
 	assert!(
 		Changed.Validators.iter().any(|Each| Each.Name == "silent-failure"),
-
 		"{:?}",
-
 		Changed.Validators
 	);
 

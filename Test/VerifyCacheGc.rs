@@ -1394,8 +1394,10 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 		let Path_Str = Path.to_str().expect("scenario path");
 
-		let Result = ::Scenario::Runner::Entry::Run::Fn(Root, Path_Str, false, &Overrides)
-			.expect("scenario run");
+		let Result = ::Scenario::Runner::Entry::Run::Fn(
+			Root, Path_Str, false, &Overrides,
+		)
+		.expect("scenario run");
 
 		assert_eq!(Result.Report.Verdict, ::Scenario::Report::Verdict::Pass);
 	}
@@ -1877,8 +1879,9 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 			.any(|Each| Each.Name == "scenario:repo-scenario-b")
 	);
 
-	let Final_Run = ::Scenario::Runner::Entry::Run::Fn(Root, RepoB_Str, false, &Overrides)
-		.expect("final healed scenario run");
+	let Final_Run =
+		::Scenario::Runner::Entry::Run::Fn(Root, RepoB_Str, false, &Overrides)
+			.expect("final healed scenario run");
 
 	assert_eq!(Final_Run.Report.Verdict, ::Scenario::Report::Verdict::Pass);
 
@@ -2070,8 +2073,9 @@ fn Scenario_Foreign_Report_Payload_Is_Corrupt_And_Healed() {
 
 	let Path_Str = Path.to_str().expect("scenario path");
 
-	let Run = ::Scenario::Runner::Entry::Run::Fn(Root, Path_Str, false, &Overrides)
-		.expect("scenario run");
+	let Run =
+		::Scenario::Runner::Entry::Run::Fn(Root, Path_Str, false, &Overrides)
+			.expect("scenario run");
 
 	assert_eq!(Run.Report.Verdict, ::Scenario::Report::Verdict::Pass);
 
@@ -2205,8 +2209,9 @@ fn Scenario_Foreign_Report_Payload_Is_Corrupt_And_Healed() {
 		Hosted::Stage::Cache::Read_Object(&Manager, &Foreign_Digest).is_none()
 	);
 
-	let Healed = ::Scenario::Runner::Entry::Run::Fn(Root, Path_Str, false, &Overrides)
-		.expect("healed scenario run");
+	let Healed =
+		::Scenario::Runner::Entry::Run::Fn(Root, Path_Str, false, &Overrides)
+			.expect("healed scenario run");
 
 	assert_eq!(Healed.Report.Verdict, ::Scenario::Report::Verdict::Pass);
 
@@ -2278,8 +2283,9 @@ fn Scenario_Leased_Two_Output_Row_Is_Retained_Then_Pruned_With_Object_Swept() {
 
 	let Path_Str = Path.to_str().expect("scenario path");
 
-	let Run = ::Scenario::Runner::Entry::Run::Fn(Root, Path_Str, false, &Overrides)
-		.expect("scenario run");
+	let Run =
+		::Scenario::Runner::Entry::Run::Fn(Root, Path_Str, false, &Overrides)
+			.expect("scenario run");
 
 	assert_eq!(Run.Report.Verdict, ::Scenario::Report::Verdict::Pass);
 
@@ -2912,8 +2918,9 @@ fn Tampered_Marker_Stage_Is_Rejected_By_Pass_Report_And_Scenario_Probes() {
 
 	let Path_Str = Path.to_str().expect("scenario path");
 
-	let Run = ::Scenario::Runner::Entry::Run::Fn(Root, Path_Str, false, &Overrides)
-		.expect("scenario run");
+	let Run =
+		::Scenario::Runner::Entry::Run::Fn(Root, Path_Str, false, &Overrides)
+			.expect("scenario run");
 
 	assert_eq!(Run.Report.Verdict, ::Scenario::Report::Verdict::Pass);
 

@@ -101,9 +101,10 @@ fn Emit_Metrics_Persists_Verification_Report_Outcomes_And_JSONL() {
 	Impact::Emit_Metrics(Root, None, &Plan, &Passed, false, Some(2))
 		.expect("persist passing metrics");
 
-	let Report = LibraryMaintain::Performance::Metrics::Store::Report::Read(Root)
-		.expect("read report")
-		.expect("stored report");
+	let Report =
+		LibraryMaintain::Performance::Metrics::Store::Report::Read(Root)
+			.expect("read report")
+			.expect("stored report");
 
 	let Verification = Report.Verification.as_ref().expect("verification row");
 
@@ -135,7 +136,8 @@ fn Emit_Metrics_Persists_Verification_Report_Outcomes_And_JSONL() {
 
 	assert!(!Test.Release);
 
-	let Lines = LibraryMaintain::Performance::Metrics::Render::JSONL::Fn(&Report);
+	let Lines =
+		LibraryMaintain::Performance::Metrics::Render::JSONL::Fn(&Report);
 
 	assert!(
 		Lines.lines().any(|Each| Each.contains("\"kind\":\"verification\""))
@@ -194,9 +196,10 @@ fn Emit_Metrics_Persists_Verification_Report_Outcomes_And_JSONL() {
 	)
 	.expect("unchanged metrics no-op");
 
-	let Still = LibraryMaintain::Performance::Metrics::Store::Report::Read(Root)
-		.expect("read stored report")
-		.expect("stored report preserved");
+	let Still =
+		LibraryMaintain::Performance::Metrics::Store::Report::Read(Root)
+			.expect("read stored report")
+			.expect("stored report preserved");
 
 	assert!(
 		Still
@@ -211,9 +214,10 @@ fn Emit_Metrics_Persists_Verification_Report_Outcomes_And_JSONL() {
 }
 
 use LibraryMaintain::Test::Impact::{self, Mode, Plan, Suite, Summary};
-
 use TestSupport::{Environment, Scratch, Serial};
 
-use crate::Support::Temp::Fn as Temp;
-use crate::Support::TypeScript_Suite::Fn as TypeScript_Suite;
-use crate::Support::Write_Manifests::Fn as Write_Manifests;
+use crate::Support::{
+	Temp::Fn as Temp,
+	TypeScript_Suite::Fn as TypeScript_Suite,
+	Write_Manifests::Fn as Write_Manifests,
+};

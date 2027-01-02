@@ -1,18 +1,17 @@
 //! # Test::Validate::Support::Selection::Impact: Build one change-impact selection plan for the given affected files.
 
 /// Build one change-impact selection plan for the given affected files.
-pub(crate) fn Fn(Affected:&[&str]) -> Select::Plan {
-
+pub(crate) fn Fn(Affected: &[&str]) -> Select::Plan {
 	let Request = Select::Request {
-		Changed:false,
+		Changed: false,
 
-		Affected:Affected.iter().map(|Each| Each.to_string()).collect(),
+		Affected: Affected.iter().map(|Each| Each.to_string()).collect(),
 
-		Owners:Vec::new(),
+		Owners: Vec::new(),
 
-		Generators:Vec::new(),
+		Generators: Vec::new(),
 
-		Shards:Vec::new(),
+		Shards: Vec::new(),
 	};
 
 	Select::Build(&Root(), &Request).expect("impact plan")

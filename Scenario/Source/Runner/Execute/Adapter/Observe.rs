@@ -13,11 +13,13 @@
 //!   the shared contract.
 
 /// Evaluate one named CDP observer and apply typed assertions.
-pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -> Outcome {
+pub(in crate::Runner) fn Fn(
+	Step: &Step,
+	Context: &Context,
+	State: &mut State,
+) -> Outcome {
 	if Context.DryRun {
-		return Skip(String::from(
-			"dry run: observer evaluation suppressed",
-		));
+		return Skip(String::from("dry run: observer evaluation suppressed"));
 	}
 
 	let Observer_Name = Arg_Or(Step, Context, "observer", "");
@@ -35,10 +37,9 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 		match Adapter::CDP::Client::Connect(
 			Arg(Step, Context, "port")
 				.and_then(|Value| Value.parse::<u16>().ok())
-				.unwrap_or(Context.Port(
-					"cdp_port",
-					Endpoint::WebView2CDP_DefaultPort,
-				)),
+				.unwrap_or(
+					Context.Port("cdp_port", Endpoint::WebView2CDP_DefaultPort),
+				),
 			&Host,
 			Duration::from_millis(15000),
 			Duration::from_millis(20000),
@@ -59,9 +60,7 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 
 	let Ready_Path = Arg(Step, Context, "ready_path").or_else(|| {
 		match Ready_When.as_deref() {
-			Some(Value) if Value != "assertions" => {
-				Some(Value.to_string())
-			},
+			Some(Value) if Value != "assertions" => Some(Value.to_string()),
 
 			_ => None,
 		}
@@ -80,8 +79,7 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 		));
 	}
 
-	let Ready_Timeout =
-		Millis(Step, Context, "ready_timeout_ms", 20000);
+	let Ready_Timeout = Millis(Step, Context, "ready_timeout_ms", 20000);
 
 	let Deadline = Instant::now() + Ready_Timeout;
 
@@ -159,36 +157,35 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 
 	let Detail = Truncate_Text(&Last.to_string(), 600);
 
-	Apply_Assertions(
-		Step,
-		Context,
-		State,
-		&Last,
-		Some(&Name),
-		Ready,
-		&Detail,
-	)
+	Apply_Assertions(Step, Context, State, &Last, Some(&Name), Ready, &Detail)
 }
 
-use std::time::Duration;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use Common::Generated::Endpoint;
 use serde_json::Value;
 
-use crate::Adapter;
-use crate::Assertion;
-use crate::Model::Step;
-use crate::Observer;
-use crate::Runner::Context::Struct as Context;
-use crate::Runner::Outcome::Error::Fn as Error;
-use crate::Runner::Outcome::Skip::Fn as Skip;
-use crate::Runner::Outcome::Struct as Outcome;
-use crate::Runner::State::Struct as State;
-use crate::Runner::Step::Assertion::Apply::Fn as Apply_Assertions;
-use crate::Runner::Step::Assertion::Argument::Fn as Assertions_Argument;
-use crate::Runner::Step::Assertion::Is_Ready::Fn as Is_Ready;
-use crate::Runner::Step::Input::Argument::Fn as Arg;
-use crate::Runner::Step::Input::Argument_Or::Fn as Arg_Or;
-use crate::Runner::Step::Input::Milliseconds::Fn as Millis;
-use crate::Runner::Step::Truncate_Text::Fn as Truncate_Text;
+use crate::{
+	Adapter,
+	Assertion,
+	Model::Step,
+	Observer,
+	Runner::{
+		Context::Struct as Context,
+		Outcome::{Error::Fn as Error, Skip::Fn as Skip, Struct as Outcome},
+		State::Struct as State,
+		Step::{
+			Assertion::{
+				Apply::Fn as Apply_Assertions,
+				Argument::Fn as Assertions_Argument,
+				Is_Ready::Fn as Is_Ready,
+			},
+			Input::{
+				Argument::Fn as Arg,
+				Argument_Or::Fn as Arg_Or,
+				Milliseconds::Fn as Millis,
+			},
+			Truncate_Text::Fn as Truncate_Text,
+		},
+	},
+};

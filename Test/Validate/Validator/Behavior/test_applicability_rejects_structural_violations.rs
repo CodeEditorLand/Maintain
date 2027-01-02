@@ -3,7 +3,6 @@
 /// Test applicability rejects structural violations.
 #[test]
 fn test_applicability_rejects_structural_violations() {
-
 	use Check::Test_Applicability::Validate_Profile;
 
 	let Valid = serde_json::json!({
@@ -59,34 +58,21 @@ fn test_applicability_rejects_structural_violations() {
 
 	for Expected in [
 		"schema",
-
 		"class must be one of",
-
 		"reason must be a non-empty string",
-
 		"evidence must be a non-empty string",
-
 		"duplicate title",
-
 		"invalid title pattern",
-
 		"unknown requires key",
-
 		"requires.brandProfile",
-
 		"requires.capabilities.git must be a boolean",
-
 		"requires.fixture.path",
-
 		"requires.fixture.sha256",
-
 		"declares no title",
-
 		"duplicate rule id",
 	] {
 		assert!(
 			Joined.contains(Expected),
-
 			"missing {Expected:?} in:\n{Joined}"
 		);
 	}

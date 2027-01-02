@@ -8,7 +8,8 @@
 fn Handler_Unresolved_Refused() {
 	let Base = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers";
 
-	let Empty = HandlerExtract::Record::WireTable::Fn(std::path::Path::new(""), "");
+	let Empty =
+		HandlerExtract::Record::WireTable::Fn(std::path::Path::new(""), "");
 
 	let Helper = HandlerExtract::Read::Join::Fn(
 		"pub async fn Fn() {}\n",
@@ -57,7 +58,8 @@ fn Handler_Unresolved_Refused() {
 
 	assert!(Pinned.is_err(), "an unresolved alias is not a pin");
 
-	let Wires = HandlerExtract::Record::WireTable::Fn(std::path::Path::new(""), "");
+	let Wires =
+		HandlerExtract::Record::WireTable::Fn(std::path::Path::new(""), "");
 
 	let mut Pinned_Wires = Wires;
 

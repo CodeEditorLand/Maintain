@@ -26,7 +26,8 @@ fn Pins_Accept_Matching_Sources_And_Reject_Drift() {
 	// type.
 	std::fs::write(
 		Root.join("Upstream.ts"),
-		Upstream_Sample::Const.replace("count?: number;", "providerId?: number;"),
+		Upstream_Sample::Const
+			.replace("count?: number;", "providerId?: number;"),
 	)
 	.unwrap();
 
@@ -47,7 +48,7 @@ fn Pins_Accept_Matching_Sources_And_Reject_Drift() {
 
 	assert_eq!(Drifted.len(), 4);
 
-	let Failed:Vec<&str> = Drifted
+	let Failed: Vec<&str> = Drifted
 		.iter()
 		.filter(|Each| Each.Level == "error")
 		.map(|Each| Each.Check.as_str())
@@ -58,8 +59,13 @@ fn Pins_Accept_Matching_Sources_And_Reject_Drift() {
 	TestSupport::Scratch::Clean::Fn(&Root);
 }
 
-use crate::Contract::Facts;
-
-use crate::Contract::Tests::Support::{
-	Mountain_Sample, Sample_Types, Storage_Sample, Temp_Root, Upstream_Sample,
+use crate::Contract::{
+	Facts,
+	Tests::Support::{
+		Mountain_Sample,
+		Sample_Types,
+		Storage_Sample,
+		Temp_Root,
+		Upstream_Sample,
+	},
 };

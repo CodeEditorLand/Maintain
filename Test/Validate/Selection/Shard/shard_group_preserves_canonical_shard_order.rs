@@ -3,8 +3,7 @@
 /// Shard group preserves canonical shard order.
 #[test]
 fn shard_group_preserves_canonical_shard_order() {
-
-	let Names:Vec<String> = LibraryMaintain::Registry::Validators::Fn()
+	let Names: Vec<String> = LibraryMaintain::Registry::Validators::Fn()
 		.iter()
 		.map(|Each| Each.Name.to_string())
 		.collect();
@@ -15,7 +14,7 @@ fn shard_group_preserves_canonical_shard_order() {
 
 	let Order = LibraryMaintain::Validate::Shard::Names();
 
-	let mut Last:Option<usize> = None;
+	let mut Last: Option<usize> = None;
 
 	for (Shard, Members) in &Groups {
 		assert!(!Members.is_empty());
@@ -23,9 +22,7 @@ fn shard_group_preserves_canonical_shard_order() {
 		if Shard.is_empty() {
 			assert_eq!(
 				Groups.last().map(|(Key, _)| Key.as_str()),
-
 				Some(""),
-
 				"the unsharded group must be last"
 			);
 
@@ -44,7 +41,7 @@ fn shard_group_preserves_canonical_shard_order() {
 		Last = Some(At);
 	}
 
-	let Total:usize = Groups.iter().map(|(_, Members)| Members.len()).sum();
+	let Total: usize = Groups.iter().map(|(_, Members)| Members.len()).sum();
 
 	assert_eq!(Total, Names.len(), "every validator appears exactly once");
 }

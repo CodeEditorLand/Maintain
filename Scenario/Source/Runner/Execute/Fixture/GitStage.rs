@@ -12,7 +12,11 @@
 //!   the shared contract.
 
 /// Stage the named paths in one Git fixture and observe it.
-pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -> Outcome {
+pub(in crate::Runner) fn Fn(
+	Step: &Step,
+	Context: &Context,
+	State: &mut State,
+) -> Outcome {
 	if Context.DryRun {
 		return Skip(String::from("dry run: git stage suppressed"));
 	}
@@ -38,13 +42,21 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 	Git_After_Action(Step, Context, State, &Name)
 }
 
-use crate::Model::Step;
-use crate::Runner::Context::Struct as Context;
-use crate::Runner::Outcome::Error::Fn as Error;
-use crate::Runner::Outcome::Skip::Fn as Skip;
-use crate::Runner::Outcome::Struct as Outcome;
-use crate::Runner::State::Struct as State;
-use crate::Runner::Step::Git::After_Action::Fn as Git_After_Action;
-use crate::Runner::Step::Git::Fixture::Fn as Git_Fixture;
-use crate::Runner::Step::Input::Argument_Or::Fn as Arg_Or;
-use crate::Runner::Step::Input::Parse_Paths::Fn as Parse_Paths;
+use crate::{
+	Model::Step,
+	Runner::{
+		Context::Struct as Context,
+		Outcome::{Error::Fn as Error, Skip::Fn as Skip, Struct as Outcome},
+		State::Struct as State,
+		Step::{
+			Git::{
+				After_Action::Fn as Git_After_Action,
+				Fixture::Fn as Git_Fixture,
+			},
+			Input::{
+				Argument_Or::Fn as Arg_Or,
+				Parse_Paths::Fn as Parse_Paths,
+			},
+		},
+	},
+};

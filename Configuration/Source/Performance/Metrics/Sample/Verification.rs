@@ -2,11 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root, Selection::Counts::Struct, Selection::Test::Struct, Parallel_Lanes) -> Sample::Input::Struct`: build a verification sample from the process stage ring, shared cache and execution counters plus the shared verification ledger view at `Root`.
+//! - `Fn(Root, Selection::Counts::Struct, Selection::Test::Struct,
+//!   Parallel_Lanes) -> Sample::Input::Struct`: build a verification sample
+//!   from the process stage ring, shared cache and execution counters plus the
+//!   shared verification ledger view at `Root`.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// Build a verification sample from the process stage ring, shared cache and
 /// execution counters plus the shared verification ledger view at `Root`.
@@ -34,9 +38,14 @@ pub fn Fn(
 	Sample
 }
 
-use crate::Performance::Metrics::Sample::Bind::Cache_Layout as Bind_Cache_Layout;
-use crate::Performance::Metrics::Sample::Bind::Shard_Provenance as Bind_Shard_Provenance;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
-use crate::Performance::Metrics::Sample::Process::Fn as Process_Sample;
-use crate::Performance::Metrics::Selection::Counts::Struct as Selection;
-use crate::Performance::Metrics::Selection::Test::Struct as Test_Selection;
+use crate::Performance::Metrics::{
+	Sample::{
+		Bind::{
+			Cache_Layout as Bind_Cache_Layout,
+			Shard_Provenance as Bind_Shard_Provenance,
+		},
+		Input::Struct as Sample,
+		Process::Fn as Process_Sample,
+	},
+	Selection::{Counts::Struct as Selection, Test::Struct as Test_Selection},
+};

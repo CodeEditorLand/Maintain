@@ -3,7 +3,6 @@
 /// Impact selection maps matrix owner source to validator tests and probes.
 #[test]
 fn impact_selection_maps_matrix_owner_source_to_validator_tests_and_probes() {
-
 	let Plan = Impact(&[
 		"Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs",
 	]);
@@ -14,15 +13,13 @@ fn impact_selection_maps_matrix_owner_source_to_validator_tests_and_probes() {
 
 	assert!(
 		Names(&Plan.Validators).iter().any(|Each| Each == "silent-failure"),
-
 		"silent-failure must be selected: {:?}",
-
 		Plan.Validators
 	);
 
 	assert!(
-		Plan.Validators.len() < LibraryMaintain::Registry::Validators::Fn().len(),
-
+		Plan.Validators.len()
+			< LibraryMaintain::Registry::Validators::Fn().len(),
 		"declared inputs must narrow the selection below the full validator registry"
 	);
 
@@ -31,13 +28,10 @@ fn impact_selection_maps_matrix_owner_source_to_validator_tests_and_probes() {
 			Each.Name == "bugclass.silent-failure"
 				&& Each.Reasons.iter().any(|Reason| {
 					Reason.contains("Silent_Failure.rs")
-
 						&& Reason.contains("matches matrix row")
 				})
 		}),
-
 		"{:?}",
-
 		Plan.Rows
 	);
 
@@ -49,9 +43,7 @@ fn impact_selection_maps_matrix_owner_source_to_validator_tests_and_probes() {
 					.iter()
 					.any(|Reason| Reason.contains("bugclass.silent-failure"))
 		}),
-
 		"{:?}",
-
 		Plan.Validators
 	);
 
@@ -69,5 +61,4 @@ fn impact_selection_maps_matrix_owner_source_to_validator_tests_and_probes() {
 
 use LibraryMaintain::Validate::Select;
 
-use crate::Support::Selection::Impact::Fn as Impact;
-use crate::Support::Selection::Names::Fn as Names;
+use crate::Support::Selection::{Impact::Fn as Impact, Names::Fn as Names};

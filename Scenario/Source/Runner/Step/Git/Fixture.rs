@@ -27,5 +27,4 @@ pub(in crate::Runner) fn Fn<'a>(
 		.ok_or_else(|| format!("unknown git fixture `{Name}`"))
 }
 
-use crate::Fixture;
-use crate::Runner::State::Struct as State;
+use crate::{Fixture, Runner::State::Struct as State};

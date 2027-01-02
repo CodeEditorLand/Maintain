@@ -48,9 +48,10 @@ fn Emit_Process_Bypass_Clears_Sample_Prune_Without_Mutating_Snapshot() {
 		Pruned
 	);
 
-	let Normal =
-		LibraryMaintain::Performance::Metrics::Emit::Process::Fn(Root, None, None)
-			.expect("normal process emit");
+	let Normal = LibraryMaintain::Performance::Metrics::Emit::Process::Fn(
+		Root, None, None,
+	)
+	.expect("normal process emit");
 
 	assert_eq!(Normal.Verification_Prune.as_ref(), Some(&Pruned));
 
@@ -59,10 +60,13 @@ fn Emit_Process_Bypass_Clears_Sample_Prune_Without_Mutating_Snapshot() {
 	Incremental::Reset_Prune_State();
 }
 
-use LibraryMaintain::Test::Impact::{self, Suite};
-use LibraryMaintain::Validate::Incremental;
-
+use LibraryMaintain::{
+	Test::Impact::{self, Suite},
+	Validate::Incremental,
+};
 use TestSupport::{Environment, Scratch, Serial};
 
-use crate::Support::Temp::Fn as Temp;
-use crate::Support::TypeScript_Suite::Fn as TypeScript_Suite;
+use crate::Support::{
+	Temp::Fn as Temp,
+	TypeScript_Suite::Fn as TypeScript_Suite,
+};

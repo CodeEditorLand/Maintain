@@ -2,11 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool>`: read the Rest protocol facts (`Store::Upstream::VSCodeProtocol`), hash the facts plus the typed `Policy::Authored` source into `Source_Digest`, derive the rows through `Derive::Rows::Fn` on every run, probe `Generator::Codegen::Engine::Emit::Skip::Fn` keyed on the digest, producer and renderer identity, render only on a miss through `Render::TypeScript::Fn`, publish the typed rows through `Publish::Shared::Fn` on a real run, and return whether the generated module changed.
+//! - `Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool>`: read the Rest
+//!   protocol facts (`Store::Upstream::VSCodeProtocol`), hash the facts plus
+//!   the typed `Policy::Authored` source into `Source_Digest`, derive the rows
+//!   through `Derive::Rows::Fn` on every run, probe
+//!   `Generator::Codegen::Engine::Emit::Skip::Fn` keyed on the digest, producer
+//!   and renderer identity, render only on a miss through
+//!   `Render::TypeScript::Fn`, publish the typed rows through
+//!   `Publish::Shared::Fn` on a real run, and return whether the generated
+//!   module changed.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol`; the parent module owns the shared contract.
+//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol`; the parent
+//!   module owns the shared contract.
 
 /// Emit the generated MainThread protocol table.
 ///
@@ -33,9 +42,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 
 	let mut Digest_Input = FactsText.into_bytes();
 
-	Digest_Input.extend_from_slice(
-		include_str!("Policy.rs").as_bytes(),
-	);
+	Digest_Input.extend_from_slice(include_str!("Policy.rs").as_bytes());
 
 	let Source_Digest = Hosted::Digest::Bytes::Fn(&Digest_Input);
 
@@ -72,7 +79,11 @@ use std::path::Path;
 use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::MainThreadProtocol::{
-	Constants::{Producer::Const as Producer, Renderer::Const as Renderer, Target::Const as Target},
+	Constants::{
+		Producer::Const as Producer,
+		Renderer::Const as Renderer,
+		Target::Const as Target,
+	},
 	Derive::Rows::Fn as Derived_Rows,
 	Policy,
 	Publish::Shared::Fn as Publish,

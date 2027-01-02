@@ -3,17 +3,14 @@
 /// Cache::Layout::Rows projects usage, metadata and JSONL rows.
 #[test]
 fn Cache_Layout_Rows_Project_Usage_Metadata_And_JSONL() {
-	let Root = std::env::temp_dir().join(format!(
-		"land-performance-cache-layout-{}",
-		std::process::id()
-	));
+	let Root = std::env::temp_dir()
+		.join(format!("land-performance-cache-layout-{}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&Root);
 
 	std::fs::create_dir_all(&Root).expect("scratch root");
 
-	std::fs::write(Root.join("Cargo.toml"), "[workspace]\n")
-		.expect("manifest");
+	std::fs::write(Root.join("Cargo.toml"), "[workspace]\n").expect("manifest");
 
 	let Stage = Hosted::Cache::Layout::Directory(
 		&Root,
@@ -36,10 +33,8 @@ fn Cache_Layout_Rows_Project_Usage_Metadata_And_JSONL() {
 
 	assert_eq!(Rows.len(), Hosted::Cache::Layout::All().len());
 
-	let Stage_Row = Rows
-		.iter()
-		.find(|Each| Each.Kind == "stage-cache")
-		.expect("stage row");
+	let Stage_Row =
+		Rows.iter().find(|Each| Each.Kind == "stage-cache").expect("stage row");
 
 	assert!(Stage_Row.Present);
 
@@ -49,10 +44,7 @@ fn Cache_Layout_Rows_Project_Usage_Metadata_And_JSONL() {
 
 	assert_eq!(Stage_Row.Last_Corrupt_Removed, 1);
 
-	assert_eq!(
-		Stage_Row.Limits_Prefix.as_deref(),
-		Some("LAND_STAGE_CACHE")
-	);
+	assert_eq!(Stage_Row.Limits_Prefix.as_deref(), Some("LAND_STAGE_CACHE"));
 
 	let Report = Build(&Sample {
 		Cache: Some(Hosted::Cache::Metrics::Snapshot {
@@ -69,10 +61,7 @@ fn Cache_Layout_Rows_Project_Usage_Metadata_And_JSONL() {
 		..Default::default()
 	});
 
-	assert_eq!(
-		Report.Cache_Layout.len(),
-		Hosted::Cache::Layout::All().len()
-	);
+	assert_eq!(Report.Cache_Layout.len(), Hosted::Cache::Layout::All().len());
 
 	let Lines = Render_JSONL(&Report);
 
@@ -86,8 +75,9 @@ fn Cache_Layout_Rows_Project_Usage_Metadata_And_JSONL() {
 	let _ = std::fs::remove_dir_all(&Root);
 }
 
-use crate::Performance::Metrics::Build::Fn as Build;
-use crate::Performance::Metrics::Render::JSON::Fn as Render_JSON;
-use crate::Performance::Metrics::Render::JSONL::Fn as Render_JSONL;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
-use crate::Performance::Metrics::Test::Record::Fn as Record;
+use crate::Performance::Metrics::{
+	Build::Fn as Build,
+	Render::{JSON::Fn as Render_JSON, JSONL::Fn as Render_JSONL},
+	Sample::Input::Struct as Sample,
+	Test::Record::Fn as Record,
+};

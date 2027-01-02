@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: Profile/feature inputs read by the per-profile projection. They are the same canonical inputs `FeatureMatrix::Derive` fingerprints for its profile rows (the knowledge counts do not affect the Tauri surface).
+//! - `Const`: Profile/feature inputs read by the per-profile projection. They
+//!   are the same canonical inputs `FeatureMatrix::Derive` fingerprints for its
+//!   profile rows (the knowledge counts do not affect the Tauri surface).
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Profile/feature inputs read by the per-profile projection. They are the
 /// same canonical inputs `FeatureMatrix::Derive` fingerprints for its profile

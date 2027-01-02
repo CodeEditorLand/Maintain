@@ -1,6 +1,7 @@
 //! # Test::TestImpact::Prune::Hooks::Watch_Invalidate_Changed_Evicts_Cross_Owner_And_Prunes_Verification_Cache: Watch invalidate changed evicts cross-owner rows and prunes the verification cache.
 
-/// Watch invalidate changed evicts cross-owner rows and prunes the verification cache.
+/// Watch invalidate changed evicts cross-owner rows and prunes the verification
+/// cache.
 #[test]
 fn Watch_Invalidate_Changed_Evicts_Cross_Owner_And_Prunes_Verification_Cache() {
 	let _Serial = Serial::Fn();
@@ -69,10 +70,13 @@ fn Watch_Invalidate_Changed_Evicts_Cross_Owner_And_Prunes_Verification_Cache() {
 	Incremental::Reset_Prune_State();
 }
 
-use LibraryMaintain::Test::Impact::{self, Suite};
-use LibraryMaintain::Validate::Incremental;
-
+use LibraryMaintain::{
+	Test::Impact::{self, Suite},
+	Validate::Incremental,
+};
 use TestSupport::{Environment, Scratch, Serial};
 
-use crate::Support::Temp::Fn as Temp;
-use crate::Support::TypeScript_Suite::Fn as TypeScript_Suite;
+use crate::Support::{
+	Temp::Fn as Temp,
+	TypeScript_Suite::Fn as TypeScript_Suite,
+};

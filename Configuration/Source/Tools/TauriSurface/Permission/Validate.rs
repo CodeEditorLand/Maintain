@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Validate one capability permission list against the catalog.
 pub fn Fn(
@@ -92,7 +93,11 @@ pub fn Fn(
 
 use bbtree::unsync::BBTreeSet;
 
-use crate::Tools::TauriSurface::Permission::Classify::Fn as ClassifyPermission;
-use crate::Tools::TauriSurface::Permission::Row::PermissionCatalog::Struct as PermissionCatalog;
-use crate::Tools::TauriSurface::Permission::Row::PermissionValidation::Struct as PermissionValidation;
-use crate::Tools::TauriSurface::Permission::Row::RedundantGrant::Struct as RedundantGrant;
+use crate::Tools::TauriSurface::Permission::{
+	Classify::Fn as ClassifyPermission,
+	Row::{
+		PermissionCatalog::Struct as PermissionCatalog,
+		PermissionValidation::Struct as PermissionValidation,
+		RedundantGrant::Struct as RedundantGrant,
+	},
+};

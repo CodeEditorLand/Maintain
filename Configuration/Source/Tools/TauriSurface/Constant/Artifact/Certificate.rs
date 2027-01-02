@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: The canonical `Land.Certificate/1` provenance certificate for this generator (one `Hosted::Derivation::Certificate`: Deriver key, input and output digest rows, typed surface facts in `Metadata`).
+//! - `Const`: The canonical `Land.Certificate/1` provenance certificate for
+//!   this generator (one `Hosted::Derivation::Certificate`: Deriver key, input
+//!   and output digest rows, typed surface facts in `Metadata`).
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// The canonical `Land.Certificate/1` provenance certificate for this
 /// generator (one `Hosted::Derivation::Certificate`: Deriver key, input and

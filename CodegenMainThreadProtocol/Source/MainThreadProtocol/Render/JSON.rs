@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Value:&Value) -> String`: serialize the value with tab indentation and return the empty string when serialization fails.
+//! - `Fn(Value:&Value) -> String`: serialize the value with tab indentation and
+//!   return the empty string when serialization fails.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Render`; the parent module owns the shared contract.
+//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Render`; the
+//!   parent module owns the shared contract.
 
 /// Pretty-print one JSON value with tab indentation.
 pub fn Fn(Value: &Value) -> String {

@@ -3,58 +3,54 @@
 /// Test shard groups suites by canonical shard order.
 #[test]
 fn test_shard_groups_suites_by_canonical_shard_order() {
-
 	use LibraryMaintain::Test::{Impact, Shard as Test_Shard};
 
-	let Suite = |Name:&str, Path:&str| {
+	let Suite = |Name: &str, Path: &str| {
 		Impact::Suite {
-			Kind:Impact::Kind::Rust,
+			Kind: Impact::Kind::Rust,
 
-			Name:Name.to_string(),
+			Name: Name.to_string(),
 
-			Path:Path.to_string(),
+			Path: Path.to_string(),
 
-			Package:String::from("Substrate/Store"),
+			Package: String::from("Substrate/Store"),
 
-			Package_Name:String::from("LibraryStore"),
+			Package_Name: String::from("LibraryStore"),
 
-			Target:String::new(),
+			Target: String::new(),
 
-			Filters:Vec::new(),
+			Filters: Vec::new(),
 
-			Negative_Controls:false,
+			Negative_Controls: false,
 
-			Reasons:Vec::new(),
+			Reasons: Vec::new(),
 		}
 	};
 
 	let Plan = Impact::Plan {
-		Mode:Impact::Mode::Selected,
+		Mode: Impact::Mode::Selected,
 
-		Changed:Vec::new(),
+		Changed: Vec::new(),
 
-		Unmapped:Vec::new(),
+		Unmapped: Vec::new(),
 
-		Suites:vec![
+		Suites: vec![
 			Suite("unsharded", "Element/Maintain/Test/Validate.rs"),
-
 			Suite("upstream", "Substrate/Store/Source/Upstream/FactScan.rs"),
-
 			Suite(
 				"contract",
-
 				"Substrate/Store/Source/Contract/Service/Service.rs",
 			),
 		],
 
-		Impact:Default::default(),
+		Impact: Default::default(),
 
-		Notes:Vec::new(),
+		Notes: Vec::new(),
 	};
 
 	let Groups = Test_Shard::Groups(&Plan);
 
-	let Keys:Vec<String> =
+	let Keys: Vec<String> =
 		Groups.iter().map(|(Shard, _)| Shard.clone()).collect();
 
 	assert_eq!(Keys, vec!["Contract", "Upstream", String::new()]);

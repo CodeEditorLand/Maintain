@@ -3036,8 +3036,8 @@ fn Package_Cache_Prune_Projects_Into_Process_Metrics() {
 
 	assert_eq!(Report.Invalidated, 2);
 
-	// Sample::Process::Fn reads the shared Last_Prune snapshot; Build/Budget project
-	// it into the Package_Prune row and package.prune-* budget values.
+	// Sample::Process::Fn reads the shared Last_Prune snapshot; Build/Budget
+	// project it into the Package_Prune row and package.prune-* budget values.
 	let Sample = crate::Performance::Metrics::Sample::Process::Fn(None, None);
 
 	assert_eq!(Sample.Package_Prune.as_ref(), Some(&Report));

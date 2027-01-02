@@ -2,11 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Text:&str, Start:usize) -> Option<usize>`: return the byte index of the brace closing the block opened at `Start`, or `None` when the text is unbalanced.
+//! - `Fn(Text:&str, Start:usize) -> Option<usize>`: return the byte index of
+//!   the brace closing the block opened at `Start`, or `None` when the text is
+//!   unbalanced.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Derive::Infer`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `CodegenMainThreadProtocol::MainThreadProtocol::Derive::Infer`; the parent
+//!   module owns the shared contract.
 
 /// Match the brace closing the block opened at `Start`.
 pub fn Fn(Text: &str, Start: usize) -> Option<usize> {
@@ -26,4 +30,3 @@ pub fn Fn(Text: &str, Start: usize) -> Option<usize> {
 
 	None
 }
-

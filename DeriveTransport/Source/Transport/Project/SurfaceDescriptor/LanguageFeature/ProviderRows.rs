@@ -2,17 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Store_Path, LandRoot) -> Result<Vec<Common::Surface::Descriptor::Struct>,
-//!   String>`: derives the LanguageFeatures provider kinds and ExtHost protocol
-//!   rows from upstream `VSCodeProtocol`, `VSCodeSchema` and `VSCodeDTSSurface`
-//!   facts plus the typed `ProviderType` owner source; no provider list, method
-//!   list or API key is authored here (mechanism: owner reads and word matching).
+//! - `Fn(Store_Path, LandRoot) ->
+//!   Result<Vec<Common::Surface::Descriptor::Struct>, String>`: derives the
+//!   LanguageFeatures provider kinds and ExtHost protocol rows from upstream
+//!   `VSCodeProtocol`, `VSCodeSchema` and `VSCodeDTSSurface` facts plus the
+//!   typed `ProviderType` owner source; no provider list, method list or API
+//!   key is authored here (mechanism: owner reads and word matching).
 //! - Refuses unreadable facts or a `ProviderType` source without exactly one
 //!   explicit-discriminant enum.
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project::SurfaceDescriptor::LanguageFeature`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::LanguageFeature`;
+//!   the parent module owns the shared contract.
 
 /// Build one descriptor row with the shared defaults.
 /// Derive the LanguageFeatures provider kind and ExtHost protocol rows from
@@ -105,11 +108,19 @@ pub(in crate::Transport::Project::SurfaceDescriptor) fn Fn(
 		&["provider", "support"],
 	);
 
-	let API_For =
-		AssignMethods::Fn(&Language_APIs, &Variants, &["register"], &["provider"]);
+	let API_For = AssignMethods::Fn(
+		&Language_APIs,
+		&Variants,
+		&["register"],
+		&["provider"],
+	);
 
-	let Dts_For =
-		AssignMethods::Fn(&Language_Dts, &Variants, &["register"], &["provider"]);
+	let Dts_For = AssignMethods::Fn(
+		&Language_Dts,
+		&Variants,
+		&["register"],
+		&["provider"],
+	);
 
 	let Provenance = "Maintain.Codegen.Transport@SurfaceDescriptor/1";
 
@@ -286,6 +297,4 @@ use std::path::Path;
 
 use Common::Surface::{Kind, Pattern, State};
 
-use super::{AssignMethods, ProviderTypeVariants};
-
-use super::super::Row;
+use super::{super::Row, AssignMethods, ProviderTypeVariants};

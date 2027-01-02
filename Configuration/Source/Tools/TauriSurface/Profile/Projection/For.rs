@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Derive the profile-exact projection for one named profile from the repository sources; used by the opt-in build override to inline the active capability without trusting a possibly stale generated file.
+//! - `Fn`: Derive the profile-exact projection for one named profile from the
+//!   repository sources; used by the opt-in build override to inline the active
+//!   capability without trusting a possibly stale generated file.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Derive the profile-exact projection for one named profile from the
 /// repository sources; used by the opt-in build override to inline the active
@@ -34,5 +37,7 @@ pub fn Fn(
 		})
 }
 
-use crate::Tools::TauriSurface::Profile::Row::ProfileProjection::Struct as ProfileProjection;
-use crate::Tools::TauriSurface::Surface::Render::All::Fn as RenderArtifacts;
+use crate::Tools::TauriSurface::{
+	Profile::Row::ProfileProjection::Struct as ProfileProjection,
+	Surface::Render::All::Fn as RenderArtifacts,
+};

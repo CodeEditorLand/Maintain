@@ -18,10 +18,12 @@ fn Measure_Projects_Cache_Fact_Selection_And_Execution() {
 			..Default::default()
 		}),
 
-		Selection: Some(crate::Performance::Metrics::Selection::Counts::Struct {
-			Selected_Total: 9,
-			..Default::default()
-		}),
+		Selection: Some(
+			crate::Performance::Metrics::Selection::Counts::Struct {
+				Selected_Total: 9,
+				..Default::default()
+			},
+		),
 
 		Execution: Some(Hosted::Execution::Metrics::Snapshot {
 			Normal: Hosted::Execution::Metrics::LaneSnapshot {
@@ -53,6 +55,8 @@ fn Measure_Projects_Cache_Fact_Selection_And_Execution() {
 	assert_eq!(Value(&Report, "execution.panicked-dropped"), Some(1));
 }
 
-use crate::Performance::Metrics::Budget::Value::Fn as Value;
-use crate::Performance::Metrics::Build::Fn as Build;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
+use crate::Performance::Metrics::{
+	Budget::Value::Fn as Value,
+	Build::Fn as Build,
+	Sample::Input::Struct as Sample,
+};

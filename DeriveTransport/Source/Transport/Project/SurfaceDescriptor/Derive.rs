@@ -2,21 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Model, LandRoot) -> Result<Vec<Common::Notice::SurfaceDescriptor>, String>`:
-//!   derives one canonical `Common::Notice::SurfaceDescriptor` (`Container<SurfaceKind>` /
-//!   `Row<SurfaceKind>`: `NoticeID` + `Body: Surface::Descriptor::Struct`) row per
-//!   typed VS Code surface member from the upstream facts and typed owners; the
-//!   parent module's contract lists the source families, policy rows and refusal
-//!   rules.
+//! - `Fn(Model, LandRoot) -> Result<Vec<Common::Notice::SurfaceDescriptor>,
+//!   String>`: derives one canonical `Common::Notice::SurfaceDescriptor`
+//!   (`Container<SurfaceKind>` / `Row<SurfaceKind>`: `NoticeID` + `Body:
+//!   Surface::Descriptor::Struct`) row per typed VS Code surface member from
+//!   the upstream facts and typed owners; the parent module's contract lists
+//!   the source families, policy rows and refusal rules.
 //! - `MUST` derive only from upstream facts and existing typed owners; no
-//!   hand-maintained descriptor table exists (mechanism: reads `Store::Upstream`
-//!   and `Store::Derived` plus Common tables).
+//!   hand-maintained descriptor table exists (mechanism: reads
+//!   `Store::Upstream` and `Store::Derived` plus Common tables).
 //! - Refuses an unclassified route, a missing or stale command-dispatch row and
 //!   every row-validation fault with `Err`.
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project::SurfaceDescriptor`; the parent module owns the shared contract.
+//! - One leaf of `DeriveTransport::Transport::Project::SurfaceDescriptor`; the
+//!   parent module owns the shared contract.
 
 /// Derive one SurfaceDescriptor row per typed VS Code surface member.
 pub fn Fn(
@@ -73,8 +74,13 @@ pub fn Fn(
 			false => Identifier::SplitID::Fn(&EntryRow.NoticeID),
 		};
 
-		let mut Row =
-			Row::Base::Fn(KindValue, PatternValue, &Shape, &Member, &Provenance);
+		let mut Row = Row::Base::Fn(
+			KindValue,
+			PatternValue,
+			&Shape,
+			&Member,
+			&Provenance,
+		);
 
 		Row.TypeSignature = match EntryRow.NoticeID.starts_with("SkyEvent/") {
 			true => format!("SkyEvent<{}>", EntryRow.Body.Handler.Wire),
@@ -167,7 +173,8 @@ pub fn Fn(
 		// FeatureCore::Service.
 		let mut Capability_Attributed = false;
 
-		if let Some(Capability) = Classify::TierCapabilityOf::Fn(EntryRow.Body.Wire.AsStr())
+		if let Some(Capability) =
+			Classify::TierCapabilityOf::Fn(EntryRow.Body.Wire.AsStr())
 		{
 			if let Some(Cap) =
 				::FeatureCore::Registry::Find_Capability(Capability)
@@ -341,7 +348,9 @@ pub fn Fn(
 
 	// --- Upstream nativeHost methods absent from the Common channel registry:
 	// HostBoundaryIPC rows owned by the Mountain NativeHost::Router ---
-	for (Wire, Method, Class, Detail) in Parse::NativeHostMethodMap::Fn(LandRoot) {
+	for (Wire, Method, Class, Detail) in
+		Parse::NativeHostMethodMap::Fn(LandRoot)
+	{
 		if Covered_Wires.contains(&Wire) {
 			continue;
 		}
@@ -421,8 +430,13 @@ pub fn Fn(
 			},
 		};
 
-		let mut Row =
-			Row::Base::Fn(KindValue, Pattern::Enum::Stream, "Channel", ID, &Provenance);
+		let mut Row = Row::Base::Fn(
+			KindValue,
+			Pattern::Enum::Stream,
+			"Channel",
+			ID,
+			&Provenance,
+		);
 
 		Row.TypeSignature = format!("Channel<{ID}>");
 
@@ -854,7 +868,9 @@ pub fn Fn(
 
 		Out.Tier = "Stock".to_string();
 
-		if let Some(Capability) = Classify::CapabilityOfSurfaceMember::Fn(&Member) {
+		if let Some(Capability) =
+			Classify::CapabilityOfSurfaceMember::Fn(&Member)
+		{
 			if let Some(Cap) =
 				::FeatureCore::Registry::Find_Capability(Capability)
 			{
@@ -975,7 +991,9 @@ pub fn Fn(
 
 		Out.Tier = "Stock".to_string();
 
-		if let Some(Capability) = Classify::CapabilityOfSurfaceMember::Fn(&Member) {
+		if let Some(Capability) =
+			Classify::CapabilityOfSurfaceMember::Fn(&Member)
+		{
 			if let Some(Cap) =
 				::FeatureCore::Registry::Find_Capability(Capability)
 			{
@@ -2158,7 +2176,8 @@ pub fn Fn(
 		false => format!("Element/Air/Proto/Air.proto#{Air_Digest}"),
 	};
 
-	for (RPC, Request_Type, Response_Type) in Parse::AirServiceRPCs::Fn(&Air_Proto_Path)?
+	for (RPC, Request_Type, Response_Type) in
+		Parse::AirServiceRPCs::Fn(&Air_Proto_Path)?
 	{
 		let mut Row = Row::Base::Fn(
 			Kind::Enum::ExternalProtocol,
@@ -2190,9 +2209,11 @@ pub fn Fn(
 		Row.SessionScope = "Session".to_string();
 
 		Row.Capability =
-			Classify::CapabilityOfKind::Fn(Kind::Enum::ExternalProtocol).to_string();
+			Classify::CapabilityOfKind::Fn(Kind::Enum::ExternalProtocol)
+				.to_string();
 
-		Row.Tier = Classify::TierOfKind::Fn(Kind::Enum::ExternalProtocol).to_string();
+		Row.Tier =
+			Classify::TierOfKind::Fn(Kind::Enum::ExternalProtocol).to_string();
 
 		Row.Family = "AirService".to_string();
 
@@ -2536,4 +2557,14 @@ use std::path::Path;
 use ::FeatureCore::{Model::Strategy as FeatureStrategy, Service};
 use Common::Surface::{Kind, Pattern, State, Validate};
 
-use super::{BuiltInPolicy, Cell, Classify, CommandDispatch, EnvironmentIdentity, Identifier, LanguageFeature, Parse, Row};
+use super::{
+	BuiltInPolicy,
+	Cell,
+	Classify,
+	CommandDispatch,
+	EnvironmentIdentity,
+	Identifier,
+	LanguageFeature,
+	Parse,
+	Row,
+};

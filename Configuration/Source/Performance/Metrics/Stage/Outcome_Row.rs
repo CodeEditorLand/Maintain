@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one per-run pipeline stage outcome (`Cache`, `Ran`, `Resumed`, `Failed`) for the shared stage-savings projection.
+//! - `Struct`: one per-run pipeline stage outcome (`Cache`, `Ran`, `Resumed`,
+//!   `Failed`) for the shared stage-savings projection.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// One per-run pipeline stage outcome for the shared stage-savings projection.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

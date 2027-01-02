@@ -60,5 +60,4 @@ fn Bypass_Scope_Inherit_Propagates_To_Worker_Threads() {
 }
 
 use LibraryMaintain::Validate::Incremental;
-
 use TestSupport::Serial;

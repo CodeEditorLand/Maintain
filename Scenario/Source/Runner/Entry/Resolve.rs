@@ -31,6 +31,4 @@ pub fn Fn(Scenario: &str) -> Result<Definition, String> {
 
 use std::path::Path;
 
-use crate::Builtin;
-use crate::Model::Definition;
-use crate::Schema;
+use crate::{Builtin, Model::Definition, Schema};

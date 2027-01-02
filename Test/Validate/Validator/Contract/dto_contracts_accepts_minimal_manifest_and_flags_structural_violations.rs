@@ -3,7 +3,6 @@
 /// DTO contracts accepts minimal manifest and flags structural violations.
 #[test]
 fn dto_contracts_accepts_minimal_manifest_and_flags_structural_violations() {
-
 	use Check::DTO_Contracts::Run;
 
 	// The Common family table and the Mountain classification tables are
@@ -41,9 +40,7 @@ fn dto_contracts_accepts_minimal_manifest_and_flags_structural_violations() {
 				&& (Each.Check == "Common DTO manifest"
 					|| Each.Check == "Mountain DTO manifest")
 		}),
-
 		"{:?}",
-
 		Outcome.Results
 	);
 
@@ -53,20 +50,18 @@ fn dto_contracts_accepts_minimal_manifest_and_flags_structural_violations() {
 				&& Each.Check == "Common DTO inventory"
 				&& Each.Detail == "26 families, 52 generated outputs"
 		}),
-
 		"{:?}",
-
 		Outcome.Results
 	);
 
 	let Empty = Scratch("dto-contracts-missing");
 
 	let Missing = Run(&Options::ValidateModelOptionsRow {
-		Root:Some(Empty.clone()),
+		Root: Some(Empty.clone()),
 		..Options::ValidateModelOptionsRow::default()
 	});
 
-	let Errors:Vec<String> = Missing
+	let Errors: Vec<String> = Missing
 		.Results
 		.iter()
 		.filter(|Each| Each.Level == Report::Level::Error)
@@ -76,43 +71,35 @@ fn dto_contracts_accepts_minimal_manifest_and_flags_structural_violations() {
 	assert!(
 		Errors.iter().any(|Each| {
 			Each.contains("Common DTO manifest ::")
-
 				&& Each.contains("does not exist")
 		}),
-
 		"{Errors:?}"
 	);
 
 	assert!(
 		Errors.iter().any(|Each| {
 			Each.contains("Common DTO manifest ::")
-
 				&& Each.contains("generated output")
-
 				&& Each.contains("is missing")
 		}),
-
 		"{Errors:?}"
 	);
 
 	assert!(
 		Errors.iter().any(|Each| {
 			Each.contains("Mountain DTO manifest ::")
-
 				&& Each.contains("source file does not exist")
 		}),
-
 		"{Errors:?}"
 	);
 
 	let _ = std::fs::remove_dir_all(&Empty);
 }
 
-use ::ValidateModel::{
-	Options,
-	Report,
-};
+use ::ValidateModel::{Options, Report};
 use LibraryMaintain::Validate::Check;
 
-use crate::Support::Core::Default_Options::Fn as Default_Options;
-use crate::Support::Fixture::Scratch::Fn as Scratch;
+use crate::Support::{
+	Core::Default_Options::Fn as Default_Options,
+	Fixture::Scratch::Fn as Scratch,
+};

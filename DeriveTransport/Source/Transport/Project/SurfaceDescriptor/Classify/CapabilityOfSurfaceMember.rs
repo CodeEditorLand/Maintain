@@ -2,18 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Member) -> Option<&'static str>`: the canonical `FeatureCore::Registry`
-//!   capability whose name equals the member's leaf or its `create<Capability>`
-//!   form; never a hand-maintained per-surface table.
+//! - `Fn(Member) -> Option<&'static str>`: the canonical
+//!   `FeatureCore::Registry` capability whose name equals the member's leaf or
+//!   its `create<Capability>` form; never a hand-maintained per-surface table.
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project::SurfaceDescriptor::Classify`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Classify`; the
+//!   parent module owns the shared contract.
 
 /// Derive the capability of a `VSCodeAPI/<namespace>/<member>` surface row from
 /// the canonical FeatureCore capability names (`create<Capability>` or an exact
 /// member name), never from a hand-maintained per-surface table.
-pub(in crate::Transport::Project::SurfaceDescriptor) fn Fn(Member: &str) -> Option<&'static str> {
+pub(in crate::Transport::Project::SurfaceDescriptor) fn Fn(
+	Member: &str,
+) -> Option<&'static str> {
 	let Leaf = Member.rsplit('/').next().unwrap_or(Member);
 
 	let Leaf = Leaf.split('#').next().unwrap_or(Leaf);

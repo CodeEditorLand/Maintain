@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Counts:&mut BBTreeMap<String,usize>, Row:&Value, Field:&str, Names:&[&str])`: count the named strings when the row field is an object.
+//! - `Fn(Counts:&mut BBTreeMap<String,usize>, Row:&Value, Field:&str,
+//!   Names:&[&str])`: count the named strings when the row field is an object.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Render::Pool::Count`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `CodegenMainThreadProtocol::MainThreadProtocol::Render::Pool::Count`; the
+//!   parent module owns the shared contract.
 
 /// Count the named strings of one object field.
 pub fn Fn(

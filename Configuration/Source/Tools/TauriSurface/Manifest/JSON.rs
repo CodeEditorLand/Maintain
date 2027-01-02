@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Render the typed Tauri surface manifest as pretty JSON with a trailing newline for in-memory inspection and tests; no file is written.
+//! - `Fn`: Render the typed Tauri surface manifest as pretty JSON with a
+//!   trailing newline for in-memory inspection and tests; no file is written.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Render the typed Tauri surface manifest as pretty JSON with a trailing
 /// newline for in-memory inspection and tests; no file is written.

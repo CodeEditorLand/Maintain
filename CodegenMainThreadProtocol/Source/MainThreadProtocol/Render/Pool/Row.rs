@@ -2,12 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Method::Fn` and `RawContract::Fn`: encode one method row and one raw method contract as their ordered bracketed positional tuples.
-//! - `Parameters::Fn`, `Payload::Fn`, `Guard::Fn`, `Provider::Fn` and `Refresh::Fn`: encode the nested row fields as tuples, pool indices or `null`.
+//! - `Method::Fn` and `RawContract::Fn`: encode one method row and one raw
+//!   method contract as their ordered bracketed positional tuples.
+//! - `Parameters::Fn`, `Payload::Fn`, `Guard::Fn`, `Provider::Fn` and
+//!   `Refresh::Fn`: encode the nested row fields as tuples, pool indices or
+//!   `null`.
 //!
 //! ## Limits
 //!
-//! - Pure encoding only; `Pool::Line` and `TypeScript::Fn` own placing the tuples in the emitted module.
+//! - Pure encoding only; `Pool::Line` and `TypeScript::Fn` own placing the
+//!   tuples in the emitted module.
 //!
 //! Schema index: `Row` declares its children and owns no definition of its own.
 

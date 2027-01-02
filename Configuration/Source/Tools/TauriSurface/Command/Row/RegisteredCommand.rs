@@ -3,12 +3,15 @@
 //! ## Contract
 //!
 //! - `Struct`: One registered handler resolved to its Tauri wire name.
-//! - `Fn`: validates one row body (wired through `Common::Define_Notice_Kind!`).
-//! - `Type`: the canonical `RegisteredCommandKind` Container row; `As_Container` wraps the body.
+//! - `Fn`: validates one row body (wired through
+//!   `Common::Define_Notice_Kind!`).
+//! - `Type`: the canonical `RegisteredCommandKind` Container row;
+//!   `As_Container` wraps the body.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// One registered handler resolved to its Tauri wire name.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -27,9 +30,7 @@ pub struct Struct {
 }
 
 /// Validates one RegisteredCommand row: Path is required.
-pub fn Fn(
-	Body: &Struct,
-) -> Result<(), String> {
+pub fn Fn(Body: &Struct) -> Result<(), String> {
 	if Body.Path.trim().is_empty() {
 		return Err(String::from(
 			"ConfigurationRegisteredCommand: Path is required",
@@ -50,8 +51,7 @@ Common::Define_Notice_Kind!(
 );
 
 /// Canonical Container row for one RegisteredCommand.
-pub type Type =
-	Common::Notice::Row<RegisteredCommandKind>;
+pub type Type = Common::Notice::Row<RegisteredCommandKind>;
 
 impl Struct {
 	/// Wraps this RegisteredCommand row as one canonical Container row.

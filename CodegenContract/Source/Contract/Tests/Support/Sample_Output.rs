@@ -7,19 +7,19 @@ pub(crate) fn Fn() -> Output {
 	let Digest = Facts::Schema_Digest(&Types);
 
 	Output {
-		Schema:String::from(Output_Schema),
+		Schema: String::from(Output_Schema),
 
-		Source_Digest:Digest,
+		Source_Digest: Digest,
 
 		Types,
 
-		TypeScript_Path:String::from(Render::TypeScript_Path),
+		TypeScript_Path: String::from(Render::TypeScript_Path),
 
-		Rust_Path:String::from(Render::Rust_Path),
+		Rust_Path: String::from(Render::Rust_Path),
 
-		Checks:Vec::new(),
+		Checks: Vec::new(),
 
-		Problems:Vec::new(),
+		Problems: Vec::new(),
 	}
 }
 

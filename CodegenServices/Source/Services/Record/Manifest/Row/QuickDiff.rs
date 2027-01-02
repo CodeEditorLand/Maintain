@@ -11,7 +11,8 @@
 //! - Authored rows, not a derivation; `Check::Validate::Fn` resolves their fact
 //!   references against the Rest `services` and `schemas` facts.
 //!
-//! Schema index: `QuickDiff` declares its children and owns no definition of its own.
+//! Schema index: `QuickDiff` declares its children and owns no definition of
+//! its own.
 
 pub mod CelQuickDiffProviderRegistration;
 

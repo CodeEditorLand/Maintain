@@ -5,8 +5,8 @@
 //! - `Fn(Root) -> Result<Output, String>` reads the same source facts the
 //!   retired `.mjs` pair read: the typed Services manifest owned by
 //!   `Maintain::CodegenServices::Services::Record::Manifest::Fn::Fn` (bag keys
-//!   and their Rest service facts, read in-process with no JSON copy), the typed
-//!   `Store::Derived::Kind::Enum::MainThreadProtocol` rows in
+//!   and their Rest service facts, read in-process with no JSON copy), the
+//!   typed `Store::Derived::Kind::Enum::MainThreadProtocol` rows in
 //!   `Target/Knowledge.redb`, Sky bridge gates/channels in
 //!   `Element/Sky/Source/Function/Sky/Bridge/`, the decomposed
 //!   `Function/InstallSkyBridge/Value/DOMMirrorChannels.ts`, Wind's
@@ -100,13 +100,11 @@ const MainThreadProtocolRows: &str =
 
 const BridgeDirectory: &str = "Element/Sky/Source/Function/Sky/Bridge";
 
-const SkyBridgePath: &str =
-	"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge/Value/DOMMirrorChannels.ts";
+const SkyBridgePath: &str = "Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge/Value/DOMMirrorChannels.ts";
 
 /// Source path of the decomposed language-feature installer holding the
 /// native-RPC gate, the install site and the wildcard provider table.
-const LanguageFeaturesPath: &str =
-	"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures/Function/InstallLanguageFeatures.ts";
+const LanguageFeaturesPath: &str = "Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures/Function/InstallLanguageFeatures.ts";
 
 const SkyEventPath: &str = "Element/Wind/Source/IPC/SkyEvent.ts";
 

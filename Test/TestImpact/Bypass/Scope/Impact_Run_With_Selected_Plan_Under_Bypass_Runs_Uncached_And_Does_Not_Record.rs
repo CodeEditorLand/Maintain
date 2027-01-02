@@ -1,6 +1,7 @@
 //! # Test::TestImpact::Bypass::Scope::Impact_Run_With_Selected_Plan_Under_Bypass_Runs_Uncached_And_Does_Not_Record: Impact run with a selected plan under bypass runs uncached and does not record.
 
-/// Impact run with a selected plan under bypass runs uncached and does not record.
+/// Impact run with a selected plan under bypass runs uncached and does not
+/// record.
 #[test]
 fn Impact_Run_With_Selected_Plan_Under_Bypass_Runs_Uncached_And_Does_Not_Record()
  {
@@ -94,10 +95,13 @@ fn Impact_Run_With_Selected_Plan_Under_Bypass_Runs_Uncached_And_Does_Not_Record(
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use LibraryMaintain::Test::Impact::{self, Mode, Plan, Suite, Summary};
-use LibraryMaintain::Validate::Incremental;
-
+use LibraryMaintain::{
+	Test::Impact::{self, Mode, Plan, Suite, Summary},
+	Validate::Incremental,
+};
 use TestSupport::{Environment, Scratch, Serial};
 
-use crate::Support::Temp::Fn as Temp;
-use crate::Support::TypeScript_Suite::Fn as TypeScript_Suite;
+use crate::Support::{
+	Temp::Fn as Temp,
+	TypeScript_Suite::Fn as TypeScript_Suite,
+};

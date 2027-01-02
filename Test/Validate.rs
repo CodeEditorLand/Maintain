@@ -6,13 +6,14 @@
 //!   and newline count; `Mask_Strings` blanks literal contents; the
 //!   `generate_handler!` token walk reads cfg-gated and unconditional commands;
 //!   OXC extractors classify `import.meta.env` and `process.env` reads.
-//! - Parser-backed extractor tests: generated descriptors parse with unique names,
-//!   resolved bases and Route flags; the Rust/TS define tables agree row-for-row; the typed `Icon::Variant`
-//!   resolver is exercised through its public enum instead of the retired
-//!   source-text icon-key scanner.
+//! - Parser-backed extractor tests: generated descriptors parse with unique
+//!   names, resolved bases and Route flags; the Rust/TS define tables agree
+//!   row-for-row; the typed `Icon::Variant` resolver is exercised through its
+//!   public enum instead of the retired source-text icon-key scanner.
 //! - TOML tests: tables, dotted keys, inline tables and arrays parse; duplicate
 //!   keys and malformed documents are refused; seeded random documents
-//!   round-trip; repository manifests resolve their profile/pairing/alias rows and wiring invariants.
+//!   round-trip; repository manifests resolve their profile/pairing/alias rows
+//!   and wiring invariants.
 //! - Repository/report tests: `Diff_Sets`, `Sample`, `Line_At`, `Walk`,
 //!   `Read_JSON`/`Write_JSON`, severity counts, strict-mode pass/fail and
 //!   unknown `--Only` names.
@@ -30,9 +31,10 @@
 //!
 //! Test harness: `Support::Core` (`Root`, `Default_Options`, `Read`),
 //! `Support::Generator` (seeded Mulberry32 generators), `Support::Fixture`
-//! (scratch roots and fixture writers), `Support::Selection` (`Impact`, `Names`),
-//! `Support::TOML` (`Escape_Basic`) and `Support::Incremental` (`CACHE_INPUTS`,
-//! `CACHE_CONFIG`) hold the shared helpers; each leaf imports them in its footer.
+//! (scratch roots and fixture writers), `Support::Selection` (`Impact`,
+//! `Names`), `Support::TOML` (`Escape_Basic`) and `Support::Incremental`
+//! (`CACHE_INPUTS`, `CACHE_CONFIG`) hold the shared helpers; each leaf imports
+//! them in its footer.
 //!
 //! The target is a router: `Lexical`, `Extractor`, `TOML`, `Repository`,
 //! `Naming`, `Selection`, `Validator`, `Incremental`, `Impact` and `Support`

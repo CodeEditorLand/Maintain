@@ -6,6 +6,7 @@
 fn Skips_Excluded_Directory_And_Non_UTF8_File() {
 	let Excluded = crate::Target::Struct {
 		Path: Path::new("Generated").join("Example.rs"),
+
 		Kind: crate::Kind::FormatKindEnum::Rust,
 	};
 
@@ -37,6 +38,7 @@ fn Skips_Excluded_Directory_And_Non_UTF8_File() {
 
 	let Target = crate::Target::Struct {
 		Path: At.clone(),
+
 		Kind: crate::Kind::FormatKindEnum::Rust,
 	};
 

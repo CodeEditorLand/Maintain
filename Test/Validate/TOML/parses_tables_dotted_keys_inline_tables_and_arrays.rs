@@ -3,7 +3,6 @@
 /// Parses tables dotted keys inline tables and arrays.
 #[test]
 fn parses_tables_dotted_keys_inline_tables_and_arrays() {
-
 	let Parsed = Parse::TOML(
 		&[
 			"# comment",
@@ -60,55 +59,43 @@ fn parses_tables_dotted_keys_inline_tables_and_arrays() {
 
 	assert_eq!(
 		Parsed.get("version").and_then(toml::Value::as_integer),
-
 		Some(1)
 	);
 
 	assert_eq!(
 		Parse::Get_Path(&Parsed, &["pair", "alpha", "cargo_profile"])
 			.and_then(toml::Value::as_str),
-
 		Some("dev")
 	);
 
 	assert_eq!(
 		Parse::Get_Path(&Parsed, &["alias", "land-alpha"])
 			.and_then(toml::Value::as_str),
-
 		Some("--config x build -p Mountain --features A,B")
 	);
 
 	assert_eq!(
 		Parse::Get_Path(
 			&Parsed,
-
 			&["dependencies", "Alpha", "default-features"]
 		)
 		.and_then(toml::Value::as_bool),
-
 		Some(false)
 	);
 
 	assert_eq!(
 		Parse::Get_Path(
 			&Parsed,
-
 			&[
 				"dependencies",
-
 				"target",
-
 				"cfg(windows)",
-
 				"dependencies",
-
 				"Beta",
-
 				"path"
 			]
 		)
 		.and_then(toml::Value::as_str),
-
 		Some("../Beta")
 	);
 
@@ -123,7 +110,7 @@ fn parses_tables_dotted_keys_inline_tables_and_arrays() {
 		.and_then(toml::Value::as_array)
 		.expect("allow list");
 
-	let First_Allow:Vec<&str> =
+	let First_Allow: Vec<&str> =
 		First_Allow.iter().filter_map(toml::Value::as_str).collect();
 
 	assert_eq!(First_Allow, vec!["One", "Two"]);

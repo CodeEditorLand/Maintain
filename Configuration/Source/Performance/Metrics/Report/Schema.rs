@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: the unified metrics report schema tag (`land.performance.metrics/1`).
+//! - `Const`: the unified metrics report schema tag
+//!   (`land.performance.metrics/1`).
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// Schema tag of one unified metrics report.
 pub const Const: &str = "land.performance.metrics/1";

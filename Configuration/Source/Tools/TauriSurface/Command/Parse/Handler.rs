@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Parse the `generate_handler![...]` block into handler entries.
 ///
@@ -51,5 +52,7 @@ pub fn Fn(Source: &str) -> Result<Vec<HandlerEntry>, String> {
 	ParseGenerateHandlerFallback(Source)
 }
 
-use crate::Tools::TauriSurface::Command::Parse::Fallback::Fn as ParseGenerateHandlerFallback;
-use crate::Tools::TauriSurface::Command::Row::HandlerEntry::Struct as HandlerEntry;
+use crate::Tools::TauriSurface::Command::{
+	Parse::Fallback::Fn as ParseGenerateHandlerFallback,
+	Row::HandlerEntry::Struct as HandlerEntry,
+};

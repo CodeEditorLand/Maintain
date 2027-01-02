@@ -3,38 +3,37 @@
 /// Incremental run savings counts cache outcomes and prefix.
 #[test]
 fn incremental_run_savings_counts_cache_outcomes_and_prefix() {
+	let Record = |Stage: &str,
 
-	let Record = |Stage:&str,
+	              Cache: Hosted::Stage::Cache_Status,
 
-	              Cache:Hosted::Stage::Cache_Status,
+	              Why: Hosted::Stage::Why_Rebuilt,
 
-	              Why:Hosted::Stage::Why_Rebuilt,
+	              Wall: u64,
 
-	              Wall:u64,
-
-	              Success:bool| {
+	              Success: bool| {
 		Hosted::Stage::Record {
-			Stage:Stage.to_string(),
+			Stage: Stage.to_string(),
 
-			Owner:String::from("Test"),
+			Owner: String::from("Test"),
 
-			Timestamp_Millis:0,
+			Timestamp_Millis: 0,
 
-			Wall_Millis:Wall,
+			Wall_Millis: Wall,
 
-			CPU_Millis:None,
+			CPU_Millis: None,
 
-			Peak_Memory_Bytes:None,
+			Peak_Memory_Bytes: None,
 
-			Input_Digest:None,
+			Input_Digest: None,
 
-			Output_Digest:None,
+			Output_Digest: None,
 
 			Cache,
 
-			Why_Rebuilt:Why,
+			Why_Rebuilt: Why,
 
-			Changed:false,
+			Changed: false,
 
 			Success,
 		}
@@ -43,49 +42,30 @@ fn incremental_run_savings_counts_cache_outcomes_and_prefix() {
 	let Records = vec![
 		Record(
 			"Maintain.Gate.CheckA",
-
 			Hosted::Stage::Cache_Status::Hit,
-
 			Hosted::Stage::Why_Rebuilt::Current,
-
 			5,
-
 			true,
 		),
-
 		Record(
 			"Maintain.Gate.CheckB",
-
 			Hosted::Stage::Cache_Status::Miss,
-
 			Hosted::Stage::Why_Rebuilt::Cold,
-
 			20,
-
 			true,
 		),
-
 		Record(
 			"Maintain.Gate.CheckC",
-
 			Hosted::Stage::Cache_Status::Uncached,
-
 			Hosted::Stage::Why_Rebuilt::Always_Run,
-
 			7,
-
 			false,
 		),
-
 		Record(
 			"Maintain.Validate.Other",
-
 			Hosted::Stage::Cache_Status::Hit,
-
 			Hosted::Stage::Why_Rebuilt::Current,
-
 			100,
-
 			true,
 		),
 	];

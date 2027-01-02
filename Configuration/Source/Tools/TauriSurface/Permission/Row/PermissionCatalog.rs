@@ -2,12 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: The vendored core/plugin references plus Mountain's app permissions.
-//! - `Type`: the canonical `PermissionCatalogKind` Container row; `As_Container` wraps the body.
+//! - `Struct`: The vendored core/plugin references plus Mountain's app
+//!   permissions.
+//! - `Type`: the canonical `PermissionCatalogKind` Container row;
+//!   `As_Container` wraps the body.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// The vendored core/plugin references plus Mountain's app permissions.
 #[derive(Debug, Clone, Default)]
@@ -29,8 +32,7 @@ Common::Define_Notice_Kind!(
 );
 
 /// Canonical Container row for one PermissionCatalog.
-pub type Type =
-	Common::Notice::Row<PermissionCatalogKind>;
+pub type Type = Common::Notice::Row<PermissionCatalogKind>;
 
 impl Struct {
 	/// Wraps this PermissionCatalog row as one canonical Container row.
@@ -42,7 +44,6 @@ impl Struct {
 	}
 }
 
-use bbtree::unsync::BBTreeMap;
-use bbtree::unsync::BBTreeSet;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use crate::Tools::TauriSurface::Permission::Row::PermissionReference::Struct as PermissionReference;

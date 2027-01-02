@@ -20,8 +20,12 @@ fn Missing_Telemetry_Is_Incomparable_Not_Regression() {
 	);
 }
 
-use crate::Performance::Metrics::Budget::Check::Fn as Check;
-use crate::Performance::Metrics::Budget::Evaluate::Fn as Evaluate;
-use crate::Performance::Metrics::Budget::Value::Fn as Value;
-use crate::Performance::Metrics::Build::Fn as Build;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
+use crate::Performance::Metrics::{
+	Budget::{
+		Check::Fn as Check,
+		Evaluate::Fn as Evaluate,
+		Value::Fn as Value,
+	},
+	Build::Fn as Build,
+	Sample::Input::Struct as Sample,
+};

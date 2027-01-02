@@ -3,7 +3,6 @@
 /// Report severities summarise and strict mode only affects passing.
 #[test]
 fn report_severities_summarise_and_strict_mode_only_affects_passing() {
-
 	let mut Report = Report::Report::New("demo");
 
 	Report.Pass("ok", "");

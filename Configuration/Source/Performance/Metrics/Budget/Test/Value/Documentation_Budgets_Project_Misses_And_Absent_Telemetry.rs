@@ -34,17 +34,11 @@ fn Documentation_Budgets_Project_Misses_And_Absent_Telemetry() {
 		..Default::default()
 	});
 
-	assert_eq!(
-		Value(&Report, "documentation.template-card-misses"),
-		Some(2)
-	);
+	assert_eq!(Value(&Report, "documentation.template-card-misses"), Some(2));
 
 	assert_eq!(Value(&Report, "documentation.manual-page-misses"), Some(3));
 
-	assert_eq!(
-		Value(&Report, "documentation.coverage-matrix-misses"),
-		Some(1)
-	);
+	assert_eq!(Value(&Report, "documentation.coverage-matrix-misses"), Some(1));
 
 	assert_eq!(Value(&Report, "documentation.publish-failures"), Some(1));
 
@@ -57,6 +51,8 @@ fn Documentation_Budgets_Project_Misses_And_Absent_Telemetry() {
 	assert_eq!(Value(&Report, "documentation.publish-repairs"), Some(4));
 }
 
-use crate::Performance::Metrics::Budget::Value::Fn as Value;
-use crate::Performance::Metrics::Build::Fn as Build;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
+use crate::Performance::Metrics::{
+	Budget::Value::Fn as Value,
+	Build::Fn as Build,
+	Sample::Input::Struct as Sample,
+};

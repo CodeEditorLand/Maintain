@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Evaluate`, `Gate`, `Row_Of`, `Table`, `Value`, `Verdict`.
+//! - `Schema index`: declares `Evaluate`, `Gate`, `Row_Of`, `Table`, `Value`,
+//!   `Verdict`.
 //!
 //! ## Limits
 //!

@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Kind, Value) -> Option<String>`: one JSONL row with its `kind` discriminator inserted; shared by every metrics JSONL projection (including `Build::Pipeline::Report::To_JSONL`).
+//! - `Fn(Kind, Value) -> Option<String>`: one JSONL row with its `kind`
+//!   discriminator inserted; shared by every metrics JSONL projection
+//!   (including `Build::Pipeline::Report::To_JSONL`).
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// One JSONL row with its `kind` discriminator inserted; shared by every
 /// metrics JSONL projection (including `Build::Pipeline::Report::To_JSONL`).

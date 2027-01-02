@@ -46,13 +46,15 @@ fn Build_Projects_Test_Verification_Outcomes_And_Full_Release_Reporting() {
 			),
 		],
 
-		Selection: Some(crate::Performance::Metrics::Selection::Counts::Struct {
-			Mode: String::from("selected"),
+		Selection: Some(
+			crate::Performance::Metrics::Selection::Counts::Struct {
+				Mode: String::from("selected"),
 
-			Selected_Total: 3,
+				Selected_Total: 3,
 
-			..Default::default()
-		}),
+				..Default::default()
+			},
+		),
 
 		Test: Some(crate::Performance::Metrics::Selection::Test::Struct {
 			Mode: String::from("selected"),
@@ -120,9 +122,7 @@ fn Build_Projects_Test_Verification_Outcomes_And_Full_Release_Reporting() {
 	let Lines = Render_JSONL(&Report);
 
 	assert!(
-		Lines
-			.lines()
-			.any(|Each| Each.contains("\"kind\":\"verification\""))
+		Lines.lines().any(|Each| Each.contains("\"kind\":\"verification\""))
 	);
 
 	assert!(Lines.lines().any(|Each| Each.contains("\"kind\":\"test\"")));
@@ -168,8 +168,7 @@ fn Build_Projects_Test_Verification_Outcomes_And_Full_Release_Reporting() {
 		..Default::default()
 	});
 
-	let Verification =
-		Full.Verification.as_ref().expect("full verification");
+	let Verification = Full.Verification.as_ref().expect("full verification");
 
 	assert_eq!(Verification.Test_Hits, 0);
 
@@ -188,8 +187,10 @@ fn Build_Projects_Test_Verification_Outcomes_And_Full_Release_Reporting() {
 	assert_eq!(Test.Executed, 2);
 }
 
-use crate::Performance::Metrics::Build::Fn as Build;
-use crate::Performance::Metrics::Render::JSONL::Fn as Render_JSONL;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
-use crate::Performance::Metrics::Selection::Counts::Struct as Selection;
-use crate::Performance::Metrics::Test::Record::Fn as Record;
+use crate::Performance::Metrics::{
+	Build::Fn as Build,
+	Render::JSONL::Fn as Render_JSONL,
+	Sample::Input::Struct as Sample,
+	Selection::Counts::Struct as Selection,
+	Test::Record::Fn as Record,
+};

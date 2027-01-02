@@ -13,7 +13,8 @@
 //! ## Limits
 //!
 //! - Read-only; it never writes the store or the generated rows. The helper
-//!   leaves `Push`, `Compare_Generator` and `Compare_Artifact` stay crate-private.
+//!   leaves `Push`, `Compare_Generator` and `Compare_Artifact` stay
+//!   crate-private.
 
 pub mod Findings;
 

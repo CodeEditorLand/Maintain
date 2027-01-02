@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: The knowledge store holding the typed `Store::Upstream::TauriConfig` rows.
+//! - `Const`: The knowledge store holding the typed
+//!   `Store::Upstream::TauriConfig` rows.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// The knowledge store holding the typed `Store::Upstream::TauriConfig` rows.
 pub const Const: &str = "Target/Knowledge.redb";

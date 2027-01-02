@@ -14,7 +14,11 @@
 //!   the shared contract.
 
 /// Assemble the production-parity plan report artifact.
-pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -> Outcome {
+pub(in crate::Runner) fn Fn(
+	Step: &Step,
+	Context: &Context,
+	State: &mut State,
+) -> Outcome {
 	let Generated_At = State.Generated_At.clone();
 
 	let Environment = State.Environment.clone().unwrap_or_default();
@@ -101,8 +105,7 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 
 	let Package_Value = State.Package.clone().unwrap_or(Value::Null);
 
-	let Extension_Value =
-		State.Extensions.clone().unwrap_or(Value::Null);
+	let Extension_Value = State.Extensions.clone().unwrap_or(Value::Null);
 
 	let Binding_Gate = ProductionParity::Binding::Evaluate(
 		&Package_Value,
@@ -111,12 +114,8 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 			Expected_SHA256,
 			Expected_PID,
 			Expected_Extension_Root,
-			Require_Prettier: Arg_Or(
-				Step,
-				Context,
-				"require_prettier",
-				"true",
-			) != "false",
+			Require_Prettier: Arg_Or(Step, Context, "require_prettier", "true")
+				!= "false",
 			Require_Launch,
 			Process_ID,
 		},
@@ -144,9 +143,7 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 		"schema": ProductionParity::SCHEMA,
 	});
 
-	State
-		.Artifacts
-		.insert(String::from("parity_report"), Report_Value.clone());
+	State.Artifacts.insert(String::from("parity_report"), Report_Value.clone());
 
 	if let Some(Output) = Arg(Step, Context, "output")
 		.filter(|Value| !Value.is_empty())
@@ -182,13 +179,18 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use crate::Model::Step;
-use crate::ProductionParity;
-use crate::Runner::Context::Struct as Context;
-use crate::Runner::Outcome::Error::Fn as Error;
-use crate::Runner::Outcome::Fail::Fn as Fail;
-use crate::Runner::Outcome::Pass::Fn as Pass;
-use crate::Runner::Outcome::Struct as Outcome;
-use crate::Runner::State::Struct as State;
-use crate::Runner::Step::Input::Argument::Fn as Arg;
-use crate::Runner::Step::Input::Argument_Or::Fn as Arg_Or;
+use crate::{
+	Model::Step,
+	ProductionParity,
+	Runner::{
+		Context::Struct as Context,
+		Outcome::{
+			Error::Fn as Error,
+			Fail::Fn as Fail,
+			Pass::Fn as Pass,
+			Struct as Outcome,
+		},
+		State::Struct as State,
+		Step::Input::{Argument::Fn as Arg, Argument_Or::Fn as Arg_Or},
+	},
+};

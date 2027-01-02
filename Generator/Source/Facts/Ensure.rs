@@ -39,8 +39,8 @@
 //! - The lock wait is bounded (30 minutes); a lock older than 45 minutes is
 //!   treated as abandoned and removed, and a lock whose recorded holder PID is
 //!   no longer alive is taken over immediately through
-//!   `Hosted::Platform::Process::Native::Is_Alive::Fn` (the age remains the fallback for
-//!   unparseable or foreign locks).
+//!   `Hosted::Platform::Process::Native::Is_Alive::Fn` (the age remains the
+//!   fallback for unparseable or foreign locks).
 //! - `Auto` checks the shallow tables (services, commands, channels,
 //!   conditions, proxies) plus manifest/input/upstream digests; the final
 //!   post-regeneration check is deep (adds schemas).

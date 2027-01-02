@@ -6,10 +6,14 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Collect one `[[permission]]` / `[permission]` entry into `Parsed`.
-pub(in crate::Tools::TauriSurface) fn Fn(Entry: &toml::Value, Parsed: &mut ParsedPermissions) {
+pub(in crate::Tools::TauriSurface) fn Fn(
+	Entry: &toml::Value,
+	Parsed: &mut ParsedPermissions,
+) {
 	if let Some(Identifier) =
 		Entry.get("identifier").and_then(|Each| Each.as_str())
 	{

@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Split a permission identifier into its namespace and local name.
 pub fn Fn(Permission: &str) -> Option<ClassifiedPermission> {

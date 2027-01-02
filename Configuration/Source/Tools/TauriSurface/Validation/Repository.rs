@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Validate the whole repository. Never panics on a malformed input; every failure is reported in `Errors` or `Warnings`.
+//! - `Fn`: Validate the whole repository. Never panics on a malformed input;
+//!   every failure is reported in `Errors` or `Warnings`.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Validate the whole repository. Never panics on a malformed input; every
 /// failure is reported in `Errors` or `Warnings`.
@@ -857,33 +859,49 @@ pub fn Fn(Root: &std::path::Path) -> Validation {
 	Result
 }
 
-use bbtree::unsync::BBTreeMap;
-use bbtree::unsync::BBTreeSet;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
-use crate::Tools::TauriSurface::Command::Features::Fn as CommandsForFeatures;
-use crate::Tools::TauriSurface::Constant::Artifact::CapabilitiesDirectory::Const as CAPABILITIES_DIR;
-use crate::Tools::TauriSurface::Constant::Artifact::Certificate::Const as CERTIFICATE;
-use crate::Tools::TauriSurface::Constant::Artifact::Permissions::Const as PERMISSIONS;
-use crate::Tools::TauriSurface::Constant::Artifact::RegenerateCommand::Const as REGENERATE_COMMAND;
-use crate::Tools::TauriSurface::Constant::Fact::TauriConfigFact::Const as TAURI_CONFIG_FACT;
-use crate::Tools::TauriSurface::Constant::Source::DefaultMimeTable::Const as DEFAULT_MIME_TABLE;
-use crate::Tools::TauriSurface::Constant::Source::Descriptor::Const as DESCRIPTOR;
-use crate::Tools::TauriSurface::Constant::Source::TauriConfigBase::Const as TAURI_CONFIG_BASE;
-use crate::Tools::TauriSurface::Constant::Source::TauriConfigProd::Const as TAURI_CONFIG_PROD;
-use crate::Tools::TauriSurface::Constant::Source::TauriConfigStore::Const as TAURI_CONFIG_STORE;
-use crate::Tools::TauriSurface::Descriptor::PrimaryPolicy::Fn as PrimaryPolicy;
-use crate::Tools::TauriSurface::Manifest::Certificate::Generator::Fn as Certificate_Generator;
-use crate::Tools::TauriSurface::Mime::Parse::Fn as ParseMIMERows;
-use crate::Tools::TauriSurface::Mime::Validate::Fn as ValidateMIMERows;
-use crate::Tools::TauriSurface::Permission::Catalog::Load::Fn as LoadPermissionCatalog;
-use crate::Tools::TauriSurface::Permission::Parse::PermissionsTOML::Fn as ParsePermissionsTOML;
-use crate::Tools::TauriSurface::Permission::Validate::Fn as ValidateCapabilityPermissions;
-use crate::Tools::TauriSurface::Profile::Identifier::Capability::Fn as ProfileCapabilityIdentifier;
-use crate::Tools::TauriSurface::Profile::Identifier::Permission::Fn as ProfilePermissionIdentifier;
-use crate::Tools::TauriSurface::Profile::Resolve::Surfaces::Fn as DedupeProfileSurfaces;
-use crate::Tools::TauriSurface::Surface::Build::Fn as BuildCapability;
-use crate::Tools::TauriSurface::Surface::Render::All::Fn as RenderArtifacts;
-use crate::Tools::TauriSurface::Validation::Csp::Fn as ValidateCsp;
-use crate::Tools::TauriSurface::Validation::Display::Fn as JsDisplay;
-use crate::Tools::TauriSurface::Validation::Loopback::Fn as IsLoopbackPattern;
-use crate::Tools::TauriSurface::Validation::Result::Struct as Validation;
+use crate::Tools::TauriSurface::{
+	Command::Features::Fn as CommandsForFeatures,
+	Constant::{
+		Artifact::{
+			CapabilitiesDirectory::Const as CAPABILITIES_DIR,
+			Certificate::Const as CERTIFICATE,
+			Permissions::Const as PERMISSIONS,
+			RegenerateCommand::Const as REGENERATE_COMMAND,
+		},
+		Fact::TauriConfigFact::Const as TAURI_CONFIG_FACT,
+		Source::{
+			DefaultMimeTable::Const as DEFAULT_MIME_TABLE,
+			Descriptor::Const as DESCRIPTOR,
+			TauriConfigBase::Const as TAURI_CONFIG_BASE,
+			TauriConfigProd::Const as TAURI_CONFIG_PROD,
+			TauriConfigStore::Const as TAURI_CONFIG_STORE,
+		},
+	},
+	Descriptor::PrimaryPolicy::Fn as PrimaryPolicy,
+	Manifest::Certificate::Generator::Fn as Certificate_Generator,
+	Mime::{Parse::Fn as ParseMIMERows, Validate::Fn as ValidateMIMERows},
+	Permission::{
+		Catalog::Load::Fn as LoadPermissionCatalog,
+		Parse::PermissionsTOML::Fn as ParsePermissionsTOML,
+		Validate::Fn as ValidateCapabilityPermissions,
+	},
+	Profile::{
+		Identifier::{
+			Capability::Fn as ProfileCapabilityIdentifier,
+			Permission::Fn as ProfilePermissionIdentifier,
+		},
+		Resolve::Surfaces::Fn as DedupeProfileSurfaces,
+	},
+	Surface::{
+		Build::Fn as BuildCapability,
+		Render::All::Fn as RenderArtifacts,
+	},
+	Validation::{
+		Csp::Fn as ValidateCsp,
+		Display::Fn as JsDisplay,
+		Loopback::Fn as IsLoopbackPattern,
+		Result::Struct as Validation,
+	},
+};

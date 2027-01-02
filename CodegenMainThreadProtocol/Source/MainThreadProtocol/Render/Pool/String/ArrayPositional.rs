@@ -2,11 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Pool:&Pool, Row:&Value, Name:&str) -> String`: encode each string item through `String::Ref::Fn` and non-strings through JSON into one bracketed positional array.
+//! - `Fn(Pool:&Pool, Row:&Value, Name:&str) -> String`: encode each string item
+//!   through `String::Ref::Fn` and non-strings through JSON into one bracketed
+//!   positional array.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Render::Pool::String`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `CodegenMainThreadProtocol::MainThreadProtocol::Render::Pool::String`; the
+//!   parent module owns the shared contract.
 
 /// Encode one string-array field as a positional literal.
 pub fn Fn(Pool: &Pool, Row: &Value, Name: &str) -> String {
@@ -27,4 +31,8 @@ pub fn Fn(Pool: &Pool, Row: &Value, Name: &str) -> String {
 
 use serde_json::Value;
 
-use crate::MainThreadProtocol::Render::Pool::{Field::JSONRow::Fn as JSON_Row, State::Struct as Pool, String::Ref::Fn as String_Ref};
+use crate::MainThreadProtocol::Render::Pool::{
+	Field::JSONRow::Fn as JSON_Row,
+	State::Struct as Pool,
+	String::Ref::Fn as String_Ref,
+};

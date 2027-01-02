@@ -6,6 +6,7 @@
 fn Row_Wraps_As_Its_Canonical_Container() {
 	let Target = crate::Target::Struct {
 		Path: PathBuf::from("Source/Main.rs"),
+
 		Kind: crate::Kind::FormatKindEnum::Rust,
 	};
 

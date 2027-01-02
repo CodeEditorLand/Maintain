@@ -3,7 +3,6 @@
 /// Impact selection falls back to full matrix for unmapped file.
 #[test]
 fn impact_selection_falls_back_to_full_matrix_for_unmapped_file() {
-
 	let Unmapped = "Script/Unmapped_Example.rs";
 
 	let Plan = Impact(&[Unmapped]);
@@ -14,13 +13,11 @@ fn impact_selection_falls_back_to_full_matrix_for_unmapped_file() {
 
 	assert_eq!(
 		Plan.Validators.len(),
-
 		LibraryMaintain::Registry::Validators::Fn().len()
 	);
 
 	assert_eq!(
 		Plan.Validators.len(),
-
 		LibraryMaintain::Validate::Registry::All().len()
 	);
 
@@ -32,11 +29,9 @@ fn impact_selection_falls_back_to_full_matrix_for_unmapped_file() {
 		Plan.Validators.iter().all(|Each| {
 			Each.Reasons.iter().any(|Reason| {
 				Reason.contains("full-matrix fallback")
-
 					&& Reason.contains(Unmapped)
 			})
 		}),
-
 		"every fallback validator must explain the unmapped file"
 	);
 }

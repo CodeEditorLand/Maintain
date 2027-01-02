@@ -5,10 +5,11 @@
 //! - `Catalog` builds the ONE `FunctionalityRegistry` view over Maintain's
 //!   functionality: every registered validator (`Registry::Validators::Fn`),
 //!   derivation gate (`Registry::Derivation::Gates::Fn`), codegen verb
-//!   (`Registry::Codegen::Verbs::Fn`), generator (`GeneratorRegistry::Generators`),
-//!   derivation domain (`GeneratorRegistry::Derivations`), verification-matrix
-//!   row (`crate::VerificationMatrix::Rows`, the authored rows plus the
-//!   generated validator and derivation-gate coverage rows) and matrix gap
+//!   (`Registry::Codegen::Verbs::Fn`), generator
+//!   (`GeneratorRegistry::Generators`), derivation domain
+//!   (`GeneratorRegistry::Derivations`), verification-matrix row
+//!   (`crate::VerificationMatrix::Rows`, the authored rows plus the generated
+//!   validator and derivation-gate coverage rows) and matrix gap
 //!   (`VerificationMatrix::Registry::Gaps`). No hand-maintained functionality
 //!   table exists: every row is procedurally derived from the canonical owner
 //!   tables and every duplicate identity is refused.

@@ -17,9 +17,13 @@ fn Prune_Maintenance_Keeps_Active_Builtin_Scenario_Two_Output_Row() {
 
 	let Overrides = bbtree::unsync::BBTreeMap::new();
 
-	let Result =
-		::Scenario::Runner::Entry::Run::Fn(Root, "runner-selftest", false, &Overrides)
-			.expect("runner-selftest runs");
+	let Result = ::Scenario::Runner::Entry::Run::Fn(
+		Root,
+		"runner-selftest",
+		false,
+		&Overrides,
+	)
+	.expect("runner-selftest runs");
 
 	assert_eq!(Result.Report.Verdict, ::Scenario::Report::Verdict::Pass);
 
@@ -157,7 +161,6 @@ fn Prune_Maintenance_Keeps_Active_Builtin_Scenario_Two_Output_Row() {
 }
 
 use LibraryMaintain::Validate::Incremental;
-
 use TestSupport::{Environment, Serial};
 
 use crate::Support::Temp::Fn as Temp;

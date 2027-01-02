@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Render the typed profile-indexed Rust table compiled into Mountain from the same profile projections as the capability/permission artifacts.
+//! - `Fn`: Render the typed profile-indexed Rust table compiled into Mountain
+//!   from the same profile projections as the capability/permission artifacts.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Render the typed profile-indexed Rust table compiled into Mountain from
 /// the same profile projections as the capability/permission artifacts.
@@ -426,7 +428,13 @@ pub fn Fn(Profiles: &[ProfileProjection]) -> String {
 	Lines.join("\n")
 }
 
-use crate::Tools::TauriSurface::Constant::Profile::CapabilityPrefix::Const as PROFILE_CAPABILITY_PREFIX;
-use crate::Tools::TauriSurface::Constant::Profile::PermissionPrefix::Const as PROFILE_PERMISSION_PREFIX;
-use crate::Tools::TauriSurface::Profile::Resolve::Surfaces::Fn as DedupeProfileSurfaces;
-use crate::Tools::TauriSurface::Profile::Row::ProfileProjection::Struct as ProfileProjection;
+use crate::Tools::TauriSurface::{
+	Constant::Profile::{
+		CapabilityPrefix::Const as PROFILE_CAPABILITY_PREFIX,
+		PermissionPrefix::Const as PROFILE_PERMISSION_PREFIX,
+	},
+	Profile::{
+		Resolve::Surfaces::Fn as DedupeProfileSurfaces,
+		Row::ProfileProjection::Struct as ProfileProjection,
+	},
+};

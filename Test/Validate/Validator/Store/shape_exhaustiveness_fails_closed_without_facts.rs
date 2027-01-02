@@ -3,13 +3,12 @@
 /// Shape exhaustiveness fails closed without facts.
 #[test]
 fn shape_exhaustiveness_fails_closed_without_facts() {
-
 	use Check::Shape_Exhaustiveness::Run;
 
 	let Fixture = Scratch("shape-exhaustiveness");
 
 	let Validate_Options = Options::ValidateModelOptionsRow {
-		Root:Some(Fixture.clone()),
+		Root: Some(Fixture.clone()),
 		..Options::ValidateModelOptionsRow::default()
 	};
 
@@ -19,19 +18,14 @@ fn shape_exhaustiveness_fails_closed_without_facts() {
 		Outcome.Results.iter().any(|Each| {
 			Each.Level == Report::Level::Error && Each.Check == "derive"
 		}),
-
 		"{:?}",
-
 		Outcome.Results
 	);
 
 	let _ = std::fs::remove_dir_all(&Fixture);
 }
 
-use ::ValidateModel::{
-	Options,
-	Report,
-};
+use ::ValidateModel::{Options, Report};
 use LibraryMaintain::Validate::Check;
 
 use crate::Support::Fixture::Scratch::Fn as Scratch;

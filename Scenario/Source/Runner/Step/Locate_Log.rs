@@ -38,8 +38,12 @@ pub(in crate::Runner) fn Fn(
 
 use std::path::PathBuf;
 
-use crate::Log;
-use crate::Model::Step;
-use crate::Runner::Context::Struct as Context;
-use crate::Runner::State::Struct as State;
-use crate::Runner::Step::Input::Argument::Fn as Arg;
+use crate::{
+	Log,
+	Model::Step,
+	Runner::{
+		Context::Struct as Context,
+		State::Struct as State,
+		Step::Input::Argument::Fn as Arg,
+	},
+};

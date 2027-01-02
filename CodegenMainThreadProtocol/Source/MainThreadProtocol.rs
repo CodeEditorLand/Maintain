@@ -24,9 +24,9 @@
 //!   method contracts, shape rows, provenance and typed derived rows;
 //!   `Render::TypeScript::Fn` only formats those values into the TypeScript
 //!   text. The pre-render skip wraps only `Render::TypeScript::Fn`, so a hit
-//!   never changes the derived rows or their publication and never adds a
-//!   cache file or table (mechanism: one `Hosted::Stage::Cache` pre-render
-//!   marker keyed by `Source_Digest`, renderer identity/version and producer).
+//!   never changes the derived rows or their publication and never adds a cache
+//!   file or table (mechanism: one `Hosted::Stage::Cache` pre-render marker
+//!   keyed by `Source_Digest`, renderer identity/version and producer).
 //! - `Fn::Fn` derives and publishes the same derived rows into the shared redb
 //!   derived-knowledge store (`<LandRoot>/Target/Knowledge.redb`,
 //!   `Kind::MainThreadProtocol`) through `Store::Derived::Publish::Fn` on every

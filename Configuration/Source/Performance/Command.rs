@@ -43,11 +43,11 @@
 //!     other path writes the pretty JSON report.
 //!   - `--Check` also evaluates the stored metrics report against the stored
 //!     metrics baseline through `Metrics::Check::Fn`.
-//!   - Budget verdict export: `Performance::Metrics::Budget::Evaluate_JSON::Fn` /
-//!     `Evaluate_JSONL::Fn` provide additive deterministic verdict projections
-//!     (`Land.PerformanceBudgetVerdicts/1`, rows in `Budget::Rows::Fn` order);
-//!     `--Check` and `--Metrics --JSON` keep their existing text/JSON output
-//!     and exit behavior unchanged.
+//!   - Budget verdict export: `Performance::Metrics::Budget::Evaluate_JSON::Fn`
+//!     / `Evaluate_JSONL::Fn` provide additive deterministic verdict
+//!     projections (`Land.PerformanceBudgetVerdicts/1`, rows in
+//!     `Budget::Rows::Fn` order); `--Check` and `--Metrics --JSON` keep their
+//!     existing text/JSON output and exit behavior unchanged.
 //!   - `--Sample <Benchmark>[=<path>]` (repeatable): extracts samples from the
 //!     existing trace owner for that benchmark (`size.*` rows read
 //!     `crate::Ownership::Size::Collect::Report`; every other row requires a
@@ -354,7 +354,8 @@ pub fn Fn(
 				)));
 			}
 
-			super::Metrics::Check::Fn(&Root).map_err(RuntimeErrorEnum::Refused)?;
+			super::Metrics::Check::Fn(&Root)
+				.map_err(RuntimeErrorEnum::Refused)?;
 
 			if JSON {
 				println!(
@@ -450,7 +451,8 @@ fn Handle_Metrics(
 	DryRun: bool,
 ) -> Result<(), String> {
 	let Report = if !Trace_Paths.is_empty() {
-		let mut Sample = super::Metrics::Sample::Traces::From_Traces(Trace_Paths)?;
+		let mut Sample =
+			super::Metrics::Sample::Traces::From_Traces(Trace_Paths)?;
 
 		if let Ok((Roots, Root_All)) = crate::Provenance::Shard::Snapshot(Root)
 		{
@@ -910,11 +912,13 @@ pub fn Report_Text(Report: &super::Metrics::Report::Row::Struct) -> String {
 	Out
 }
 
-/// Additive deterministic text lines for a `Pipeline::Row::Struct`'s carried Impact
-/// closure, verification-prune and shard-provenance/certificate-outcome
+/// Additive deterministic text lines for a `Pipeline::Row::Struct`'s carried
+/// Impact closure, verification-prune and shard-provenance/certificate-outcome
 /// context; empty when the row carries none so existing `Print_Metrics` text
 /// is unchanged.
-pub fn Pipeline_Row_Text(Row: &super::Metrics::Pipeline::Row::Struct) -> Vec<String> {
+pub fn Pipeline_Row_Text(
+	Row: &super::Metrics::Pipeline::Row::Struct,
+) -> Vec<String> {
 	let mut Lines: Vec<String> = Vec::new();
 
 	if let Some(Impact) = &Row.Impact {
@@ -995,7 +999,9 @@ pub fn Pipeline_Row_Text(Row: &super::Metrics::Pipeline::Row::Struct) -> Vec<Str
 }
 
 /// Additive deterministic text line for one shared cache-layout family row.
-pub fn Cache_Layout_Row_Text(Row: &super::Metrics::Cache::Layout::Struct) -> String {
+pub fn Cache_Layout_Row_Text(
+	Row: &super::Metrics::Cache::Layout::Struct,
+) -> String {
 	format!(
 		"  cache-layout: kind={} namespace={} limits_prefix={} present={} entries={} entry_bytes={} objects={} object_bytes={} trees={} tree_bytes={} leases={} lease_bytes={} other={} other_bytes={} total_files={} total_bytes={} collects={} updated={} last_evicted={} last_expired={} last_corrupt_removed={} last_temps_removed={} last_objects_removed={}",
 		Row.Kind,
@@ -1025,9 +1031,7 @@ pub fn Cache_Layout_Row_Text(Row: &super::Metrics::Cache::Layout::Struct) -> Str
 }
 
 /// Additive deterministic text line for the documentation cache row.
-pub fn Documentation_Row_Text(
-	Row: &::PerformanceDocumentation::Row,
-) -> String {
+pub fn Documentation_Row_Text(Row: &::PerformanceDocumentation::Row) -> String {
 	format!(
 		"  documentation: template_index_hits={} template_index_misses={} template_card_hits={} template_card_misses={} manual_tree_hits={} manual_tree_misses={} manual_page_hits={} manual_page_misses={} manual_icon_hits={} manual_icon_misses={} coverage_matrix_fix_hits={} coverage_matrix_fix_misses={} documentation_hits={} documentation_misses={} documentation_repairs={} documentation_uncached={} documentation_changed={} documentation_failures={} publish_hits={} publish_misses={} publish_repairs={} publish_verified={} publish_failures={} documentation_gc_runs={} documentation_gc_pruned={} publish_gc_pruned={} reused_pages={} rendered_pages={} reused_cards={} rendered_cards={} reused_icons={} rendered_icons={} uncached={} changed={}",
 		Row.Template_Index_Hits,
@@ -1096,7 +1100,9 @@ pub fn Package_Row_Text(Row: &super::Metrics::Package::Row) -> String {
 }
 
 /// Additive deterministic text line for the execution lane row.
-pub fn Execution_Row_Text(Row: &super::Metrics::Execution::Row::Struct) -> String {
+pub fn Execution_Row_Text(
+	Row: &super::Metrics::Execution::Row::Struct,
+) -> String {
 	format!(
 		"  execution: tracked={} direct={} interactive_capacity={} interactive_active={} interactive_waiting={} interactive_submitted={} interactive_completed={} interactive_panicked={} interactive_dropped={} interactive_rejected={} interactive_blocking={} normal_capacity={} normal_active={} normal_waiting={} normal_submitted={} normal_completed={} normal_panicked={} normal_dropped={} normal_rejected={} normal_blocking={} background_capacity={} background_active={} background_waiting={} background_submitted={} background_completed={} background_panicked={} background_dropped={} background_rejected={} background_blocking={}",
 		Row.Tracked,
@@ -1131,8 +1137,8 @@ pub fn Execution_Row_Text(Row: &super::Metrics::Execution::Row::Struct) -> Strin
 	)
 }
 
-/// Additive deterministic text lines for a `Pipeline::Row::Struct`'s summary and
-/// per-stage status rows; `Print_Metrics` prints them before
+/// Additive deterministic text lines for a `Pipeline::Row::Struct`'s summary
+/// and per-stage status rows; `Print_Metrics` prints them before
 /// `Pipeline_Row_Text`.
 pub fn Pipeline_Row_Detail_Text(
 	Row: &super::Metrics::Pipeline::Row::Struct,
@@ -1424,7 +1430,9 @@ pub fn Pipeline_Row_Detail_Text(
 
 /// Additive deterministic detail lines for the cache row: remaining counter
 /// fields plus one line per fact-cache shard row.
-pub fn Cache_Row_Detail_Text(Cache: &super::Metrics::Cache::Row::Struct) -> Vec<String> {
+pub fn Cache_Row_Detail_Text(
+	Cache: &super::Metrics::Cache::Row::Struct,
+) -> Vec<String> {
 	let mut Lines: Vec<String> = Vec::new();
 
 	Lines.push(format!(
@@ -1742,7 +1750,9 @@ pub fn Documentation_Row_Why_Text(
 
 /// Additive deterministic detail lines for one stage row: remaining timing and
 /// change fields plus per-why lines.
-pub fn Stage_Row_Detail_Text(Stage: &super::Metrics::Stage::Row::Struct) -> Vec<String> {
+pub fn Stage_Row_Detail_Text(
+	Stage: &super::Metrics::Stage::Row::Struct,
+) -> Vec<String> {
 	let mut Lines: Vec<String> = Vec::new();
 
 	Lines.push(format!(

@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Report::Row::Struct) -> String`: one canonical JSON object per metric row in deterministic order, with additive per-sub-row kinds appended after the existing lines.
+//! - `Fn(&Report::Row::Struct) -> String`: one canonical JSON object per metric
+//!   row in deterministic order, with additive per-sub-row kinds appended after
+//!   the existing lines.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// One canonical JSON object per metric row in deterministic order. Existing
 /// parent rows keep their keys/order; additive per-sub-row kinds
@@ -455,5 +458,7 @@ pub fn Fn(Report: &Report) -> String {
 	Text
 }
 
-use crate::Performance::Metrics::Render::Line::Fn as JSONL_Line;
-use crate::Performance::Metrics::Report::Row::Struct as Report;
+use crate::Performance::Metrics::{
+	Render::Line::Fn as JSONL_Line,
+	Report::Row::Struct as Report,
+};

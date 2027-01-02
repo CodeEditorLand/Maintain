@@ -2,22 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Render the app permission TOML for one profile's projected allow-list.
+//! - `Fn`: Render the app permission TOML for one profile's projected
+//!   allow-list.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Render the app permission TOML for one profile's projected allow-list.
 ///
 /// The file defines only `[[permission]]` (no `[default]` aggregate, which
 /// remains owned by `permissions/default.toml`), so the grant is inert until
 /// the profile capability references `allow-mountain-commands-<profile>`.
-pub fn Fn(
-	Profile: &str,
-
-	AllowedCommands: &[String],
-) -> String {
+pub fn Fn(Profile: &str, AllowedCommands: &[String]) -> String {
 	let Identifier = ProfilePermissionIdentifier(Profile);
 
 	let mut WireNames = AllowedCommands.to_vec();
@@ -69,5 +67,7 @@ pub fn Fn(
 	Lines.join("\n")
 }
 
-use crate::Tools::TauriSurface::Constant::Artifact::RegenerateCommand::Const as REGENERATE_COMMAND;
-use crate::Tools::TauriSurface::Profile::Identifier::Permission::Fn as ProfilePermissionIdentifier;
+use crate::Tools::TauriSurface::{
+	Constant::Artifact::RegenerateCommand::Const as REGENERATE_COMMAND,
+	Profile::Identifier::Permission::Fn as ProfilePermissionIdentifier,
+};

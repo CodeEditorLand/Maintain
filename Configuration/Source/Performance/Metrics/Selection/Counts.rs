@@ -2,11 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: Gate/Validate selection counts projected from `Validate::Select::Plan`, with optional Impact closure counts; `From_Plan`, `With_Closure`, `From_Plan_With_Closure`, `For_Request`, `For_Plan` and `Full_With_Impact` are the one projection.
+//! - `Struct`: Gate/Validate selection counts projected from
+//!   `Validate::Select::Plan`, with optional Impact closure counts;
+//!   `From_Plan`, `With_Closure`, `From_Plan_With_Closure`, `For_Request`,
+//!   `For_Plan` and `Full_With_Impact` are the one projection.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// Gate/Validate selection counts projected from `Validate::Select::Plan`.
 #[derive(

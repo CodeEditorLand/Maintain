@@ -3,16 +3,13 @@
 /// Provenance generated scan covers TSX outputs.
 #[test]
 fn provenance_generated_scan_covers_tsx_outputs() {
-
 	use Check::Provenance::Scan_Generated;
 
 	let Fixture = Scratch("provenance-generated-tsx-outputs");
 
 	Write_Fixture(
 		&Fixture,
-
 		"Element/Sky/Source/Generated/DTO/Stale.tsx",
-
 		"// stale path: Element/Maintain/Codegen/Source/Contract/Facts.rs\n// Retired marker: Codegen::Generator::Surface::Policy::Authored\nexport const Value = 1;\n",
 	);
 
@@ -31,21 +28,15 @@ fn provenance_generated_scan_covers_tsx_outputs() {
 	assert!(Path.Output.ends_with("DTO/Stale.tsx"), "{:?}", Path);
 
 	assert!(
-		Path
-			.Detail
+		Path.Detail
 			.contains("Element/Maintain/Codegen/Source/Contract/Facts.rs"),
-
 		"{:?}",
-
 		Path
 	);
 
 	assert!(
-		Path.Detail
-			.contains("cargo run -q -p Maintain -- Codegen DTO"),
-
+		Path.Detail.contains("cargo run -q -p Maintain -- Codegen DTO"),
 		"{:?}",
-
 		Path
 	);
 
@@ -58,22 +49,14 @@ fn provenance_generated_scan_covers_tsx_outputs() {
 	assert!(Marker.Output.ends_with("DTO/Stale.tsx"), "{:?}", Marker);
 
 	assert!(
-		Marker
-			.Detail
-			.contains("Codegen::Generator::Surface::Policy::"),
-
+		Marker.Detail.contains("Codegen::Generator::Surface::Policy::"),
 		"{:?}",
-
 		Marker
 	);
 
 	assert!(
-		Marker
-			.Detail
-			.contains("cargo run -q -p Maintain -- Codegen DTO"),
-
+		Marker.Detail.contains("cargo run -q -p Maintain -- Codegen DTO"),
 		"{:?}",
-
 		Marker
 	);
 
@@ -82,5 +65,7 @@ fn provenance_generated_scan_covers_tsx_outputs() {
 
 use LibraryMaintain::Validate::Check;
 
-use crate::Support::Fixture::Scratch::Fn as Scratch;
-use crate::Support::Fixture::Write_Fixture::Fn as Write_Fixture;
+use crate::Support::Fixture::{
+	Scratch::Fn as Scratch,
+	Write_Fixture::Fn as Write_Fixture,
+};

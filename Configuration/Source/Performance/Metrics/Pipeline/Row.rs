@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one `Build::Pipeline` DAG/checkpoint report projection: selection, pass flag, summary, typed savings and per-stage status rows; `From_Report` projects one report without recomputing statuses or savings.
+//! - `Struct`: one `Build::Pipeline` DAG/checkpoint report projection:
+//!   selection, pass flag, summary, typed savings and per-stage status rows;
+//!   `From_Report` projects one report without recomputing statuses or savings.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// One `Build::Pipeline` DAG/checkpoint report projection: selection, pass
 /// flag, summary, typed savings and per-stage status rows.
@@ -129,8 +132,12 @@ impl Struct {
 	}
 }
 
-use crate::Performance::Metrics::Pipeline::Savings::Struct as Pipeline_Savings;
-use crate::Performance::Metrics::Pipeline::Stage_Row::Struct as Pipeline_Stage_Row;
-use crate::Performance::Metrics::Report::Row::Struct as Report;
-use crate::Performance::Metrics::Selection::Impact::Struct as Impact_Selection;
-use crate::Performance::Metrics::Stage::Outcome_Row::Struct as Stage_Outcome_Row;
+use crate::Performance::Metrics::{
+	Pipeline::{
+		Savings::Struct as Pipeline_Savings,
+		Stage_Row::Struct as Pipeline_Stage_Row,
+	},
+	Report::Row::Struct as Report,
+	Selection::Impact::Struct as Impact_Selection,
+	Stage::Outcome_Row::Struct as Stage_Outcome_Row,
+};

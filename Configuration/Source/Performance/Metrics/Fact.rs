@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: fact scan counters and phase timings from `Hosted::FactScan::Stats::Struct`; `From<&FactScanStatsRow>` projects one statistics row.
+//! - `Struct`: fact scan counters and phase timings from
+//!   `Hosted::FactScan::Stats::Struct`; `From<&FactScanStatsRow>` projects one
+//!   statistics row.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// Fact scan counters and phase timings from `Hosted::FactScan::Stats::Struct`.
 #[derive(

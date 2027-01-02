@@ -2,12 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one shared cache family's on-disk layout, size accounting and last collection summary from `Hosted::Cache::{Layout, Usage, Metadata}`.
-//! - `Rows(Root) -> Vec<Struct>`: measures every shared cache family's layout, usage and metadata at `Root`.
+//! - `Struct`: one shared cache family's on-disk layout, size accounting and
+//!   last collection summary from `Hosted::Cache::{Layout, Usage, Metadata}`.
+//! - `Rows(Root) -> Vec<Struct>`: measures every shared cache family's layout,
+//!   usage and metadata at `Root`.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// One shared cache family's on-disk layout, size accounting and last
 /// collection summary from `Hosted::Cache::{Layout, Usage, Metadata}`.

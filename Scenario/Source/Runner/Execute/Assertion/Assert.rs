@@ -11,17 +11,20 @@
 //! - One leaf of `Scenario::Runner::Execute::Assertion`; the parent module owns
 //!   the shared contract.
 
-/// Evaluate typed assertions against an actual JSON value or captured observation.
-pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -> Outcome {
+/// Evaluate typed assertions against an actual JSON value or captured
+/// observation.
+pub(in crate::Runner) fn Fn(
+	Step: &Step,
+	Context: &Context,
+	State: &mut State,
+) -> Outcome {
 	let Actual = match Arg(Step, Context, "actual") {
 		Some(Text) => {
 			match serde_json::from_str::<Value>(&Text) {
 				Ok(Value) => Value,
 
 				Err(Parse_Error) => {
-					return Error(format!(
-						"assert actual JSON: {Parse_Error}"
-					));
+					return Error(format!("assert actual JSON: {Parse_Error}"));
 				},
 			}
 		},
@@ -70,11 +73,18 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 
 use serde_json::Value;
 
-use crate::Model::Step;
-use crate::Runner::Context::Struct as Context;
-use crate::Runner::Outcome::Error::Fn as Error;
-use crate::Runner::Outcome::Struct as Outcome;
-use crate::Runner::State::Struct as State;
-use crate::Runner::Step::Assertion::Argument::Fn as Assertions_Argument;
-use crate::Runner::Step::Assertion::Evaluate::Fn as Evaluate_Assertions;
-use crate::Runner::Step::Input::Argument::Fn as Arg;
+use crate::{
+	Model::Step,
+	Runner::{
+		Context::Struct as Context,
+		Outcome::{Error::Fn as Error, Struct as Outcome},
+		State::Struct as State,
+		Step::{
+			Assertion::{
+				Argument::Fn as Assertions_Argument,
+				Evaluate::Fn as Evaluate_Assertions,
+			},
+			Input::Argument::Fn as Arg,
+		},
+	},
+};

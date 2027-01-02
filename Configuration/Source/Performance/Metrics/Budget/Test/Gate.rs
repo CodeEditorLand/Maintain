@@ -9,9 +9,7 @@ pub(crate) fn Fn(
 	Hosted::Stage::Record {
 		Stage: String::from("Maintain.Gate"),
 
-		Owner: String::from(
-			"Element/Maintain/Configuration/Source/Gate.rs",
-		),
+		Owner: String::from("Element/Maintain/Configuration/Source/Gate.rs"),
 
 		Timestamp_Millis: 0,
 

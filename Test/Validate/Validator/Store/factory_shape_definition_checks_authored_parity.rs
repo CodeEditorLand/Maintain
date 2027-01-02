@@ -3,19 +3,19 @@
 /// Factory shape definition checks authored parity.
 #[test]
 fn factory_shape_definition_checks_authored_parity() {
-
 	use Check::Factory_Shape_Definition::Run;
 
 	let Fixture = Scratch("factory-shape-definition");
 
 	let Relative = "Substrate/Factory/Source/Definition.rs";
 
-	let Real = std::fs::read_to_string(Root().join(Relative)).expect("read Definition.rs");
+	let Real = std::fs::read_to_string(Root().join(Relative))
+		.expect("read Definition.rs");
 
 	Write_Fixture(&Fixture, Relative, &Real);
 
 	let Validate_Options = Options::ValidateModelOptionsRow {
-		Root:Some(Fixture.clone()),
+		Root: Some(Fixture.clone()),
 
 		..Options::ValidateModelOptionsRow::default()
 	};
@@ -24,17 +24,13 @@ fn factory_shape_definition_checks_authored_parity() {
 
 	assert!(
 		Good.Results.iter().all(|Each| Each.Level != Report::Level::Error),
-
 		"{:?}",
-
 		Good.Results
 	);
 
 	Write_Fixture(
 		&Fixture,
-
 		Relative,
-
 		"L! {\n\tatom Bare = quote { #Input };\n\tshape Probe(Value) = quote { #Value };\n}\n",
 	);
 
@@ -42,11 +38,10 @@ fn factory_shape_definition_checks_authored_parity() {
 
 	assert!(
 		Bad.Results.iter().any(|Each| {
-			Each.Level == Report::Level::Error && Each.Check == "shape-definition"
+			Each.Level == Report::Level::Error
+				&& Each.Check == "shape-definition"
 		}),
-
 		"{:?}",
-
 		Bad.Results
 	);
 
@@ -58,21 +53,17 @@ fn factory_shape_definition_checks_authored_parity() {
 		Malformed.Results.iter().any(|Each| {
 			Each.Level == Report::Level::Error && Each.Check == "definition"
 		}),
-
 		"{:?}",
-
 		Malformed.Results
 	);
 
 	let _ = std::fs::remove_dir_all(&Fixture);
 }
 
-use ::ValidateModel::{
-	Options,
-	Report,
-};
+use ::ValidateModel::{Options, Report};
 use LibraryMaintain::Validate::Check;
 
-use crate::Support::Core::Root::Fn as Root;
-use crate::Support::Fixture::Scratch::Fn as Scratch;
-use crate::Support::Fixture::Write_Fixture::Fn as Write_Fixture;
+use crate::Support::{
+	Core::Root::Fn as Root,
+	Fixture::{Scratch::Fn as Scratch, Write_Fixture::Fn as Write_Fixture},
+};

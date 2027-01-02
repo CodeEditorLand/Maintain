@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Bind`, `Input`, `Process`, `Traces`, `Verification`.
+//! - `Schema index`: declares `Bind`, `Input`, `Process`, `Traces`,
+//!   `Verification`.
 //!
 //! ## Limits
 //!

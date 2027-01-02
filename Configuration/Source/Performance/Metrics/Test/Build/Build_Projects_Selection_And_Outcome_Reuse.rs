@@ -45,7 +45,9 @@ fn Build_Projects_Selection_And_Outcome_Reuse() {
 	assert_eq!(Selection.Outcome_Executed, 1);
 }
 
-use crate::Performance::Metrics::Build::Fn as Build;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
-use crate::Performance::Metrics::Selection::Counts::Struct as Selection;
-use crate::Performance::Metrics::Test::Record::Fn as Record;
+use crate::Performance::Metrics::{
+	Build::Fn as Build,
+	Sample::Input::Struct as Sample,
+	Selection::Counts::Struct as Selection,
+	Test::Record::Fn as Record,
+};

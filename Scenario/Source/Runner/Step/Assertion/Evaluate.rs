@@ -64,13 +64,21 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use crate::Assertion;
-use crate::Model::Step;
-use crate::Runner::Context::Struct as Context;
-use crate::Runner::Outcome::Error::Fn as Error;
-use crate::Runner::Outcome::Fail::Fn as Fail;
-use crate::Runner::Outcome::Pass::Fn as Pass;
-use crate::Runner::Outcome::Struct as Outcome;
-use crate::Runner::State::Struct as State;
-use crate::Runner::Step::Assertion::Write_Outcome::Fn as Write_Outcome;
-use crate::Runner::Step::Input::Argument::Fn as Arg;
+use crate::{
+	Assertion,
+	Model::Step,
+	Runner::{
+		Context::Struct as Context,
+		Outcome::{
+			Error::Fn as Error,
+			Fail::Fn as Fail,
+			Pass::Fn as Pass,
+			Struct as Outcome,
+		},
+		State::Struct as State,
+		Step::{
+			Assertion::Write_Outcome::Fn as Write_Outcome,
+			Input::Argument::Fn as Arg,
+		},
+	},
+};

@@ -1,6 +1,7 @@
 //! # Test::TestImpact::Cache::Cached_Pass_Is_Reused_And_Input_Owner_Test_Digest_Changes_Invalidate: A cached pass is reused and input, owner, test and digest changes invalidate it.
 
-/// A cached pass is reused and input, owner, test and digest changes invalidate it.
+/// A cached pass is reused and input, owner, test and digest changes invalidate
+/// it.
 #[test]
 fn Cached_Pass_Is_Reused_And_Input_Owner_Test_Digest_Changes_Invalidate() {
 	let _Serial = Serial::Fn();
@@ -79,8 +80,9 @@ fn Cached_Pass_Is_Reused_And_Input_Owner_Test_Digest_Changes_Invalidate() {
 }
 
 use LibraryMaintain::Test::Impact::{self, Suite};
-
 use TestSupport::{Environment, Scratch, Serial};
 
-use crate::Support::Temp::Fn as Temp;
-use crate::Support::TypeScript_Suite::Fn as TypeScript_Suite;
+use crate::Support::{
+	Temp::Fn as Temp,
+	TypeScript_Suite::Fn as TypeScript_Suite,
+};

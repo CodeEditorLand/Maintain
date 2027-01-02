@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Guard:Option<&Value>) -> String`: format `Condition|YieldTo`, or the empty string when the guard is absent or null.
+//! - `Fn(Guard:Option<&Value>) -> String`: format `Condition|YieldTo`, or the
+//!   empty string when the guard is absent or null.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Derive::Text`; the parent module owns the shared contract.
+//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Derive::Text`;
+//!   the parent module owns the shared contract.
 
 /// Flatten one ownership guard to its canonical text.
 pub fn Fn(Guard: Option<&Value>) -> String {

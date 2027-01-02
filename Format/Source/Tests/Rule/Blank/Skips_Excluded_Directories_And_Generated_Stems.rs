@@ -6,6 +6,7 @@
 fn Skips_Excluded_Directories_And_Generated_Stems() {
 	let Rust = crate::Target::Struct {
 		Path: Path::new("Generated").join("Example.rs"),
+
 		Kind: crate::Kind::FormatKindEnum::Rust,
 	};
 
@@ -19,6 +20,7 @@ fn Skips_Excluded_Directories_And_Generated_Stems() {
 
 	let TypeScript = crate::Target::Struct {
 		Path: Path::new("Target").join("Example.ts"),
+
 		Kind: crate::Kind::FormatKindEnum::Prettier,
 	};
 
@@ -33,11 +35,14 @@ fn Skips_Excluded_Directories_And_Generated_Stems() {
 
 	let Generated = crate::Target::Struct {
 		Path: Path::new("Source").join("RoutesGenerated.ts"),
+
 		Kind: crate::Kind::FormatKindEnum::Prettier,
 	};
 
 	let Skipped = crate::Rule::Blank::TypeScript::Fn(&Generated)
-		.expect("a generated-stem TypeScript path is classified without being read")
+		.expect(
+			"a generated-stem TypeScript path is classified without being read",
+		)
 		.expect("the extension is owned");
 
 	assert!(

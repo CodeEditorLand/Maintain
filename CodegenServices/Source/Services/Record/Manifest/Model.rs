@@ -6,8 +6,8 @@
 //!   `__CEL_SERVICES__` declaration, and one `Row` per `Services.d.ts`
 //!   interface, bag key or derived shape.
 //! - `Kind` and `Type`: the canonical `CodegenServicesRecordManifest` Container
-//!   kind (`Body = Struct`) and row alias; `As_Container` wraps one manifest row
-//!   as a canonical Container row.
+//!   kind (`Body = Struct`) and row alias; `As_Container` wraps one manifest
+//!   row as a canonical Container row.
 //!
 //! ## Limits
 //!

@@ -18,10 +18,7 @@ fn Render_Produces_Each_Card() {
 
 			Name: (*Name).to_string(),
 
-			URL: format!(
-				"{}/{Name}",
-				crate::Template::Run::Repository::Const
-			),
+			URL: format!("{}/{Name}", crate::Template::Run::Repository::Const),
 		};
 
 		let Card = crate::Template::Registry::Render(Name, &Model)

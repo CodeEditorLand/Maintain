@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(StorePath:&Path, Rows:&[Store::Derived::Row::DerivedRowType]) -> Result<usize, String>`: publish the rows through `Publish::Explicit::Fn`.
+//! - `Fn(StorePath:&Path, Rows:&[Store::Derived::Row::DerivedRowType]) ->
+//!   Result<usize, String>`: publish the rows through `Publish::Explicit::Fn`.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Publish`; the parent module owns the shared contract.
+//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Publish`; the
+//!   parent module owns the shared contract.
 
 /// Publish typed MainThreadProtocol rows to the shared derived store.
 pub fn Fn(

@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: test and verification outcome metrics over stage telemetry, the shared `Validate::Incremental` ledger view and the test selection summary.
+//! - `Struct`: test and verification outcome metrics over stage telemetry, the
+//!   shared `Validate::Incremental` ledger view and the test selection summary.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// Test and verification outcome metrics over stage telemetry, the shared
 /// `Validate::Incremental` ledger view and the test selection summary.
@@ -152,9 +154,14 @@ pub struct Struct {
 }
 
 use ::PerformanceDocumentation::Why_Row;
-use crate::Performance::Metrics::Certificate;
-use crate::Performance::Metrics::Selection::Test::Struct as Test_Selection;
-use crate::Performance::Metrics::Verification::Certificate_Outcome::Struct as Certificate_Outcome_Row;
-use crate::Performance::Metrics::Verification::Outcome_Stage::Struct as Outcome_Stage_Row;
-use crate::Performance::Metrics::Verification::Shard_Provenance::Struct as Shard_Provenance_Row;
-use crate::Performance::Metrics::Verification::Shard_Root::Struct as Shard_Root_Row;
+
+use crate::Performance::Metrics::{
+	Certificate,
+	Selection::Test::Struct as Test_Selection,
+	Verification::{
+		Certificate_Outcome::Struct as Certificate_Outcome_Row,
+		Outcome_Stage::Struct as Outcome_Stage_Row,
+		Shard_Provenance::Struct as Shard_Provenance_Row,
+		Shard_Root::Struct as Shard_Root_Row,
+	},
+};

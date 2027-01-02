@@ -38,8 +38,8 @@
 //!   write-if-changed `Publish_Rows` owner).
 //! - Registered in `Validate/Check.rs` and `Registry::Validators::Fn` as
 //!   `functionality-registry`; the Gate row `FunctionalityRegistryCheck` in
-//!   `Registry::Derivation::Gates::Fn` runs `Gate`, so the validator is reachable
-//!   from `Maintain Validate` and `Gate::Fn`.
+//!   `Registry::Derivation::Gates::Fn` runs `Gate`, so the validator is
+//!   reachable from `Maintain Validate` and `Gate::Fn`.
 //!
 //! ## Limits
 //!

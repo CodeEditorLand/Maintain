@@ -3,7 +3,6 @@
 /// Connective match arms refuses duplicate and accepts declared rows.
 #[test]
 fn connective_match_arms_refuses_duplicate_and_accepts_declared_rows() {
-
 	use Check::Connective_Match_Arms::Find_Duplicates;
 
 	let Duplicates = Find_Duplicates(

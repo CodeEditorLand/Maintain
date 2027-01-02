@@ -3,7 +3,6 @@
 /// Repository manifests parse with the expected shapes.
 #[test]
 fn repository_manifests_parse_with_the_expected_shapes() {
-
 	let Profiles =
 		Parse::TOML(&Read(".config/land/profiles.toml"), "profiles.toml")
 			.expect("profiles");
@@ -18,14 +17,12 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 	assert!(Pairs.values().all(|Each| {
 		matches!(
 			Each.get("cargo_profile").and_then(toml::Value::as_str),
-
 			Some("dev" | "release")
 		)
 	}));
 
 	let Pairings = Parse::TOML(
 		&Read(".config/land/generated/pairings.toml"),
-
 		"pairings.toml",
 	)
 	.expect("pairings");
@@ -40,7 +37,6 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 	for Profile in Pairs.keys() {
 		assert!(
 			Pairing_Rows.contains_key(Profile),
-
 			"pairing missing base profile {Profile}"
 		);
 
@@ -48,7 +44,6 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 
 		assert!(
 			Pairing_Rows.contains_key(&Reactor_Key),
-
 			"pairing missing reactor profile {Reactor_Key}"
 		);
 	}
@@ -58,14 +53,12 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 
 		assert!(
 			Pairs.contains_key(Base),
-
 			"pairing {Key} must resolve to a declared profile"
 		);
 	}
 
 	let Aliases = Parse::TOML(
 		&Read(".config/land/generated/aliases.toml"),
-
 		"aliases.toml",
 	)
 	.expect("aliases");
@@ -81,7 +74,6 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 
 	let Permissions = Parse::TOML(
 		&Read("Element/Mountain/permissions/default.toml"),
-
 		"permissions/default.toml",
 	)
 	.expect("permissions");
@@ -102,7 +94,6 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 
 	let Mountain = Parse::TOML(
 		&Read("Element/Mountain/Cargo.toml"),
-
 		"Element/Mountain/Cargo.toml",
 	)
 	.expect("mountain manifest");
@@ -125,32 +116,29 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 	assert_eq!(
 		Parse::Get_Path(
 			&Mountain,
-
 			&["dependencies", "tauri", "default-features"]
 		)
 		.and_then(toml::Value::as_bool),
-
 		Some(false)
 	);
 
 	assert!(
-		Parse::Get_Path(&Mountain, &["build-dependencies", "MountainComposition"])
-			.is_some(),
-
+		Parse::Get_Path(
+			&Mountain,
+			&["build-dependencies", "MountainComposition"]
+		)
+		.is_some(),
 		"Mountain build script must depend on the MountainComposition leaf"
 	);
 
 	assert!(
 		Parse::Get_Path(&Mountain, &["build-dependencies", "Maintain"])
 			.is_none(),
-
 		"Mountain build script must not depend on Maintain"
 	);
 
 	assert!(
-		Parse::Get_Path(&Mountain, &["build-dependencies", "Rest"])
-			.is_none(),
-
+		Parse::Get_Path(&Mountain, &["build-dependencies", "Rest"]).is_none(),
 		"Mountain build script must not depend on Rest"
 	);
 }

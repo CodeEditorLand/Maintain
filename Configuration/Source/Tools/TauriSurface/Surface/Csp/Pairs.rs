@@ -6,10 +6,13 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Extract directive -> joined value pairs from a CSP object.
-pub(in crate::Tools::TauriSurface) fn Fn(Csp: &serde_json::Value) -> Vec<(String, String)> {
+pub(in crate::Tools::TauriSurface) fn Fn(
+	Csp: &serde_json::Value,
+) -> Vec<(String, String)> {
 	let mut Pairs = Vec::new();
 
 	if let Some(Object) = Csp.as_object() {

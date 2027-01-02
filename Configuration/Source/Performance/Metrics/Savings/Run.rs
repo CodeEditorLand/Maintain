@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Report::Row::Struct, Prefix) -> serde_json::Value`: per-run cache savings over stage rows whose `Stage` starts with `Prefix`.
+//! - `Fn(&Report::Row::Struct, Prefix) -> serde_json::Value`: per-run cache
+//!   savings over stage rows whose `Stage` starts with `Prefix`.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// Per-run cache savings over stage rows whose `Stage` starts with `Prefix`.
 pub fn Fn(Report: &Report, Prefix: &str) -> serde_json::Value {
@@ -44,5 +46,7 @@ pub fn Fn(Report: &Report, Prefix: &str) -> serde_json::Value {
 	})
 }
 
-use crate::Performance::Metrics::Report::Row::Struct as Report;
-use crate::Performance::Metrics::Stage::Cache_Counts::Struct as Stage_Cache_Counts;
+use crate::Performance::Metrics::{
+	Report::Row::Struct as Report,
+	Stage::Cache_Counts::Struct as Stage_Cache_Counts,
+};

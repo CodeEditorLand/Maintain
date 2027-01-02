@@ -918,6 +918,6 @@ pub fn Fn() -> &'static [Gate::Struct] {
 	ROWS
 }
 
-use super::super::Anchor;
-use super::Gate;
 use ::GeneratorRegistry::{Declare_Digest, Declare_File, Declare_Owner};
+
+use super::{super::Anchor, Gate};

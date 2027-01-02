@@ -7,6 +7,7 @@ fn TypeScript_Refuses_Extensions_It_Does_Not_Own() {
 	for Name in ["Data.json", "Readme.md", "Style.css", "Config.toml"] {
 		let Target = crate::Target::Struct {
 			Path: Path::new("Source").join(Name),
+
 			Kind: crate::Kind::FormatKindEnum::Prettier,
 		};
 

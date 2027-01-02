@@ -63,17 +63,18 @@
 //!   surfaces (ran/resumed/failed, changed, cache decision and detail) plus
 //!   `Report::Bypass` recording whether the run used the full/release bypass
 //!   (also projected as `bypass` in JSON/JSONL and
-//!   `Performance::Metrics::Pipeline::Row::Struct::Bypass`). Additive context fields:
-//!   `Report::Verification_Prune` carries this run's verification-ledger prune
-//!   summary when maintenance ran (full/release bypass and deferred-maintenance
-//!   runs leave it `None`), and `Report::Impact` carries the Impact closure
-//!   context when known (named `Selection` runs read the full closure from the
-//!   one `Validate::Impact` owner; affected-subset runs stay `None` unless the
-//!   caller attaches its closure with `With_Impact`). Both are projected
-//!   additively as `verification_prune`/`impact` in JSON/JSONL and as
-//!   `Performance::Metrics::Pipeline::Row::Struct::{Verification_Prune, Impact}`.
-//!   `Report::Shard_Provenance` / `Report::Certificate_Outcomes` snapshot the
-//!   additive `Provenance::Shard::Report_JSON` /
+//!   `Performance::Metrics::Pipeline::Row::Struct::Bypass`). Additive context
+//!   fields: `Report::Verification_Prune` carries this run's
+//!   verification-ledger prune summary when maintenance ran (full/release
+//!   bypass and deferred-maintenance runs leave it `None`), and
+//!   `Report::Impact` carries the Impact closure context when known (named
+//!   `Selection` runs read the full closure from the one `Validate::Impact`
+//!   owner; affected-subset runs stay `None` unless the caller attaches its
+//!   closure with `With_Impact`). Both are projected additively as
+//!   `verification_prune`/`impact` in JSON/JSONL and as
+//!   `Performance::Metrics::Pipeline::Row::Struct::{Verification_Prune,
+//!   Impact}`. `Report::Shard_Provenance` / `Report::Certificate_Outcomes`
+//!   snapshot the additive `Provenance::Shard::Report_JSON` /
 //!   `Validate::Certificate::Outcomes_JSON` projections at the run root (`None`
 //!   -> JSON null when unavailable); JSON carries
 //!   `shard_provenance`/`certificate_outcomes`, the `kind=savings` JSONL line
@@ -1258,21 +1259,21 @@ impl Report {
 	/// checkpoint cache decisions. Delegates to the one shared
 	/// `Performance::Metrics::Stage::Outcome_Savings::Fn` aggregation.
 	pub fn Cache_Savings(&self) -> serde_json::Value {
-		let Rows: Vec<crate::Performance::Metrics::Stage::Outcome_Row::Struct> = self
-			.Stages
-			.iter()
-			.map(|Each| {
-				crate::Performance::Metrics::Stage::Outcome_Row::Struct {
-					Cache: Each.Cache,
+		let Rows: Vec<crate::Performance::Metrics::Stage::Outcome_Row::Struct> =
+			self.Stages
+				.iter()
+				.map(|Each| {
+					crate::Performance::Metrics::Stage::Outcome_Row::Struct {
+						Cache: Each.Cache,
 
-					Ran: Each.Status == Status::Ran,
+						Ran: Each.Status == Status::Ran,
 
-					Resumed: Each.Status == Status::Resumed,
+						Resumed: Each.Status == Status::Resumed,
 
-					Failed: Each.Status == Status::Failed,
-				}
-			})
-			.collect();
+						Failed: Each.Status == Status::Failed,
+					}
+				})
+				.collect();
 
 		crate::Performance::Metrics::Stage::Outcome_Savings::Fn(&Rows)
 	}
@@ -2151,10 +2152,10 @@ fn Codegen_Inputs_Digest(Root: &Path) -> String {
 		let mut Digest = String::from("unregistered");
 
 		if let Some(Row) = crate::Registry::Codegen::Find::Fn(*Operation) {
-			if let Some(Generator) = ::GeneratorRegistry::Generators()
-				.iter()
-				.find(|Each| Each.ID == crate::Registry::Codegen::Ledger_ID::Fn(Row))
-			{
+			if let Some(Generator) =
+				::GeneratorRegistry::Generators().iter().find(|Each| {
+					Each.ID == crate::Registry::Codegen::Ledger_ID::Fn(Row)
+				}) {
 				let Input =
 					::Generator::Provenance::Digest::Declared_Inputs_Digest(
 						Root,

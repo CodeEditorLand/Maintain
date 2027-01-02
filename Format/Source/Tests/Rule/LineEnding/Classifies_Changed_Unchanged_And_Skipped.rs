@@ -12,16 +12,21 @@ fn Classifies_Changed_Unchanged_And_Skipped() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 
-	std::fs::create_dir_all(&Root).expect("the temporary fixture directory is created");
+	std::fs::create_dir_all(&Root)
+		.expect("the temporary fixture directory is created");
 
-	let Target = |Name: &str| crate::Target::Struct {
-		Path: Root.join(Name),
-		Kind: crate::Kind::FormatKindEnum::Dos2Unix,
+	let Target = |Name: &str| {
+		crate::Target::Struct {
+			Path: Root.join(Name),
+
+			Kind: crate::Kind::FormatKindEnum::Dos2Unix,
+		}
 	};
 
 	let Text = Root.join("Text.txt");
 
-	std::fs::write(&Text, b"first\r\nsecond").expect("the fixture file is written");
+	std::fs::write(&Text, b"first\r\nsecond")
+		.expect("the fixture file is written");
 
 	let First = crate::Rule::LineEnding::Fn(&Target("Text.txt"))
 		.expect("the line-ending rule reads the file");
@@ -54,7 +59,8 @@ fn Classifies_Changed_Unchanged_And_Skipped() {
 
 	let Binary = Root.join("Binary.bin");
 
-	std::fs::write(&Binary, b"bin\0ary\r\n").expect("the binary fixture is written");
+	std::fs::write(&Binary, b"bin\0ary\r\n")
+		.expect("the binary fixture is written");
 
 	let Skipped = crate::Rule::LineEnding::Fn(&Target("Binary.bin"))
 		.expect("the binary file is classified");

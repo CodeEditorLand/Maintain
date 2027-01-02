@@ -97,10 +97,12 @@ pub fn Derived(
 
 	Modules.dedup();
 
-	let Pins =
-		super::Dispatch::Pins(Dispatcher, Vocabulary_Path, &Modules, &|Module| {
-			Table.Resolve(Module)
-		})?;
+	let Pins = super::Dispatch::Pins(
+		Dispatcher,
+		Vocabulary_Path,
+		&Modules,
+		&|Module| Table.Resolve(Module),
+	)?;
 
 	Table.Pins = Pins;
 
@@ -118,7 +120,11 @@ pub fn Derived(
 /// Returns a message naming the unreadable directory when the tree cannot be
 /// listed.
 pub fn Vocabulary(Root: &Path) -> Result<BBTreeMap<String, String>, String> {
-	let Directory = if Root.is_dir() { Root.to_path_buf() } else { Root.with_extension("") };
+	let Directory = if Root.is_dir() {
+		Root.to_path_buf()
+	} else {
+		Root.with_extension("")
+	};
 
 	let mut Map: BBTreeMap<String, String> = BBTreeMap::new();
 
@@ -162,7 +168,7 @@ fn Walk_Vocabulary(
 
 		let Segments: Vec<String> = Stem
 			.components()
-			.filter_map(|Each| { Each.as_os_str().to_str().map(str::to_string) })
+			.filter_map(|Each| Each.as_os_str().to_str().map(str::to_string))
 			.collect();
 
 		if Segments.len() < 2 {

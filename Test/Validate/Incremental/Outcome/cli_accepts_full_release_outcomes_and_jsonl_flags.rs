@@ -3,13 +3,19 @@
 /// CLI accepts full release outcomes and JSONL flags.
 #[test]
 fn cli_accepts_full_release_outcomes_and_jsonl_flags() {
-
 	use clap::Parser;
-
-	use LibraryMaintain::CLI::{Root::CLIRootRow as CLIRoot, Verb::CLIVerbEnumType as Verb};
+	use LibraryMaintain::CLI::{
+		Root::CLIRootRow as CLIRoot,
+		Verb::CLIVerbEnumType as Verb,
+	};
 
 	let Validate = CLIRoot::try_parse_from([
-		"Maintain", "Validate", "--Full", "--Release", "--Outcomes", "--JSONL",
+		"Maintain",
+		"Validate",
+		"--Full",
+		"--Release",
+		"--Outcomes",
+		"--JSONL",
 	])
 	.expect("Validate full/release/outcomes/jsonl parse");
 
@@ -28,7 +34,13 @@ fn cli_accepts_full_release_outcomes_and_jsonl_flags() {
 	}
 
 	let Gate = CLIRoot::try_parse_from([
-		"Maintain", "Gate", "--Full", "--Release", "--Outcomes", "--JSON", "--JSONL",
+		"Maintain",
+		"Gate",
+		"--Full",
+		"--Release",
+		"--Outcomes",
+		"--JSON",
+		"--JSONL",
 	])
 	.expect("Gate full/release/outcomes/json/jsonl parse");
 
@@ -49,12 +61,20 @@ fn cli_accepts_full_release_outcomes_and_jsonl_flags() {
 	}
 
 	let Regenerate = CLIRoot::try_parse_from([
-		"Maintain", "Regenerate", "--Full", "--Release", "--Outcomes", "--JSON", "--JSONL",
+		"Maintain",
+		"Regenerate",
+		"--Full",
+		"--Release",
+		"--Outcomes",
+		"--JSON",
+		"--JSONL",
 	])
 	.expect("Regenerate full/release/outcomes/json/jsonl parse");
 
 	match Regenerate.Verb {
-		Some(Verb::Regenerate { Full, Release, Outcomes, JSON, JSONL, .. }) => {
+		Some(Verb::Regenerate {
+			Full, Release, Outcomes, JSON, JSONL, ..
+		}) => {
 			assert!(Full);
 
 			assert!(Release);

@@ -142,10 +142,13 @@ fn Generic_Prune_Excludes_Gate_And_Validate_Owned_Namespaces() {
 	Incremental::Reset_Prune_State();
 }
 
-use LibraryMaintain::Test::Impact::{self, Suite};
-use LibraryMaintain::Validate::Incremental;
-
+use LibraryMaintain::{
+	Test::Impact::{self, Suite},
+	Validate::Incremental,
+};
 use TestSupport::{Environment, Scratch, Serial};
 
-use crate::Support::Temp::Fn as Temp;
-use crate::Support::TypeScript_Suite::Fn as TypeScript_Suite;
+use crate::Support::{
+	Temp::Fn as Temp,
+	TypeScript_Suite::Fn as TypeScript_Suite,
+};

@@ -442,8 +442,10 @@ fn Validate_Input_Declarations(Matrix: &Matrix, Errors: &mut Vec<String>) {
 	let Owners: Vec<&str> =
 		::GeneratorRegistry::Owners().iter().map(|Each| Each.Name).collect();
 
-	let Validators: Vec<&str> =
-		crate::Registry::Validators::Fn().iter().map(|Each| Each.Name).collect();
+	let Validators: Vec<&str> = crate::Registry::Validators::Fn()
+		.iter()
+		.map(|Each| Each.Name)
+		.collect();
 
 	let Derivation_Gates: Vec<&str> = crate::Registry::Derivation::Gates::Fn()
 		.iter()

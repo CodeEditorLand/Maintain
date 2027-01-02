@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Manifest`: the authored typed row set owned by `Record::Manifest::Fn::Fn`:
-//!   the header, the `__CEL_SERVICES__` declaration, and one `Row` per
-//!   `Services.d.ts` interface, bag key or derived shape; it lives in typed
-//!   Rust, not JSON.
+//! - `Manifest`: the authored typed row set owned by
+//!   `Record::Manifest::Fn::Fn`: the header, the `__CEL_SERVICES__`
+//!   declaration, and one `Row` per `Services.d.ts` interface, bag key or
+//!   derived shape; it lives in typed Rust, not JSON.
 //! - `Facts::Fn(LandRoot:&Path) -> Type<(Vec<Store::Contract::Service::Type>,
 //!   Vec<Store::Contract::Schema::Type>)>`: read the `services` and `schemas`
 //!   fact rows through `Build::Contract::Fact::Read::Fn` from the generated

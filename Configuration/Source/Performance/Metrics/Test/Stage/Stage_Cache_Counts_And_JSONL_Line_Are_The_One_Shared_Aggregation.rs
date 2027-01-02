@@ -1,6 +1,7 @@
 //! # Performance::Metrics::Test::Stage::Stage_Cache_Counts_And_JSONL_Line_Are_The_One_Shared_Aggregation: Stage::Cache_Counts::Struct and Render::Line::Fn are the one shared aggregation.
 
-/// Stage::Cache_Counts::Struct and Render::Line::Fn are the one shared aggregation.
+/// Stage::Cache_Counts::Struct and Render::Line::Fn are the one shared
+/// aggregation.
 #[test]
 fn Stage_Cache_Counts_And_JSONL_Line_Are_The_One_Shared_Aggregation() {
 	let Report = Build(&Sample {
@@ -24,7 +25,8 @@ fn Stage_Cache_Counts_And_JSONL_Line_Are_The_One_Shared_Aggregation() {
 		..Default::default()
 	});
 
-	let Run = crate::Performance::Metrics::Savings::Run::Fn(&Report, "Maintain.Gate");
+	let Run =
+		crate::Performance::Metrics::Savings::Run::Fn(&Report, "Maintain.Gate");
 
 	assert_eq!(Run["runs"], 2);
 
@@ -32,7 +34,8 @@ fn Stage_Cache_Counts_And_JSONL_Line_Are_The_One_Shared_Aggregation() {
 
 	assert_eq!(Run["misses"], 1);
 
-	let mut Counts = crate::Performance::Metrics::Stage::Cache_Counts::Struct::default();
+	let mut Counts =
+		crate::Performance::Metrics::Stage::Cache_Counts::Struct::default();
 
 	Counts.Observe(Hosted::Stage::Cache_Status::Hit);
 
@@ -44,14 +47,19 @@ fn Stage_Cache_Counts_And_JSONL_Line_Are_The_One_Shared_Aggregation() {
 
 	assert_eq!(Counts.Misses.Value(), 2);
 
-	let Line = crate::Performance::Metrics::Render::Line::Fn("stage", serde_json::json!({"stage":"x"}))
-		.expect("jsonl line");
+	let Line = crate::Performance::Metrics::Render::Line::Fn(
+		"stage",
+		serde_json::json!({"stage":"x"}),
+	)
+	.expect("jsonl line");
 
 	assert!(Line.contains("\"kind\":\"stage\""));
 
 	assert!(Line.contains("\"stage\":\"x\""));
 }
 
-use crate::Performance::Metrics::Build::Fn as Build;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
-use crate::Performance::Metrics::Test::Record::Fn as Record;
+use crate::Performance::Metrics::{
+	Build::Fn as Build,
+	Sample::Input::Struct as Sample,
+	Test::Record::Fn as Record,
+};

@@ -17,14 +17,13 @@
 //!
 //! - `ProductIdentity.ts` and `ProductIdentity/Constants.ts` are typed
 //!   value-atom projections, not Container row tables: the scalar strings and
-//!   the one `ProductConfiguration` document are plain value atoms derived
-//!   from `Element/Sky/Public/product.json` through
-//!   `CodegenProduct::Product::Read` and `Identity::Decode::Resolve`
-//!   (`IdentityTyped`). A constant has no `NoticeID`, status, facets or
-//!   provenance of its own, so a Container wrapper would add identity the
-//!   value does not carry and break every scalar consumer. `IdentityTyped` is
-//!   the Container subject (`IdentityTypedKind`) for the input row; the
-//!   TypeScript projection stays plain values
+//!   the one `ProductConfiguration` document are plain value atoms derived from
+//!   `Element/Sky/Public/product.json` through `CodegenProduct::Product::Read`
+//!   and `Identity::Decode::Resolve` (`IdentityTyped`). A constant has no
+//!   `NoticeID`, status, facets or provenance of its own, so a Container
+//!   wrapper would add identity the value does not carry and break every scalar
+//!   consumer. `IdentityTyped` is the Container subject (`IdentityTypedKind`)
+//!   for the input row; the TypeScript projection stays plain values
 //!   (`Element/Common/TypeScript/Function/Container.ts`: atoms stay plain
 //!   values, no runtime wrapper is added for primitive values).
 //!

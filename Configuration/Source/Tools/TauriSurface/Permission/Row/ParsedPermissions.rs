@@ -3,11 +3,13 @@
 //! ## Contract
 //!
 //! - `Struct`: The parsed aggregate permission file.
-//! - `Type`: the canonical `ParsedPermissionsKind` Container row; `As_Container` wraps the body.
+//! - `Type`: the canonical `ParsedPermissionsKind` Container row;
+//!   `As_Container` wraps the body.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// The parsed aggregate permission file.
 #[derive(
@@ -34,8 +36,7 @@ Common::Define_Notice_Kind!(
 );
 
 /// Canonical Container row for one ParsedPermissions.
-pub type Type =
-	Common::Notice::Row<ParsedPermissionsKind>;
+pub type Type = Common::Notice::Row<ParsedPermissionsKind>;
 
 impl Struct {
 	/// Wraps this ParsedPermissions row as one canonical Container row.

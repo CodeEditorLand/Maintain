@@ -3,20 +3,17 @@
 /// CLI accepts shard flag on validate gate and test.
 #[test]
 fn cli_accepts_shard_flag_on_validate_gate_and_test() {
-
 	use clap::Parser;
-
-	use LibraryMaintain::CLI::{Root::CLIRootRow as CLIRoot, Verb::CLIVerbEnumType as Verb};
+	use LibraryMaintain::CLI::{
+		Root::CLIRootRow as CLIRoot,
+		Verb::CLIVerbEnumType as Verb,
+	};
 
 	let Parsed = CLIRoot::try_parse_from([
 		"Maintain",
-
 		"Validate",
-
 		"--Shard",
-
 		"Contract,Upstream",
-
 		"--Plan",
 	])
 	.expect("Validate --Shard parses");

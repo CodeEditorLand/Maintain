@@ -2,11 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path, Facts:&Store::Upstream::VSCodeProtocol::Fact, Authored:&Policy::MainThreadProtocolPolicy, Source_Digest:&str) -> Result<Struct, String>`: validate the facts and typed policy, collect the upstream methods, read the stock customers, derive the wire, ownership, payload, shape and provenance rows and the typed derived-store rows, and return the first validation error before rendering.
+//! - `Fn(LandRoot:&Path, Facts:&Store::Upstream::VSCodeProtocol::Fact,
+//!   Authored:&Policy::MainThreadProtocolPolicy, Source_Digest:&str) ->
+//!   Result<Struct, String>`: validate the facts and typed policy, collect the
+//!   upstream methods, read the stock customers, derive the wire, ownership,
+//!   payload, shape and provenance rows and the typed derived-store rows, and
+//!   return the first validation error before rendering.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Derive`; the parent module owns the shared contract.
+//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Derive`; the
+//!   parent module owns the shared contract.
 
 /// Derive the pure MainThread protocol rows and render inputs.
 pub fn Fn(
@@ -1138,7 +1144,28 @@ use serde_json::{Map, Value, json};
 
 use crate::MainThreadProtocol::{
 	Constants::{Facts::Const as Facts_Path, StockRoot::Const as StockRoot},
-	Contract::{EventForwarding::Fn as Is_Valid_Event_Forwarding, Origin::Fn as Is_Valid_Origin, Owner::Fn as IsOwner, Payload::Fn as ValidatePayload, SideEffect::Fn as Is_Valid_Side_Effect, Validate::Fn as Validate_Contract},
-	Derive::{Collect::Fn as Collect_Upstream_Methods, Field::{Params::Fn as Params, Str::Fn as Str}, Infer::StockCustomers::Fn as InferStockCustomers, Output::Struct as Struct, Row::Fn as Derived_Row, Shape::{BareMethod::Fn as Bare_Method, EventForwarding::Fn as Event_Forwarding_Of, EventLike::Fn as Is_Event_Like, Guard::Fn as Guard_Of, ObjectKey::Fn as Object_Key, SideEffect::Fn as Side_Effect_Of}},
+	Contract::{
+		EventForwarding::Fn as Is_Valid_Event_Forwarding,
+		Origin::Fn as Is_Valid_Origin,
+		Owner::Fn as IsOwner,
+		Payload::Fn as ValidatePayload,
+		SideEffect::Fn as Is_Valid_Side_Effect,
+		Validate::Fn as Validate_Contract,
+	},
+	Derive::{
+		Collect::Fn as Collect_Upstream_Methods,
+		Field::{Params::Fn as Params, Str::Fn as Str},
+		Infer::StockCustomers::Fn as InferStockCustomers,
+		Output::Struct,
+		Row::Fn as Derived_Row,
+		Shape::{
+			BareMethod::Fn as Bare_Method,
+			EventForwarding::Fn as Event_Forwarding_Of,
+			EventLike::Fn as Is_Event_Like,
+			Guard::Fn as Guard_Of,
+			ObjectKey::Fn as Object_Key,
+			SideEffect::Fn as Side_Effect_Of,
+		},
+	},
 	Policy,
 };

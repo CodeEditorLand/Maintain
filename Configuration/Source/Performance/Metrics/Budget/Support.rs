@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Evaluation_JSON`, `Layout_Sum`, `Row_JSON`, `Stage_Prefix_Misses`, `Stage_Sum`
-//!   and `Why_Count`: private helper leaves shared by the budget value and verdict
-//!   projections.
+//! - `Evaluation_JSON`, `Layout_Sum`, `Row_JSON`, `Stage_Prefix_Misses`,
+//!   `Stage_Sum` and `Why_Count`: private helper leaves shared by the budget
+//!   value and verdict projections.
 //!
 //! ## Limits
 //!

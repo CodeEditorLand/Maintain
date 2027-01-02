@@ -3,12 +3,15 @@
 //! ## Contract
 //!
 //! - `Struct`: One generated artefact's digest in a [`SurfaceManifest`].
-//! - `Fn`: validates one row body (wired through `Common::Define_Notice_Kind!`).
-//! - `Type`: the canonical `ManifestArtifactKind` Container row; `As_Container` wraps the body.
+//! - `Fn`: validates one row body (wired through
+//!   `Common::Define_Notice_Kind!`).
+//! - `Type`: the canonical `ManifestArtifactKind` Container row; `As_Container`
+//!   wraps the body.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// One generated artefact's digest in a [`SurfaceManifest`].
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -24,9 +27,7 @@ pub struct Struct {
 }
 
 /// Validates one ManifestArtifact row: Path is required.
-pub fn Fn(
-	Body: &Struct,
-) -> Result<(), String> {
+pub fn Fn(Body: &Struct) -> Result<(), String> {
 	if Body.Path.trim().is_empty() {
 		return Err(String::from(
 			"ConfigurationManifestArtifact: Path is required",

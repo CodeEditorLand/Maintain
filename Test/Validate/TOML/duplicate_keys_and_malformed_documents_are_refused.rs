@@ -3,7 +3,6 @@
 /// Duplicate keys and malformed documents are refused.
 #[test]
 fn duplicate_keys_and_malformed_documents_are_refused() {
-
 	let Duplicate =
 		Parse::TOML("[alias]\nland-a = \"x\"\nland-a = \"y\"\n", "dup.toml")
 			.expect_err("duplicate key refused");
@@ -17,15 +16,10 @@ fn duplicate_keys_and_malformed_documents_are_refused() {
 
 	for Source in [
 		"[unterminated\n",
-
 		"key = \"unterminated\n",
-
 		"key without equals\n",
-
 		"key = [1, 2\n",
-
 		"key = \"value\" trailing\n",
-
 		"key = { a = 1\n",
 	] {
 		assert!(Parse::TOML(Source, "bad.toml").is_err(), "{Source}");

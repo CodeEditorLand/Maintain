@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one `Build::Pipeline` stage outcome row: semantic stage id/label, status, checkpoint cache/why decision, change flag and detail.
+//! - `Struct`: one `Build::Pipeline` stage outcome row: semantic stage
+//!   id/label, status, checkpoint cache/why decision, change flag and detail.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// One `Build::Pipeline` stage outcome row for the shared metrics report:
 /// semantic stage id/label, status, checkpoint cache/why decision, change flag

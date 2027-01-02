@@ -64,11 +64,11 @@
 //!   the shared `Test::Run` owners; parallel shard runners reuse it.
 //! - `Emit_Metrics(<LandRoot>, <Selection>, <Plan>, <Summary>, <Release>,
 //!   <Parallel_Lanes>)`: persists the unified `Performance::Metrics` report for
-//!   one selected test plan and run summary through `Emit::Verification::Fn` (shared
-//!   verification ledger outcomes included); unchanged plans persist nothing.
-//!   `Record_Telemetry` writes each suite run into the `Maintain.Test` stage
-//!   rows that metrics aggregates; Watch and the Maintain Test CLI call it
-//!   after non-dry runs.
+//!   one selected test plan and run summary through `Emit::Verification::Fn`
+//!   (shared verification ledger outcomes included); unchanged plans persist
+//!   nothing. `Record_Telemetry` writes each suite run into the `Maintain.Test`
+//!   stage rows that metrics aggregates; Watch and the Maintain Test CLI call
+//!   it after non-dry runs.
 //! - `Run_With(<LandRoot>, <Plan>, <Check>, <DryRun>, <Run_Suite>)` is the same
 //!   runner with the per-suite execution function injected; tests use it to
 //!   prove pass caching, failed-outcome invalidation and negative-control
@@ -1487,9 +1487,10 @@ pub fn Emit_Metrics(
 		return Ok(());
 	}
 
-	let Test = crate::Performance::Metrics::Selection::Test::Struct::From_Plan(Plan)
-		.With_Summary(Summary)
-		.With_Release(Release);
+	let Test =
+		crate::Performance::Metrics::Selection::Test::Struct::From_Plan(Plan)
+			.With_Summary(Summary)
+			.With_Release(Release);
 
 	crate::Performance::Metrics::Emit::Verification::Fn(
 		Root,

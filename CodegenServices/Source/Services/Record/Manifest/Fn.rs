@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn() -> Struct`: the ONE authored manifest table, held as typed Rust rows
-//!   in the `Row` leaves; `Run`, the parity gate, `StateAuthority` and the tests
-//!   read these rows directly, so no JSON copy exists to parse or drift.
+//!   in the `Row` leaves; `Run`, the parity gate, `StateAuthority` and the
+//!   tests read these rows directly, so no JSON copy exists to parse or drift.
 //!
 //! ## Limits
 //!

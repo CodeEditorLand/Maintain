@@ -2,16 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Methods, Variants, Strips, Suffixes) -> BTreeMap<String, Vec<String>>`:
-//!   assigns each fact method to the variant with the longest matching word
-//!   count and longest label (through `VariantWords::Fn`, `MethodWords::Fn` and
-//!   `WordsMatch::Fn`), preserving first-seen method order and de-duplicating
-//!   `(variant, method)` pairs.
+//! - `Fn(Methods, Variants, Strips, Suffixes) -> BTreeMap<String,
+//!   Vec<String>>`: assigns each fact method to the variant with the longest
+//!   matching word count and longest label (through `VariantWords::Fn`,
+//!   `MethodWords::Fn` and `WordsMatch::Fn`), preserving first-seen method
+//!   order and de-duplicating `(variant, method)` pairs.
 //! - Words come from `SplitWords`; no method or variant list is authored here.
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project::SurfaceDescriptor::LanguageFeature`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::LanguageFeature`;
+//!   the parent module owns the shared contract.
 
 /// Assign each fact method to the variant whose words match best (longest word
 /// count, then longest label), so `DocumentRangeSemanticTokens` wins over

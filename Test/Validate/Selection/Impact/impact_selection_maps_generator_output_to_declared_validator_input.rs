@@ -3,7 +3,6 @@
 /// Impact selection maps generator output to declared validator input.
 #[test]
 fn impact_selection_maps_generator_output_to_declared_validator_input() {
-
 	let Plan = Impact(&["Element/Wind/Source/Configuration/Defines.ts"]);
 
 	assert_eq!(Plan.Mode, Select::Mode::Selected);
@@ -15,9 +14,7 @@ fn impact_selection_maps_generator_output_to_declared_validator_input() {
 					Reason.contains("Defines.ts") && Reason.contains("output")
 				})
 		}),
-
 		"Defines.ts must select Maintain.Codegen.Sync: {:?}",
-
 		Plan.Generators
 	);
 
@@ -26,15 +23,11 @@ fn impact_selection_maps_generator_output_to_declared_validator_input() {
 			Each.Name == "defines"
 				&& Each.Reasons.iter().any(|Reason| {
 					Reason.contains("Maintain.Codegen.Sync")
-
 						&& Reason.contains("declared file input")
-
 						&& Reason.contains("Defines.ts")
 				})
 		}),
-
 		"generator output must map to the validator declaring it: {:?}",
-
 		Plan.Validators
 	);
 }

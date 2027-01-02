@@ -21,8 +21,8 @@
 //!
 //! ## Limits
 //!
-//! - Derivation only; the parent `SurfaceDescriptor::Derive::Fn` appends these rows
-//!   before sorting and validation, and `CodegenTransport` emits the typed
+//! - Derivation only; the parent `SurfaceDescriptor::Derive::Fn` appends these
+//!   rows before sorting and validation, and `CodegenTransport` emits the typed
 //!   projections and `Store::Derived::SurfaceDescriptor` rows.
 
 /// Derive ProductIdentity and build-only EnvironmentInput descriptor rows.

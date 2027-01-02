@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Report::Row::Struct) -> String`: deterministic pretty JSON with a trailing newline.
+//! - `Fn(&Report::Row::Struct) -> String`: deterministic pretty JSON with a
+//!   trailing newline.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// Deterministic pretty JSON with a trailing newline.
 pub fn Fn(Report: &Report) -> String {

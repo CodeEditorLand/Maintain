@@ -14,18 +14,19 @@
 //!   the shared contract.
 
 /// Create one Git fixture, register it by name and observe it.
-pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -> Outcome {
+pub(in crate::Runner) fn Fn(
+	Step: &Step,
+	Context: &Context,
+	State: &mut State,
+) -> Outcome {
 	if Context.DryRun {
-		return Skip(String::from(
-			"dry run: git fixture creation suppressed",
-		));
+		return Skip(String::from("dry run: git fixture creation suppressed"));
 	}
 
 	let Default_Root = Run_Directory(State, Context);
 
-	let Root = Arg(Step, Context, "root")
-		.map(PathBuf::from)
-		.unwrap_or(Default_Root);
+	let Root =
+		Arg(Step, Context, "root").map(PathBuf::from).unwrap_or(Default_Root);
 
 	let Name = Arg_Or(Step, Context, "name", "git");
 
@@ -44,8 +45,7 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 	}
 
 	if let Some(Text) = Arg(Step, Context, "baseline_commit") {
-		Options.Baseline_Commit =
-			!matches!(Text.as_str(), "false" | "0");
+		Options.Baseline_Commit = !matches!(Text.as_str(), "false" | "0");
 	}
 
 	if let Some(Text) = Arg(Step, Context, "git_program") {
@@ -78,8 +78,7 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 
 			State.Git_Fixtures.push(Repository);
 
-			let Observation_Name =
-				Arg_Or(Step, Context, "observation", &Name);
+			let Observation_Name = Arg_Or(Step, Context, "observation", &Name);
 
 			let Observation = match State.Git_Fixtures.get(Index) {
 				Some(Repository) => {
@@ -108,14 +107,21 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 
 use std::path::PathBuf;
 
-use crate::Fixture;
-use crate::Model::Step;
-use crate::Runner::Context::Struct as Context;
-use crate::Runner::Outcome::Error::Fn as Error;
-use crate::Runner::Outcome::Pass::Fn as Pass;
-use crate::Runner::Outcome::Skip::Fn as Skip;
-use crate::Runner::Outcome::Struct as Outcome;
-use crate::Runner::State::Struct as State;
-use crate::Runner::Step::Input::Argument::Fn as Arg;
-use crate::Runner::Step::Input::Argument_Or::Fn as Arg_Or;
-use crate::Runner::Step::Path::Run_Directory::Fn as Run_Directory;
+use crate::{
+	Fixture,
+	Model::Step,
+	Runner::{
+		Context::Struct as Context,
+		Outcome::{
+			Error::Fn as Error,
+			Pass::Fn as Pass,
+			Skip::Fn as Skip,
+			Struct as Outcome,
+		},
+		State::Struct as State,
+		Step::{
+			Input::{Argument::Fn as Arg, Argument_Or::Fn as Arg_Or},
+			Path::Run_Directory::Fn as Run_Directory,
+		},
+	},
+};

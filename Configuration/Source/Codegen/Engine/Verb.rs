@@ -23,5 +23,6 @@
 //! Because: one enum lets `Codegen::Engine::Run::Fn` match exhaustively, so a
 //! new generator cannot be parsed and silently ignored.
 
-/// Closed codegen operation enum generated from `Registry::Codegen::Table::VerbTable`.
+/// Closed codegen operation enum generated from
+/// `Registry::Codegen::Table::VerbTable`.
 pub use crate::Registry::Codegen::Table::VerbTable::Enum;

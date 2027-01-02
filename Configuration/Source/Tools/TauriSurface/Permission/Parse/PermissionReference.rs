@@ -6,14 +6,11 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Parse one vendored Tauri permission `reference.md` for a namespace.
-pub fn Fn(
-	Text: &str,
-
-	Namespace: &str,
-) -> PermissionReference {
+pub fn Fn(Text: &str, Namespace: &str) -> PermissionReference {
 	let mut Identifiers = BBTreeSet::new();
 
 	Identifiers.insert(format!("{Namespace}:default"));

@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one `(Stage, Owner)` timing and cache outcome row, its cache decisions, timings, peak memory and sorted why-rebuilt counts.
+//! - `Struct`: one `(Stage, Owner)` timing and cache outcome row, its cache
+//!   decisions, timings, peak memory and sorted why-rebuilt counts.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// One `(Stage, Owner)` timing and cache outcome row.
 #[derive(

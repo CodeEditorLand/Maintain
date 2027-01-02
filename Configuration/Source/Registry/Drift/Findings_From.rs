@@ -14,9 +14,7 @@
 /// registry generator, derivation and declared artifact row must exist once
 /// with every field equal, no extra row may exist, and the header and non-row
 /// sections must equal the typed registry tables. Read-only.
-pub fn Fn(
-	Rows: &[Store::Derived::Row::DerivedRowType],
-) -> Vec<Finding> {
+pub fn Fn(Rows: &[Store::Derived::Row::DerivedRowType]) -> Vec<Finding> {
 	let mut Findings: Vec<Finding> = Vec::new();
 
 	let Ledger = crate::Registry::Projection::From_Rows(Rows);
@@ -387,4 +385,5 @@ use ::GeneratorRegistry::{
 	Owners,
 	Section,
 };
+
 use super::{Compare_Artifact, Compare_Generator, Push};

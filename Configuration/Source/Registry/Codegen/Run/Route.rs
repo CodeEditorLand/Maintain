@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root, DryRun)`: calls the generator crate entry point for the
-//!   `Route` verb and returns whether any artefact changed.
+//! - `Fn(Root, DryRun)`: calls the generator crate entry point for the `Route`
+//!   verb and returns whether any artefact changed.
 //!
 //! ## Limits
 //!

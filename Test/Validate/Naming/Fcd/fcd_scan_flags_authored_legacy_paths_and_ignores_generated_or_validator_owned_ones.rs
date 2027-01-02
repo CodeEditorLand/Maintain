@@ -1,11 +1,10 @@
 //! # Test::Validate::Naming::Fcd::fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned_ones: FCD scan flags authored legacy paths and ignores generated or validator owned ones.
 
-/// FCD scan flags authored legacy paths and ignores generated or validator owned ones.
+/// FCD scan flags authored legacy paths and ignores generated or validator
+/// owned ones.
 #[test]
 fn fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned_ones()
-
  {
-
 	let Fixture = TestSupport::Scratch::Dir::Fn("land-validate", "fcd");
 
 	let Cleanup = || {
@@ -14,7 +13,7 @@ fn fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned
 
 	Cleanup();
 
-	let Write = |Relative:&str, Content:&str| {
+	let Write = |Relative: &str, Content: &str| {
 		let Path = Fixture.join(Relative);
 
 		std::fs::create_dir_all(Path.parent().expect("parent")).expect("mkdir");
@@ -26,13 +25,11 @@ fn fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned
 
 	Write(
 		"Element/Example/Source/Current.rs",
-
 		"const Root:&str = \".fiddee\";",
 	);
 
 	Write(
 		"Element/Example/Source/Unrelated.ts",
-
 		"const MIME = \".fcdt\"; const Hex = \"0x1.fcd9eep+38f\";",
 	);
 
@@ -44,13 +41,11 @@ fn fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned
 
 	Write(
 		"Element/Maintain/Documentation/Rust/Validate.md",
-
 		"Guard mentions .fcd",
 	);
 
 	Write(
 		"Element/Maintain/Configuration/Source/Validate/Check/Shared_Framework.rs",
-
 		"const Forbidden = \".fcd\";",
 	);
 
@@ -66,14 +61,10 @@ fn fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned
 
 	assert_eq!(
 		Found,
-
 		vec![
 			String::from("Documentation/GitHub/Guide.md:1"),
-
 			String::from("Element/Example/Source/Legacy.rs:1"),
-
 			String::from("Model/Changes.md:1"),
-
 			String::from("README.md:1"),
 		]
 	);

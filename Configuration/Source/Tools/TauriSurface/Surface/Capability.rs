@@ -3,12 +3,15 @@
 //! ## Contract
 //!
 //! - `Struct`: One generated capability document.
-//! - `Fn`: validates one row body (wired through `Common::Define_Notice_Kind!`).
-//! - `Type`: the canonical `CapabilityKind` Container row; `As_Container` wraps the body.
+//! - `Fn`: validates one row body (wired through
+//!   `Common::Define_Notice_Kind!`).
+//! - `Type`: the canonical `CapabilityKind` Container row; `As_Container` wraps
+//!   the body.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// One generated capability document.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]

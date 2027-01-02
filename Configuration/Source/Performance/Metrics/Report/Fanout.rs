@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: build fan-out summary over the observed stage rows (`Stages`, `Owners`, `Runs`, `Failed`).
+//! - `Struct`: build fan-out summary over the observed stage rows (`Stages`,
+//!   `Owners`, `Runs`, `Failed`).
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// Build fan-out summary over the observed stage rows.
 #[derive(

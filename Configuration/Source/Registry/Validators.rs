@@ -2758,7 +2758,11 @@ pub fn Fn() -> &'static [Validator::Struct] {
 		.as_slice()
 }
 
-use super::Anchor;
-use super::Derivation;
-use super::Validator;
-use ::GeneratorRegistry::{Declare_Digest, Declare_File, Declare_Owner, Input_Declaration};
+use ::GeneratorRegistry::{
+	Declare_Digest,
+	Declare_File,
+	Declare_Owner,
+	Input_Declaration,
+};
+
+use super::{Anchor, Derivation, Validator};

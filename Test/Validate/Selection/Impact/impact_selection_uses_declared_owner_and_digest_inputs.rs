@@ -3,17 +3,16 @@
 /// Impact selection uses declared owner and digest inputs.
 #[test]
 fn impact_selection_uses_declared_owner_and_digest_inputs() {
-
 	let Owner_Request = Select::Request {
-		Changed:false,
+		Changed: false,
 
-		Affected:Vec::new(),
+		Affected: Vec::new(),
 
-		Owners:vec![String::from("Exchange")],
+		Owners: vec![String::from("Exchange")],
 
-		Generators:Vec::new(),
+		Generators: Vec::new(),
 
-		Shards:Vec::new(),
+		Shards: Vec::new(),
 	};
 
 	let Owner_Plan =
@@ -26,26 +25,23 @@ fn impact_selection_uses_declared_owner_and_digest_inputs() {
 			Each.Name == "ownership"
 				&& Each.Reasons.iter().any(|Reason| {
 					Reason.contains("owner Exchange")
-
 						&& Reason.contains("declared owner input Exchange")
 				})
 		}),
-
 		"declared owner input must map Exchange to ownership: {:?}",
-
 		Owner_Plan.Validators
 	);
 
 	let Generator_Request = Select::Request {
-		Changed:false,
+		Changed: false,
 
-		Affected:Vec::new(),
+		Affected: Vec::new(),
 
-		Owners:Vec::new(),
+		Owners: Vec::new(),
 
-		Generators:vec![String::from("Maintain.Registry")],
+		Generators: vec![String::from("Maintain.Registry")],
 
-		Shards:Vec::new(),
+		Shards: Vec::new(),
 	};
 
 	let Generator_Plan =
@@ -58,15 +54,11 @@ fn impact_selection_uses_declared_owner_and_digest_inputs() {
 			Each.Name == "derivations"
 				&& Each.Reasons.iter().any(|Reason| {
 					Reason.contains("Maintain.Registry")
-
 						&& Reason.contains("declared digest input")
-
 						&& Reason.contains("DerivedGenerationRegistry")
 				})
 		}),
-
 		"declared digest input must map Maintain.Registry to derivations: {:?}",
-
 		Generator_Plan.Validators
 	);
 }

@@ -2,12 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Load(Paths) -> Result<Vec<Hosted::Stage::Record>, String>`: read existing stage trace JSONL files through `Hosted::Stage::Read_Trace`.
-//! - `From_Traces(Paths) -> Result<Sample::Input::Struct, String>`: build a sample from existing stage trace JSONL files.
+//! - `Load(Paths) -> Result<Vec<Hosted::Stage::Record>, String>`: read existing
+//!   stage trace JSONL files through `Hosted::Stage::Read_Trace`.
+//! - `From_Traces(Paths) -> Result<Sample::Input::Struct, String>`: build a
+//!   sample from existing stage trace JSONL files.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// Read existing stage trace JSONL files through `Hosted::Stage::Read_Trace`.
 pub fn Load(
@@ -23,9 +26,7 @@ pub fn Load(
 }
 
 /// Build a sample from existing stage trace JSONL files.
-pub fn From_Traces(
-	Paths: &[std::path::PathBuf],
-) -> Result<Sample, String> {
+pub fn From_Traces(Paths: &[std::path::PathBuf]) -> Result<Sample, String> {
 	Ok(Sample { Stages: Load(Paths)?, ..Default::default() })
 }
 

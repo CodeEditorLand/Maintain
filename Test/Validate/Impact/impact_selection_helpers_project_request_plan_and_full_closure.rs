@@ -3,7 +3,6 @@
 /// Impact selection helpers project request plan and full closure.
 #[test]
 fn impact_selection_helpers_project_request_plan_and_full_closure() {
-
 	let Root = Root();
 
 	let Changed = vec![String::from(
@@ -11,7 +10,7 @@ fn impact_selection_helpers_project_request_plan_and_full_closure() {
 	)];
 
 	let Request = Select::Request {
-		Affected:Changed.clone(),
+		Affected: Changed.clone(),
 		..Select::Request::default()
 	};
 
@@ -36,7 +35,6 @@ fn impact_selection_helpers_project_request_plan_and_full_closure() {
 
 	assert_eq!(
 		For_Plan.Impact.as_ref().expect("impact counts").Producers,
-
 		Closure.Producers.len()
 	);
 
@@ -71,14 +69,12 @@ fn impact_selection_helpers_project_request_plan_and_full_closure() {
 			.expect("full selection again")
 	);
 
-	let Full_Closure =
-		LibraryMaintain::Validate::Impact::Query_Request(
-			&Root,
-
-			&Select::Request::default(),
-		)
-		.expect("full query")
-		.Closure();
+	let Full_Closure = LibraryMaintain::Validate::Impact::Query_Request(
+		&Root,
+		&Select::Request::default(),
+	)
+	.expect("full query")
+	.Closure();
 
 	assert_eq!(
 		Full.Impact.as_ref().expect("full impact").Total,
@@ -91,7 +87,7 @@ fn impact_selection_helpers_project_request_plan_and_full_closure() {
 
 	let Report = LibraryMaintain::Performance::Metrics::Build::Fn(
 		&LibraryMaintain::Performance::Metrics::Sample::Input::Struct {
-			Selection:Some(Full.clone()),
+			Selection: Some(Full.clone()),
 			..Default::default()
 		},
 	);

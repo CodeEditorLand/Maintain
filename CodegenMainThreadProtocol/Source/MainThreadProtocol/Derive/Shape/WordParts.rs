@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Text:&str) -> Vec<String>`: split on uppercase boundaries after lowercase letters or digits and return the lowercase alphanumeric parts.
+//! - `Fn(Text:&str) -> Vec<String>`: split on uppercase boundaries after
+//!   lowercase letters or digits and return the lowercase alphanumeric parts.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Derive::Shape`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `CodegenMainThreadProtocol::MainThreadProtocol::Derive::Shape`; the parent
+//!   module owns the shared contract.
 
 /// Split a PascalCase word into lowercase parts.
 pub fn Fn(Text: &str) -> Vec<String> {
@@ -40,4 +43,3 @@ pub fn Fn(Text: &str) -> Vec<String> {
 
 	Parts
 }
-

@@ -2,11 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Fact:&Store::Upstream::VSCodeProtocolMethod::Type) -> Vec<Value>`: project each upstream parameter to its `Name`, `Optional`, `Rest` and `Type` JSON object.
+//! - `Fn(Fact:&Store::Upstream::VSCodeProtocolMethod::Type) -> Vec<Value>`:
+//!   project each upstream parameter to its `Name`, `Optional`, `Rest` and
+//!   `Type` JSON object.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Derive::Field`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `CodegenMainThreadProtocol::MainThreadProtocol::Derive::Field`; the parent
+//!   module owns the shared contract.
 
 /// Project one upstream method's parameters to JSON values.
 pub fn Fn(Fact: &Store::Upstream::VSCodeProtocolMethod::Type) -> Vec<Value> {

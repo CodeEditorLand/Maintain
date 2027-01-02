@@ -14,6 +14,7 @@ impl Struct {
 	/// Builds the empty state carrying the report timestamp and scenario ID.
 	pub(in crate::Runner) fn New(
 		Generated_At: String,
+
 		Scenario_ID: String,
 	) -> Self {
 		Self {

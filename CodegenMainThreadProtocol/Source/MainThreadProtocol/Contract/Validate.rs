@@ -2,11 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Key:&str, Row:&Value, Errors:&mut Vec<String>)`: enforce the owner, stock-reply, mountain-reply, side-effect, event-forwarding, origin, raw-relay, mountain-forward, reply-routing, split, refresh, provider-id, object-key and guard rules and append every refusal to `Errors`.
+//! - `Fn(Key:&str, Row:&Value, Errors:&mut Vec<String>)`: enforce the owner,
+//!   stock-reply, mountain-reply, side-effect, event-forwarding, origin,
+//!   raw-relay, mountain-forward, reply-routing, split, refresh, provider-id,
+//!   object-key and guard rules and append every refusal to `Errors`.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Contract`; the parent module owns the shared contract.
+//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Contract`; the
+//!   parent module owns the shared contract.
 
 /// Validate one derived MainThread method contract.
 pub fn Fn(Key: &str, Row: &Value, Errors: &mut Vec<String>) {
@@ -242,6 +246,12 @@ pub fn Fn(Key: &str, Row: &Value, Errors: &mut Vec<String>) {
 use serde_json::Value;
 
 use crate::MainThreadProtocol::{
-	Contract::{EventForwarding::Fn as Is_Valid_Event_Forwarding, Origin::Fn as Is_Valid_Origin, Owner::Fn as IsOwner, RefreshRoute::Fn as Validate_Refresh_Route, SideEffect::Fn as Is_Valid_Side_Effect},
+	Contract::{
+		EventForwarding::Fn as Is_Valid_Event_Forwarding,
+		Origin::Fn as Is_Valid_Origin,
+		Owner::Fn as IsOwner,
+		RefreshRoute::Fn as Validate_Refresh_Route,
+		SideEffect::Fn as Is_Valid_Side_Effect,
+	},
 	Derive::Field::Str::Fn as Str,
 };

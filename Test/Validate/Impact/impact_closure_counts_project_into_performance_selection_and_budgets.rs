@@ -3,7 +3,6 @@
 /// Impact closure counts project into performance selection and budgets.
 #[test]
 fn impact_closure_counts_project_into_performance_selection_and_budgets() {
-
 	let Root = Root();
 
 	let Changed = vec![String::from(
@@ -11,7 +10,7 @@ fn impact_closure_counts_project_into_performance_selection_and_budgets() {
 	)];
 
 	let Request = Select::Request {
-		Affected:Changed.clone(),
+		Affected: Changed.clone(),
 		..Select::Request::default()
 	};
 
@@ -32,7 +31,10 @@ fn impact_closure_counts_project_into_performance_selection_and_budgets() {
 
 	assert_eq!(Impact.Owners.Value(), Closure.Owners.len() as u64);
 
-	assert_eq!(Impact.Fact_Families.Value(), Closure.Fact_Families.len() as u64);
+	assert_eq!(
+		Impact.Fact_Families.Value(),
+		Closure.Fact_Families.len() as u64
+	);
 
 	assert_eq!(Impact.Producers.Value(), Closure.Producers.len() as u64);
 
@@ -50,7 +52,7 @@ fn impact_closure_counts_project_into_performance_selection_and_budgets() {
 
 	let Report = LibraryMaintain::Performance::Metrics::Build::Fn(
 		&LibraryMaintain::Performance::Metrics::Sample::Input::Struct {
-			Selection:Some(Selection.clone()),
+			Selection: Some(Selection.clone()),
 			..Default::default()
 		},
 	);
@@ -59,7 +61,6 @@ fn impact_closure_counts_project_into_performance_selection_and_budgets() {
 
 	assert_eq!(
 		Row.Selection.Impact.as_ref().expect("impact row").Producers.Value(),
-
 		Closure.Producers.len() as u64
 	);
 
@@ -67,7 +68,8 @@ fn impact_closure_counts_project_into_performance_selection_and_budgets() {
 
 	assert!(JSON.contains("\"Impact\""));
 
-	let JSONL = LibraryMaintain::Performance::Metrics::Render::JSONL::Fn(&Report);
+	let JSONL =
+		LibraryMaintain::Performance::Metrics::Render::JSONL::Fn(&Report);
 
 	assert!(JSONL.lines().any(|Each| {
 		Each.contains("\"kind\":\"selection\"") && Each.contains("\"Impact\"")
@@ -75,37 +77,34 @@ fn impact_closure_counts_project_into_performance_selection_and_budgets() {
 
 	for (ID, Expected) in [
 		("selection.impact-total", Impact.Total.Value()),
-
 		("selection.impact-owners", Closure.Owners.len()),
-
 		("selection.impact-fact-families", Closure.Fact_Families.len()),
-
 		("selection.impact-producers", Closure.Producers.len()),
-
 		("selection.impact-artifacts", Closure.Artifacts.len()),
-
 		("selection.impact-stages", Closure.Stages.len()),
-
 		("selection.impact-shards", Closure.Shards.len()),
-
 		("selection.impact-cross-owner", Closure.Cross_Owner.len()),
-
 		("selection.impact-cross-shard", Closure.Cross_Shard.len()),
 	] {
 		assert_eq!(
-			LibraryMaintain::Performance::Metrics::Budget::Value::Fn(&Report, ID),
-
+			LibraryMaintain::Performance::Metrics::Budget::Value::Fn(
+				&Report, ID
+			),
 			Some(Expected as u64),
-
 			"{ID}"
 		);
 	}
 
-	assert!(LibraryMaintain::Performance::Metrics::Budget::Rows::Fn()
-		.iter()
-		.any(|Each| Each.ID == "selection.impact-producers"));
+	assert!(
+		LibraryMaintain::Performance::Metrics::Budget::Rows::Fn()
+			.iter()
+			.any(|Each| Each.ID == "selection.impact-producers")
+	);
 
-	assert!(LibraryMaintain::Performance::Metrics::Budget::Validate::Fn().is_empty());
+	assert!(
+		LibraryMaintain::Performance::Metrics::Budget::Validate::Fn()
+			.is_empty()
+	);
 
 	let Without = LibraryMaintain::Performance::Metrics::Build::Fn(
 		&LibraryMaintain::Performance::Metrics::Sample::Input::Struct {
@@ -119,22 +118,23 @@ fn impact_closure_counts_project_into_performance_selection_and_budgets() {
 	assert_eq!(
 		LibraryMaintain::Performance::Metrics::Budget::Value::Fn(
 			&Without,
-
 			"selection.impact-producers"
 		),
-
 		None
 	);
 
-	assert!(LibraryMaintain::Performance::Metrics::Budget::Value::Fn(
-		&Without,
+	assert!(
+		LibraryMaintain::Performance::Metrics::Budget::Value::Fn(
+			&Without,
+			"selection.selected-total"
+		)
+		.is_some()
+	);
 
-		"selection.selected-total"
-	)
-	.is_some());
-
-	assert!(!LibraryMaintain::Performance::Metrics::Render::JSON::Fn(&Without)
-		.contains("\"Impact\""));
+	assert!(
+		!LibraryMaintain::Performance::Metrics::Render::JSON::Fn(&Without)
+			.contains("\"Impact\"")
+	);
 }
 
 use ::ValidateModel::Report;

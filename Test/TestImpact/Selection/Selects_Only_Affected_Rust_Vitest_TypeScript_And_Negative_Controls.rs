@@ -1,6 +1,7 @@
 //! # Test::TestImpact::Selection::Selects_Only_Affected_Rust_Vitest_TypeScript_And_Negative_Controls: Only affected Rust, vitest and TypeScript suites plus negative controls are selected.
 
-/// Only affected Rust, vitest and TypeScript suites plus negative controls are selected.
+/// Only affected Rust, vitest and TypeScript suites plus negative controls are
+/// selected.
 #[test]
 fn Selects_Only_Affected_Rust_Vitest_TypeScript_And_Negative_Controls() {
 	let _Serial = Serial::Fn();
@@ -183,8 +184,9 @@ fn Selects_Only_Affected_Rust_Vitest_TypeScript_And_Negative_Controls() {
 }
 
 use LibraryMaintain::Test::Impact::{self, Kind, Mode, Request, Suite};
-
 use TestSupport::{Scratch, Serial};
 
-use crate::Support::Temp::Fn as Temp;
-use crate::Support::Write_Manifests::Fn as Write_Manifests;
+use crate::Support::{
+	Temp::Fn as Temp,
+	Write_Manifests::Fn as Write_Manifests,
+};

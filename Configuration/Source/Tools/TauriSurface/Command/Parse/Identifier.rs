@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Whether `Name` is a plain ASCII Rust identifier.
 pub(in crate::Tools::TauriSurface) fn Fn(Name: &str) -> bool {

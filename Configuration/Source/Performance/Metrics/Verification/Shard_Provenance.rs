@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one shard's provenance verification counts from the `Maintain.Provenance.Shard.<Shard>` stage rows plus its Merkle root.
+//! - `Struct`: one shard's provenance verification counts from the
+//!   `Maintain.Provenance.Shard.<Shard>` stage rows plus its Merkle root.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// One shard's provenance verification counts from the
 /// `Maintain.Provenance.Shard.<Shard>` stage rows plus its Merkle root.

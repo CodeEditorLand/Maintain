@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// The default static MIME table source.
-pub const Const: &str =
-	"Substrate/Hosted/Source/MIME/FromExtension.rs";
+pub const Const: &str = "Substrate/Hosted/Source/MIME/FromExtension.rs";

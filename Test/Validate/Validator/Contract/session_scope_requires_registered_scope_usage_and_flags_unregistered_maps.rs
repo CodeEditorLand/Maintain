@@ -3,13 +3,12 @@
 /// Session scope requires registered scope usage and flags unregistered maps.
 #[test]
 fn session_scope_requires_registered_scope_usage_and_flags_unregistered_maps() {
-
 	use Check::Session_Scope::Run;
 
 	let Fixture = Scratch("session-scope");
 
 	let Options = Options::ValidateModelOptionsRow {
-		Root:Some(Fixture.clone()),
+		Root: Some(Fixture.clone()),
 		..Options::ValidateModelOptionsRow::default()
 	};
 
@@ -22,7 +21,7 @@ fn session_scope_requires_registered_scope_usage_and_flags_unregistered_maps() {
 
 	let Migrated = Run(&Options);
 
-	let Owner_Errors:Vec<String> = Migrated
+	let Owner_Errors: Vec<String> = Migrated
 		.Results
 		.iter()
 		.filter(|Each| {
@@ -38,9 +37,7 @@ fn session_scope_requires_registered_scope_usage_and_flags_unregistered_maps() {
 			Each.Level == Report::Level::Pass
 				&& Each.Check == "no-unregistered-session-maps"
 		}),
-
 		"{:?}",
-
 		Migrated.Results
 	);
 
@@ -50,9 +47,7 @@ fn session_scope_requires_registered_scope_usage_and_flags_unregistered_maps() {
 			Each.Check == "legacy-session-maps-stale"
 				&& Each.Detail.contains(Owner)
 		}),
-
 		"{:?}",
-
 		Migrated.Results
 	);
 
@@ -66,12 +61,9 @@ fn session_scope_requires_registered_scope_usage_and_flags_unregistered_maps() {
 			Each.Level == Report::Level::Error
 				&& Each.Check == "session-scope-registration-missing"
 				&& Each.Detail.contains(Owner)
-
 				&& Each.Detail.contains("CreateSessionScope")
 		}),
-
 		"{:?}",
-
 		Missing.Results
 	);
 
@@ -82,23 +74,19 @@ fn session_scope_requires_registered_scope_usage_and_flags_unregistered_maps() {
 
 	Write_Fixture(
 		&Fixture,
-
 		Fresh,
-
 		"const FreshHandles = new Map<string, number>();\nconst FreshWithheld = new Set<number>();\n",
 	);
 
 	Write_Fixture(
 		&Fixture,
-
 		Owner,
-
 		"const SuppressedHandles = new Map<string, Set<number>>();\n",
 	);
 
 	let Unregistered = Run(&Options);
 
-	let Hits:Vec<&Report::Result> = Unregistered
+	let Hits: Vec<&Report::Result> = Unregistered
 		.Results
 		.iter()
 		.filter(|Each| {
@@ -109,20 +97,15 @@ fn session_scope_requires_registered_scope_usage_and_flags_unregistered_maps() {
 
 	for Expected in [
 		"FreshOwnershipState.ts:1:",
-
 		"FreshOwnershipState.ts:2:",
-
 		"ExtHostFrameOwnership.ts:1:",
 	] {
 		assert!(
 			Hits.iter().any(|Each| {
 				Each.Detail.contains(Expected)
-
 					&& Each.Detail.contains("is not registered session state")
 			}),
-
 			"{Expected} missing from {:?}",
-
 			Hits.iter().map(|Each| &Each.Detail).collect::<Vec<_>>()
 		);
 	}
@@ -131,21 +114,17 @@ fn session_scope_requires_registered_scope_usage_and_flags_unregistered_maps() {
 		!Hits.iter().any(|Each| {
 			Each.Detail.contains("exceeds the recorded legacy ratchet")
 		}),
-
 		"{:?}",
-
 		Hits.iter().map(|Each| &Each.Detail).collect::<Vec<_>>()
 	);
 
 	let _ = std::fs::remove_dir_all(&Fixture);
 }
 
-use ::ValidateModel::{
-	Options,
-	Report,
-};
+use ::ValidateModel::{Options, Report};
 use LibraryMaintain::Validate::Check;
 
-use crate::Support::Core::Read::Fn as Read;
-use crate::Support::Fixture::Scratch::Fn as Scratch;
-use crate::Support::Fixture::Write_Fixture::Fn as Write_Fixture;
+use crate::Support::{
+	Core::Read::Fn as Read,
+	Fixture::{Scratch::Fn as Scratch, Write_Fixture::Fn as Write_Fixture},
+};

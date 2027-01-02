@@ -1364,7 +1364,8 @@ fn Catalog_Ledger_Projection_Matches_Generation_Ledger() {
 
 	let Published = LibraryMaintain::Registry::Projection::Rows();
 
-	let Findings = LibraryMaintain::Registry::Drift::Findings_From::Fn(&Published);
+	let Findings =
+		LibraryMaintain::Registry::Drift::Findings_From::Fn(&Published);
 
 	assert!(
 		Findings.is_empty(),
@@ -1377,7 +1378,8 @@ fn Catalog_Ledger_Projection_Matches_Generation_Ledger() {
 
 	Truncated.retain(|Each| Each.Key != "Generator/Maintain.Codegen.Product");
 
-	let Missing = LibraryMaintain::Registry::Drift::Findings_From::Fn(&Truncated);
+	let Missing =
+		LibraryMaintain::Registry::Drift::Findings_From::Fn(&Truncated);
 
 	let Missing_Rows =
 		Missing.iter().filter(|Each| Each.Code == "LedgerRowMissing").count();
@@ -1400,7 +1402,8 @@ fn Catalog_Ledger_Projection_Matches_Generation_Ledger() {
 
 	No_Header.retain(|Each| Each.Key != "Header");
 
-	let Section = LibraryMaintain::Registry::Drift::Findings_From::Fn(&No_Header);
+	let Section =
+		LibraryMaintain::Registry::Drift::Findings_From::Fn(&No_Header);
 
 	assert!(
 		Section.iter().any(|Each| Each.Code == "LedgerSectionDrift"),

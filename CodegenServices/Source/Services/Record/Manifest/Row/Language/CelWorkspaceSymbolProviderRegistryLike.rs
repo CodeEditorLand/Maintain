@@ -12,7 +12,8 @@
 //!   references against the Rest `services` and `schemas` facts; the TypeScript
 //!   member text and derived shape stay authored here.
 
-/// Return the authored `CelWorkspaceSymbolProviderRegistryLike` interface manifest row.
+/// Return the authored `CelWorkspaceSymbolProviderRegistryLike` interface
+/// manifest row.
 pub fn Fn() -> Row {
 	Row {
 		Name:"CelWorkspaceSymbolProviderRegistryLike".to_string(),
@@ -44,6 +45,8 @@ pub fn Fn() -> Row {
 	}
 }
 
-use crate::Services::Record::FactRef::RecordFactRef as FactRef;
-use crate::Services::Record::Member::RecordMember as Member;
-use crate::Services::Record::Row::RecordRowRow as Row;
+use crate::Services::Record::{
+	FactRef::RecordFactRef as FactRef,
+	Member::RecordMember as Member,
+	Row::RecordRowRow as Row,
+};

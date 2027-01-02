@@ -113,9 +113,10 @@ fn Build_Projects_Documentation_Cache_Reuse_Why_And_Budgets() {
 	assert_eq!(Documentation.Publish_Gc_Pruned, 1);
 
 	assert!(
-		Documentation.Why.iter().any(|Each| {
-			Each.Reason == "input-changed" && Each.Count == 1
-		})
+		Documentation
+			.Why
+			.iter()
+			.any(|Each| { Each.Reason == "input-changed" && Each.Count == 1 })
 	);
 
 	assert_eq!(
@@ -145,9 +146,7 @@ fn Build_Projects_Documentation_Cache_Reuse_Why_And_Budgets() {
 	let Lines = Render_JSONL(&Report);
 
 	assert!(
-		Lines
-			.lines()
-			.any(|Each| Each.contains("\"kind\":\"documentation\""))
+		Lines.lines().any(|Each| Each.contains("\"kind\":\"documentation\""))
 	);
 
 	let Empty = Build(&Sample::default());
@@ -163,7 +162,9 @@ fn Build_Projects_Documentation_Cache_Reuse_Why_And_Budgets() {
 	);
 }
 
-use crate::Performance::Metrics::Build::Fn as Build;
-use crate::Performance::Metrics::Render::JSONL::Fn as Render_JSONL;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
-use crate::Performance::Metrics::Test::Record::Fn as Record;
+use crate::Performance::Metrics::{
+	Build::Fn as Build,
+	Render::JSONL::Fn as Render_JSONL,
+	Sample::Input::Struct as Sample,
+	Test::Record::Fn as Record,
+};

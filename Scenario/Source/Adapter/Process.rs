@@ -295,7 +295,9 @@ impl Drop for Owned {
 }
 
 /// Whether a process is currently alive, through the shared owner.
-pub fn Is_Alive(PID: u32) -> bool { Hosted::Platform::Process::Native::Is_Alive::Fn(PID) }
+pub fn Is_Alive(PID: u32) -> bool {
+	Hosted::Platform::Process::Native::Is_Alive::Fn(PID)
+}
 
 /// Validates one Completed row: Status is required.
 pub fn Validate_Completed(Body: &Completed) -> Result<(), String> {

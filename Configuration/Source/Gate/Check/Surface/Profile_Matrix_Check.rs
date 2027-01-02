@@ -24,10 +24,10 @@
 //!     `Tauri`/`Electron` → Tauri desktop path, so Tauri profiles are packaged
 //!     as Tauri and Electron profiles use the same desktop packaging);
 //!   - Tauri capability/permission facts come from the existing
-//!     `Tools::TauriSurface::Validation::Repository::Fn` owner and plugin-declaration
-//!     facts from the existing `Validate::Check::Tauri_Config` owner; Tauri
-//!     shell profiles require both to hold (the error names every affected
-//!     Tauri profile);
+//!     `Tools::TauriSurface::Validation::Repository::Fn` owner and
+//!     plugin-declaration facts from the existing
+//!     `Validate::Check::Tauri_Config` owner; Tauri shell profiles require both
+//!     to hold (the error names every affected Tauri profile);
 //!   - duplicate or unresolved overlay declarations in the Route record are
 //!     refused (`Route::Parse::Tables` / `Route::Overlay::All_Overlays`).
 //! - `MUST` collect every finding across every profile before failing, and name
@@ -319,7 +319,8 @@ fn Check_Matrix(LandRoot: &Path) -> Result<(), String> {
 
 	// ---- 4. Tauri capability/plugin facts from their existing owners ------
 
-	let Surface = crate::Tools::TauriSurface::Validation::Repository::Fn(LandRoot);
+	let Surface =
+		crate::Tools::TauriSurface::Validation::Repository::Fn(LandRoot);
 
 	let Options = ::ValidateModel::Options::ValidateModelOptionsRow {
 		Root: Some(LandRoot.to_path_buf()),

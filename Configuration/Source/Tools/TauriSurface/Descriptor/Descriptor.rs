@@ -3,11 +3,13 @@
 //! ## Contract
 //!
 //! - `Struct`: The parsed `TauriSecurity.json` descriptor.
-//! - `Type`: the canonical `DescriptorKind` Container row; `As_Container` wraps the body.
+//! - `Type`: the canonical `DescriptorKind` Container row; `As_Container` wraps
+//!   the body.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// The parsed `TauriSecurity.json` descriptor.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -44,10 +46,7 @@ pub type Type = Common::Notice::Row<DescriptorKind>;
 impl Struct {
 	/// Wraps this Descriptor row as one canonical Container row.
 	pub fn As_Container(&self) -> Type {
-		Type::From_Body(
-			String::from("ConfigurationDescriptor"),
-			self.clone(),
-		)
+		Type::From_Body(String::from("ConfigurationDescriptor"), self.clone())
 	}
 }
 

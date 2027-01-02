@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Whether an attribute is `#[command]` or `#[tauri::command(...)]`.
 pub(in crate::Tools::TauriSurface) fn Fn(Attr: &syn::Attribute) -> bool {

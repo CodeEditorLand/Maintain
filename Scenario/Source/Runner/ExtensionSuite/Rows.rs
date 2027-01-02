@@ -12,11 +12,7 @@
 
 /// The manifest `extensions.suites` launch rows, filtered by the requested
 /// suite ids (all rows when `Selected` is empty).
-pub fn Fn(
-	Manifest: &Value,
-
-	Selected: &[String],
-) -> Result<Vec<Value>, String> {
+pub fn Fn(Manifest: &Value, Selected: &[String]) -> Result<Vec<Value>, String> {
 	let Some(Suites) = Manifest
 		.get("extensions")
 		.and_then(|Extensions| Extensions.get("suites"))

@@ -3,12 +3,15 @@
 //! ## Contract
 //!
 //! - `Struct`: One resolved Land profile's exact Tauri security projection.
-//! - `Fn`: validates one row body (wired through `Common::Define_Notice_Kind!`).
-//! - `Type`: the canonical `ProfileProjectionKind` Container row; `As_Container` wraps the body.
+//! - `Fn`: validates one row body (wired through
+//!   `Common::Define_Notice_Kind!`).
+//! - `Type`: the canonical `ProfileProjectionKind` Container row;
+//!   `As_Container` wraps the body.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// One resolved Land profile's exact Tauri security projection.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -48,9 +51,7 @@ pub struct Struct {
 }
 
 /// Validates one ProfileProjection row: Profile is required.
-pub fn Fn(
-	Body: &Struct,
-) -> Result<(), String> {
+pub fn Fn(Body: &Struct) -> Result<(), String> {
 	if Body.Profile.trim().is_empty() {
 		return Err(String::from(
 			"ConfigurationProfileProjection: Profile is required",
@@ -82,8 +83,7 @@ Common::Define_Notice_Kind!(
 );
 
 /// Canonical Container row for one ProfileProjection.
-pub type Type =
-	Common::Notice::Row<ProfileProjectionKind>;
+pub type Type = Common::Notice::Row<ProfileProjectionKind>;
 
 impl Struct {
 	/// Wraps this ProfileProjection row as one canonical Container row.

@@ -85,10 +85,13 @@ fn Vitest_Title_Selection_Passes_Escaped_Title_Pattern() {
 	}));
 }
 
-use LibraryMaintain::Test::Impact::{self, Plan, Request, Suite};
-use LibraryMaintain::Test::Run;
-
+use LibraryMaintain::Test::{
+	Impact::{self, Plan, Request, Suite},
+	Run,
+};
 use TestSupport::{Scratch, Serial};
 
-use crate::Support::Temp::Fn as Temp;
-use crate::Support::Write_Manifests::Fn as Write_Manifests;
+use crate::Support::{
+	Temp::Fn as Temp,
+	Write_Manifests::Fn as Write_Manifests,
+};

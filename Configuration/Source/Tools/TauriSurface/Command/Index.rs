@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Index every `#[tauri::command]` definition under Mountain's source tree by Rust function name.
+//! - `Fn`: Index every `#[tauri::command]` definition under Mountain's source
+//!   tree by Rust function name.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Index every `#[tauri::command]` definition under Mountain's source tree by
 /// Rust function name.
@@ -126,6 +128,10 @@ pub fn Fn(
 
 use bbtree::unsync::BBTreeMap;
 
-use crate::Tools::TauriSurface::Command::Parse::Attribute::Fn as IsCommandAttribute;
-use crate::Tools::TauriSurface::Command::Row::CommandDefinition::Struct as CommandDefinition;
-use crate::Tools::TauriSurface::Webview::WalkFiles::Fn as WalkFiles;
+use crate::Tools::TauriSurface::{
+	Command::{
+		Parse::Attribute::Fn as IsCommandAttribute,
+		Row::CommandDefinition::Struct as CommandDefinition,
+	},
+	Webview::WalkFiles::Fn as WalkFiles,
+};

@@ -5,17 +5,19 @@
 //! - `Extract`: parses `DispatchMatch.rs` with `syn`, descends the token groups
 //!   of every `Compositional::Trigger!` and `Compositional::Lookup!` invocation
 //!   (the same macro-token descent as `DeriveSkyChannel::SkyChannel::Extract`),
-//!   and records every `Store::Foundation::Vocabulary::IPC::<Category>::<Name>::Const`
-//!   path reference plus every string literal match-arm pattern in source order.
+//!   and records every
+//!   `Store::Foundation::Vocabulary::IPC::<Category>::<Name>::Const` path
+//!   reference plus every string literal match-arm pattern in source order.
 //! - `MUST` read the `Rows` literal arms of a `Compositional::Trigger!` table
 //!   (for example `cocoon:notify`) even though they are not `syn::ExprMatch`
 //!   nodes in the file's own syntax tree.
 //! - `MUST` resolve every referenced `Store::Foundation::Vocabulary::IPC`
 //!   constant through the `Substrate/Store/Source/Foundation/Vocabulary` module
-//!   tree to a wire string, and every wire MUST appear in `Common::IPC::Channel`'s
-//!   `DefineChannels!` table or in a `HandlerRegistry.rs` row (mechanism: syn
-//!   parse of both tables and the typed `Extract::Entry::Handlers` reader; no
-//!   text/regex scan of the dispatch arms).
+//!   tree to a wire string, and every wire MUST appear in
+//!   `Common::IPC::Channel`'s `DefineChannels!` table or in a
+//!   `HandlerRegistry.rs` row (mechanism: syn parse of both tables and the
+//!   typed `Extract::Entry::Handlers` reader; no text/regex scan of the
+//!   dispatch arms).
 //! - `MUST` report coverage: wires in the dispatch arms missing from
 //!   `HandlerRegistry.rs`, and registry wires absent from the dispatch arms.
 //! - `MUST` see at least 100 distinct constants and 200 registry rows (guards

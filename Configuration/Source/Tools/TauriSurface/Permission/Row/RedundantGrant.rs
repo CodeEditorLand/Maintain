@@ -3,12 +3,15 @@
 //! ## Contract
 //!
 //! - `Struct`: One grant implied by a listed `default` aggregate.
-//! - `Fn`: validates one row body (wired through `Common::Define_Notice_Kind!`).
-//! - `Type`: the canonical `RedundantGrantKind` Container row; `As_Container` wraps the body.
+//! - `Fn`: validates one row body (wired through
+//!   `Common::Define_Notice_Kind!`).
+//! - `Type`: the canonical `RedundantGrantKind` Container row; `As_Container`
+//!   wraps the body.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// One grant implied by a listed `default` aggregate.
 #[derive(Debug, Clone, PartialEq, Eq)]

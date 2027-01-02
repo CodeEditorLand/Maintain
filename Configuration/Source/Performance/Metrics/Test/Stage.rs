@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Stage_Cache_Counts_And_JSONL_Line_Are_The_One_Shared_Aggregation`.
+//! - `Schema index`: declares
+//!   `Stage_Cache_Counts_And_JSONL_Line_Are_The_One_Shared_Aggregation`.
 //!
 //! ## Limits
 //!

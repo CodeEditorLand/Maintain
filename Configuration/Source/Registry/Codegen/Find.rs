@@ -16,5 +16,4 @@ pub fn Fn(
 	Verbs::Fn().iter().find(|Each| Each.Enum == Operation)
 }
 
-use super::Verb;
-use super::Verbs;
+use super::{Verb, Verbs};

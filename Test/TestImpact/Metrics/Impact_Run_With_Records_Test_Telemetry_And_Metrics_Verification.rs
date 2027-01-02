@@ -168,7 +168,8 @@ fn Impact_Run_With_Records_Test_Telemetry_And_Metrics_Verification() {
 	);
 
 	let Empty = LibraryMaintain::Performance::Metrics::Build::Fn(
-		&LibraryMaintain::Performance::Metrics::Sample::Input::Struct::default(),
+		&LibraryMaintain::Performance::Metrics::Sample::Input::Struct::default(
+		),
 	);
 
 	assert_eq!(
@@ -180,11 +181,14 @@ fn Impact_Run_With_Records_Test_Telemetry_And_Metrics_Verification() {
 	);
 }
 
-use LibraryMaintain::Test::Impact::{self, Mode, Plan, Suite, Summary};
-use LibraryMaintain::Validate::Incremental;
-
+use LibraryMaintain::{
+	Test::Impact::{self, Mode, Plan, Suite, Summary},
+	Validate::Incremental,
+};
 use TestSupport::{Environment, Scratch, Serial, Stage::Capture};
 
-use crate::Support::Temp::Fn as Temp;
-use crate::Support::TypeScript_Suite::Fn as TypeScript_Suite;
-use crate::Support::Write_Manifests::Fn as Write_Manifests;
+use crate::Support::{
+	Temp::Fn as Temp,
+	TypeScript_Suite::Fn as TypeScript_Suite,
+	Write_Manifests::Fn as Write_Manifests,
+};

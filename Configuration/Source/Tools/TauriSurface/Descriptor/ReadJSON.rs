@@ -2,14 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Read and parse one JSON file through the persistent parsed metadata cache.
+//! - `Fn`: Read and parse one JSON file through the persistent parsed metadata
+//!   cache.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Read and parse one JSON file through the persistent parsed metadata cache.
-pub(in crate::Tools::TauriSurface) fn Fn(Path: &std::path::Path) -> Result<serde_json::Value, String> {
+pub(in crate::Tools::TauriSurface) fn Fn(
+	Path: &std::path::Path,
+) -> Result<serde_json::Value, String> {
 	let Parsed =
 		Hosted::Scan::File::Parsed::<Result<serde_json::Value, String>>(
 			"tauri-json",

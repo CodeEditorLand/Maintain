@@ -2,18 +2,21 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root, Pipeline) -> Result<Report::Row::Struct, String>`: build and store the unified metrics report from in-process telemetry plus one shared `Build::Pipeline::Report` projection.
+//! - `Fn(Root, Pipeline) -> Result<Report::Row::Struct, String>`: build and
+//!   store the unified metrics report from in-process telemetry plus one shared
+//!   `Build::Pipeline::Report` projection.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// Build and store the unified metrics report from in-process telemetry plus
 /// one shared `Build::Pipeline::Report` projection; best effort for stage
 /// owners (an emit failure never fails or alters the pipeline report). A
 /// bypass pipeline report (`Pipeline.Bypass`) clears verification/package
-/// prune snapshots in both the top-level report and `Pipeline::Row::Struct`, so a
-/// caller-supplied prune can never project as a bypass run's outcome.
+/// prune snapshots in both the top-level report and `Pipeline::Row::Struct`, so
+/// a caller-supplied prune can never project as a bypass run's outcome.
 pub fn Fn(
 	Root: &std::path::Path,
 
@@ -54,11 +57,17 @@ pub fn Fn(
 	Ok(Report)
 }
 
-use crate::Performance::Metrics::Build::Fn as Build;
-use crate::Performance::Metrics::Pipeline::Row::Struct as Pipeline_Row;
-use crate::Performance::Metrics::Report::Row::Struct as Report;
-use crate::Performance::Metrics::Sample::Bind::Cache_Layout as Bind_Cache_Layout;
-use crate::Performance::Metrics::Sample::Bind::Shard_Provenance as Bind_Shard_Provenance;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
-use crate::Performance::Metrics::Sample::Process::Fn as Process_Sample;
-use crate::Performance::Metrics::Store::Report::Write as Write_Report;
+use crate::Performance::Metrics::{
+	Build::Fn as Build,
+	Pipeline::Row::Struct as Pipeline_Row,
+	Report::Row::Struct as Report,
+	Sample::{
+		Bind::{
+			Cache_Layout as Bind_Cache_Layout,
+			Shard_Provenance as Bind_Shard_Provenance,
+		},
+		Input::Struct as Sample,
+		Process::Fn as Process_Sample,
+	},
+	Store::Report::Write as Write_Report,
+};

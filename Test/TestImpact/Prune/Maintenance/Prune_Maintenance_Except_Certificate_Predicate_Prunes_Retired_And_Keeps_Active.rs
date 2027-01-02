@@ -1,6 +1,7 @@
 //! # Test::TestImpact::Prune::Maintenance::Prune_Maintenance_Except_Certificate_Predicate_Prunes_Retired_And_Keeps_Active: Prune maintenance except certificate predicate prunes retired and keeps active rows.
 
-/// Prune maintenance except certificate predicate prunes retired and keeps active rows.
+/// Prune maintenance except certificate predicate prunes retired and keeps
+/// active rows.
 #[test]
 fn Prune_Maintenance_Except_Certificate_Predicate_Prunes_Retired_And_Keeps_Active()
  {
@@ -97,7 +98,6 @@ fn Prune_Maintenance_Except_Certificate_Predicate_Prunes_Retired_And_Keeps_Activ
 }
 
 use LibraryMaintain::Validate::Incremental;
-
 use TestSupport::{Environment, Serial};
 
 use crate::Support::Temp::Fn as Temp;

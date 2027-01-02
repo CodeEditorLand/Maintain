@@ -4,9 +4,9 @@
 //!
 //! - `Rows(Core) -> Vec<Row>`: one row per FeatureCore capability, derived from
 //!   the canonical registry rows (`Default`, `Domain`, `Strategy`, `Summary`),
-//!   the tier default (`Tier<Name>` row in `Hosted::Environment::Registry`), the
-//!   operation budget (`DecisionPolicy::Policy::Operation_Class_Decisions` keyed
-//!   by domain) and the ownership crate spelling
+//!   the tier default (`Tier<Name>` row in `Hosted::Environment::Registry`),
+//!   the operation budget (`DecisionPolicy::Policy::Operation_Class_Decisions`
+//!   keyed by domain) and the ownership crate spelling
 //!   (`Ownership::Contract::Owner_Crate`). No service row is authored here.
 //! - `Host_Of`: classifies each capability as `RustHost`, `StockTSNode`,
 //!   `ExternalService` or `Disabled` from its tier default and strategy.
@@ -33,9 +33,14 @@
 //!   by regeneration, never an authored row here.
 
 /// Schema tag of the generated service-plan projections.
-pub const Schema:&str = "land.service-plan/1";
+pub const Schema: &str = "land.service-plan/1";
 
-pub use ::FeatureCore::Service::{Host_Disabled, Host_External, Host_Rust, Host_Stock};
+pub use ::FeatureCore::Service::{
+	Host_Disabled,
+	Host_External,
+	Host_Rust,
+	Host_Stock,
+};
 
 /// Owner label for a stock upstream service: the Node server's forked upstream
 /// extension host and upstream WebSocket upgrade, owned by the pinned VS Code
@@ -43,7 +48,7 @@ pub use ::FeatureCore::Service::{Host_Disabled, Host_External, Host_Rust, Host_S
 /// (`::FeatureCore::Service::Owner_For_Value` / `Is_Stock_Owner`) must return
 /// and accept this label for the same capabilities so the surface-capability
 /// validator agrees with this projection.
-pub const Owner_Stock_Upstream:&str = "Upstream";
+pub const Owner_Stock_Upstream: &str = "Upstream";
 
 /// Whether one capability names the stock Node-server service: `ServerNode`
 /// (the upstream extension host forked by the Node server) or `ServerWS` (the
@@ -51,44 +56,44 @@ pub const Owner_Stock_Upstream:&str = "Upstream";
 /// Land `ExtensionHost`/`WebSocket` capabilities: `WebSocket` is the Land Mist
 /// transport (disabled unless `TierWebSocket=Mist`), never the stock server
 /// upgrade.
-pub fn Stock_Server(Name:&str) -> bool {
+pub fn Stock_Server(Name: &str) -> bool {
 	matches!(Name, "ServerNode" | "ServerWS")
 }
 
 /// One derived service-plan row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Row {
-	pub Service:String,
+	pub Service: String,
 
-	pub Domain:String,
+	pub Domain: String,
 
-	pub TierDefault:String,
+	pub TierDefault: String,
 
-	pub Host:&'static str,
+	pub Host: &'static str,
 
-	pub Owner:&'static str,
+	pub Owner: &'static str,
 
-	pub OwnerCrate:String,
+	pub OwnerCrate: String,
 
-	pub OperationClass:&'static str,
+	pub OperationClass: &'static str,
 
-	pub TimeoutMilliseconds:u64,
+	pub TimeoutMilliseconds: u64,
 
-	pub RetryMilliseconds:u64,
+	pub RetryMilliseconds: u64,
 
-	pub Strategy:&'static str,
+	pub Strategy: &'static str,
 
-	pub TierGate:String,
+	pub TierGate: String,
 
-	pub Guard:String,
+	pub Guard: String,
 
-	pub Rationale:String,
+	pub Rationale: String,
 
-	pub FollowUp:String,
+	pub FollowUp: String,
 }
 
 /// Classify one capability from one tier value and its strategy.
-pub fn Host_For_Value(Value:&str, Strategy:Strategy) -> &'static str {
+pub fn Host_For_Value(Value: &str, Strategy: Strategy) -> &'static str {
 	if Stock_Server(Value) {
 		return Host_Stock;
 	}
@@ -97,12 +102,12 @@ pub fn Host_For_Value(Value:&str, Strategy:Strategy) -> &'static str {
 }
 
 /// Classify one capability from its tier default and strategy.
-pub fn Host_Of(Capability:&CapabilityDef) -> &'static str {
+pub fn Host_Of(Capability: &CapabilityDef) -> &'static str {
 	Host_For_Value(&Capability.Default, Capability.Strategy)
 }
 
 /// The owner Element for one capability from its domain, tier value and host.
-pub fn Owner_For_Value(Domain:&str, Value:&str, Host:&str) -> &'static str {
+pub fn Owner_For_Value(Domain: &str, Value: &str, Host: &str) -> &'static str {
 	if Stock_Server(Value) {
 		return Owner_Stock_Upstream;
 	}
@@ -110,29 +115,34 @@ pub fn Owner_For_Value(Domain:&str, Value:&str, Host:&str) -> &'static str {
 	Service::Owner_For_Value(Domain, Value, Host)
 }
 
-/// The owner Element for one capability, derived from domain, default and strategy.
-pub fn Owner_Of(Capability:&CapabilityDef, _Host:&str) -> &'static str {
+/// The owner Element for one capability, derived from domain, default and
+/// strategy.
+pub fn Owner_Of(Capability: &CapabilityDef, _Host: &str) -> &'static str {
 	if Stock_Server(&Capability.Name) {
 		return Owner_Stock_Upstream;
 	}
 
-	Service::Owner_Of(&Capability.Domain, &Capability.Default, Capability.Strategy)
+	Service::Owner_Of(
+		&Capability.Domain,
+		&Capability.Default,
+		Capability.Strategy,
+	)
 }
 
 /// The operation-budget class that governs one capability domain.
-pub fn Operation_Class_Of(Domain:&str) -> &'static str {
+pub fn Operation_Class_Of(Domain: &str) -> &'static str {
 	Service::Operation_Class_Of(Domain)
 }
 
-fn Operation_Budget(Class:&str) -> (u64, u64) {
+fn Operation_Budget(Class: &str) -> (u64, u64) {
 	for Row in ::DecisionPolicy::Policy::Operation_Class_Decisions() {
 		if Row.Key != Class {
 			continue;
 		}
 
-		let mut Timeout:u64 = 0;
+		let mut Timeout: u64 = 0;
 
-		let mut Retry:u64 = 0;
+		let mut Retry: u64 = 0;
 
 		for Part in Row.Value.split(';') {
 			if let Some(Text) = Part.strip_prefix("TimeoutMs=") {
@@ -150,17 +160,19 @@ fn Operation_Budget(Class:&str) -> (u64, u64) {
 	(0, 0)
 }
 
-fn Tier_Default(Capability:&CapabilityDef) -> String {
+fn Tier_Default(Capability: &CapabilityDef) -> String {
 	Service::Tier_Default(&Capability.Name, &Capability.Default)
 }
 
-fn Follow_Up(Capability:&CapabilityDef, Host:&str) -> String {
+fn Follow_Up(Capability: &CapabilityDef, Host: &str) -> String {
 	match Host {
-		Host_Rust => format!(
-			"Rust-eligible: close and verify the Rust host owner for {} ({})",
-			Capability.Name,
-			Capability.Strategy.Key()
-		),
+		Host_Rust => {
+			format!(
+				"Rust-eligible: close and verify the Rust host owner for {} ({})",
+				Capability.Name,
+				Capability.Strategy.Key()
+			)
+		},
 
 		Host_Stock => format!("Stock TS/Node owner: {}", Capability.Summary),
 
@@ -171,8 +183,8 @@ fn Follow_Up(Capability:&CapabilityDef, Host:&str) -> String {
 }
 
 /// Derive one row per FeatureCore capability.
-pub fn Rows(Core:&Core) -> Vec<Row> {
-	let mut Out:Vec<Row> = Vec::new();
+pub fn Rows(Core: &Core) -> Vec<Row> {
+	let mut Out: Vec<Row> = Vec::new();
 
 	for Capability in &Core.Capabilities {
 		let Host = Host_Of(Capability);
@@ -217,9 +229,9 @@ pub fn Rows(Core:&Core) -> Vec<Row> {
 		);
 
 		Out.push(Row {
-			Service:Capability.Name.clone(),
+			Service: Capability.Name.clone(),
 
-			Domain:Capability.Domain.clone(),
+			Domain: Capability.Domain.clone(),
 
 			TierDefault,
 
@@ -235,15 +247,18 @@ pub fn Rows(Core:&Core) -> Vec<Row> {
 
 			RetryMilliseconds,
 
-			Strategy:Capability.Strategy.Key(),
+			Strategy: Capability.Strategy.Key(),
 
-			TierGate:Capability.TierGate.Key().to_string(),
+			TierGate: Capability.TierGate.Key().to_string(),
 
-			Guard:format!("OwnerGate:{Host};Tier:{}", Capability.TierGate.Key()),
+			Guard: format!(
+				"OwnerGate:{Host};Tier:{}",
+				Capability.TierGate.Key()
+			),
 
 			Rationale,
 
-			FollowUp:match Stock_Server_Row {
+			FollowUp: match Stock_Server_Row {
 				true => {
 					format!("Stock upstream owner: {}", Capability.Summary)
 				},
@@ -256,25 +271,35 @@ pub fn Rows(Core:&Core) -> Vec<Row> {
 	Out
 }
 
-fn Quoted(Text:&str) -> String {
+fn Quoted(Text: &str) -> String {
 	format!("\"{}\"", Hosted::Escape::Rust::Fn(Text))
 }
 
 /// Render the typed Rust projection consumed by Mountain.
-pub fn Render_Rust(Core:&Core) -> String {
+pub fn Render_Rust(Core: &Core) -> String {
 	let mut Out = String::from(
 		"// Generated by Maintain FeatureCore; do not edit.\n// Source: Element/Maintain/FeatureCore/Source/Registry.rs (capabilities) + Hosted::Environment::Registry (tier defaults) + Ownership::Contract (owner crate) + DecisionPolicy::Policy (operation budgets)\n// Schema: land.service-plan/1\n\n",
 	);
 
 	let _ = writeln!(Out, "pub const SCHEMA:&str = {};\n", Quoted(Schema));
 
-	let _ = writeln!(Out, "pub const HOST_RUST:&str = {};\n", Quoted(Host_Rust));
+	let _ =
+		writeln!(Out, "pub const HOST_RUST:&str = {};\n", Quoted(Host_Rust));
 
-	let _ = writeln!(Out, "pub const HOST_STOCK:&str = {};\n", Quoted(Host_Stock));
+	let _ =
+		writeln!(Out, "pub const HOST_STOCK:&str = {};\n", Quoted(Host_Stock));
 
-	let _ = writeln!(Out, "pub const HOST_EXTERNAL:&str = {};\n", Quoted(Host_External));
+	let _ = writeln!(
+		Out,
+		"pub const HOST_EXTERNAL:&str = {};\n",
+		Quoted(Host_External)
+	);
 
-	let _ = writeln!(Out, "pub const HOST_DISABLED:&str = {};\n", Quoted(Host_Disabled));
+	let _ = writeln!(
+		Out,
+		"pub const HOST_DISABLED:&str = {};\n",
+		Quoted(Host_Disabled)
+	);
 
 	Out.push_str("#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub struct ServicePlanRow {\n\tpub Service:&'static str,\n\n\tpub Domain:&'static str,\n\n\tpub TierDefault:&'static str,\n\n\tpub Host:&'static str,\n\n\tpub Owner:&'static str,\n\n\tpub OwnerCrate:&'static str,\n\n\tpub OperationClass:&'static str,\n\n\tpub TimeoutMilliseconds:u64,\n\n\tpub RetryMilliseconds:u64,\n\n\tpub Strategy:&'static str,\n\n\tpub TierGate:&'static str,\n\n\tpub Guard:&'static str,\n\n\tpub Rationale:&'static str,\n\n\tpub FollowUp:&'static str,\n}\n\n");
 
@@ -307,7 +332,7 @@ pub fn Render_Rust(Core:&Core) -> String {
 }
 
 /// Render the typed TypeScript projection consumed by Common consumers.
-pub fn Render_TS(Core:&Core) -> String {
+pub fn Render_TS(Core: &Core) -> String {
 	let mut Out = String::from(
 		"// Generated by Maintain FeatureCore; do not edit.\n// Schema: land.service-plan/1\n\n",
 	);
@@ -342,8 +367,9 @@ pub fn Render_TS(Core:&Core) -> String {
 	Out
 }
 
-use ::FeatureCore::Model::{CapabilityDef, Core, Strategy};
-
-use ::FeatureCore::Service;
-
 use std::fmt::Write as _;
+
+use ::FeatureCore::{
+	Model::{CapabilityDef, Core, Strategy},
+	Service,
+};

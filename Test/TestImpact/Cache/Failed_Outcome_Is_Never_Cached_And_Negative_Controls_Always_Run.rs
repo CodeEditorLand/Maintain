@@ -34,6 +34,7 @@ fn Failed_Outcome_Is_Never_Cached_And_Negative_Controls_Always_Run() {
 		Suites: vec![Suite.clone()],
 
 		Notes: Vec::new(),
+
 		Impact: Default::default(),
 	};
 
@@ -128,6 +129,7 @@ fn Failed_Outcome_Is_Never_Cached_And_Negative_Controls_Always_Run() {
 		Suites: vec![Control.clone()],
 
 		Notes: Vec::new(),
+
 		Impact: Default::default(),
 	};
 
@@ -166,6 +168,7 @@ fn Failed_Outcome_Is_Never_Cached_And_Negative_Controls_Always_Run() {
 		Suites: vec![Missing],
 
 		Notes: Vec::new(),
+
 		Impact: Default::default(),
 	};
 
@@ -186,8 +189,9 @@ fn Failed_Outcome_Is_Never_Cached_And_Negative_Controls_Always_Run() {
 }
 
 use LibraryMaintain::Test::Impact::{self, Mode, Plan, Suite, Summary};
-
 use TestSupport::{Environment, Scratch, Serial};
 
-use crate::Support::Temp::Fn as Temp;
-use crate::Support::TypeScript_Suite::Fn as TypeScript_Suite;
+use crate::Support::{
+	Temp::Fn as Temp,
+	TypeScript_Suite::Fn as TypeScript_Suite,
+};

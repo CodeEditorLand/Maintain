@@ -3,21 +3,18 @@
 /// Environment registry ratchets known areas below baseline.
 #[test]
 fn environment_registry_ratchets_known_areas_below_baseline() {
-
 	use Check::Environment_Registry::Run;
 
 	let Fixture = Scratch("environment-registry-ratchet");
 
 	Write_Fixture(
 		&Fixture,
-
 		"Element/Rest/Source/Sample.ts",
-
 		"export const First = process.env.LAND_ONE;\nexport const Second = process.env.LAND_TWO;\n",
 	);
 
 	let Options = Options::ValidateModelOptionsRow {
-		Root:Some(Fixture.clone()),
+		Root: Some(Fixture.clone()),
 		..Options::ValidateModelOptionsRow::default()
 	};
 
@@ -30,9 +27,7 @@ fn environment_registry_ratchets_known_areas_below_baseline() {
 			!(Each.Check == "environment-raw-stale"
 				&& Each.Detail.contains("Element/Rest"))
 		}),
-
 		"a baselined area at its recorded count must not be reported stale: {:?}",
-
 		At_Baseline.Results
 	);
 
@@ -44,17 +39,13 @@ fn environment_registry_ratchets_known_areas_below_baseline() {
 					"2 raw environment read(s) remain in 1 ratcheted area(s)",
 				)
 		}),
-
 		"{:?}",
-
 		At_Baseline.Results
 	);
 
 	Write_Fixture(
 		&Fixture,
-
 		"Element/Rest/Source/Sample.ts",
-
 		"export const First = process.env.LAND_ONE;\n",
 	);
 
@@ -62,11 +53,8 @@ fn environment_registry_ratchets_known_areas_below_baseline() {
 
 	assert_eq!(
 		Below_Baseline.Counts().Error,
-
 		0,
-
 		"{:?}",
-
 		Below_Baseline.Results
 	);
 
@@ -87,11 +75,10 @@ fn environment_registry_ratchets_known_areas_below_baseline() {
 	let _ = std::fs::remove_dir_all(&Fixture);
 }
 
-use ::ValidateModel::{
-	Options,
-	Report,
-};
+use ::ValidateModel::{Options, Report};
 use LibraryMaintain::Validate::Check;
 
-use crate::Support::Fixture::Scratch::Fn as Scratch;
-use crate::Support::Fixture::Write_Fixture::Fn as Write_Fixture;
+use crate::Support::Fixture::{
+	Scratch::Fn as Scratch,
+	Write_Fixture::Fn as Write_Fixture,
+};

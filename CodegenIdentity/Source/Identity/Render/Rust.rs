@@ -18,9 +18,9 @@
 //!   value-atom projection as the TypeScript `ProductIdentity` modules; every
 //!   value derives from `IdentityTyped` resolved from
 //!   `Element/Sky/Public/product.json`. `Identity_Fields` rows carry the
-//!   product key, override key and generated value for environment and
-//!   identity consumers; they are field descriptors over the value atoms, not
-//!   a second Container registry.
+//!   product key, override key and generated value for environment and identity
+//!   consumers; they are field descriptors over the value atoms, not a second
+//!   Container registry.
 //!
 //! ## Limits
 //!

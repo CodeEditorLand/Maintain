@@ -2,15 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Render the artefacts, write changed ones (or report stale ones under `Check`), and return the exit code.
+//! - `Fn`: Render the artefacts, write changed ones (or report stale ones under
+//!   `Check`), and return the exit code.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Render the artefacts, write changed ones (or report stale ones under
 /// `Check`), and return the exit code.
-pub(in crate::Tools::TauriSurface) fn Fn(Root: &std::path::Path, Check: bool) -> Result<i32, String> {
+pub(in crate::Tools::TauriSurface) fn Fn(
+	Root: &std::path::Path,
+	Check: bool,
+) -> Result<i32, String> {
 	let Rendered = RenderArtifacts(Root)?;
 
 	let mut Changed = 0usize;
@@ -58,6 +63,8 @@ pub(in crate::Tools::TauriSurface) fn Fn(Root: &std::path::Path, Check: bool) ->
 	Ok(0)
 }
 
-use crate::Tools::TauriSurface::Constant::Artifact::RegenerateCommand::Const as REGENERATE_COMMAND;
-use crate::Tools::TauriSurface::Surface::Render::All::Fn as RenderArtifacts;
-use crate::Tools::TauriSurface::Validation::Check::Fn as Check;
+use crate::Tools::TauriSurface::{
+	Constant::Artifact::RegenerateCommand::Const as REGENERATE_COMMAND,
+	Surface::Render::All::Fn as RenderArtifacts,
+	Validation::Check::Fn as Check,
+};

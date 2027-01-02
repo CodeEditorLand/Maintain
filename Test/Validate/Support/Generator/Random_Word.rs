@@ -2,11 +2,13 @@
 
 /// Random word of the given length from an alphabet.
 pub(crate) fn Fn(
-	Random:&mut dyn FnMut() -> f64,
-	Length:usize,
-	Alphabet:&str,
+	Random: &mut dyn FnMut() -> f64,
+
+	Length: usize,
+
+	Alphabet: &str,
 ) -> String {
-	let Letters:Vec<char> = Alphabet.chars().collect();
+	let Letters: Vec<char> = Alphabet.chars().collect();
 
 	let mut Out = String::new();
 

@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: cache-decision counts (`Hits`, `Repairs`, `Misses`, `Skips`, `Uncached`, `Failed`) shared by every stage-savings projection; `Observe` counts one decision and `Add_Row` adds one aggregated stage row.
+//! - `Struct`: cache-decision counts (`Hits`, `Repairs`, `Misses`, `Skips`,
+//!   `Uncached`, `Failed`) shared by every stage-savings projection; `Observe`
+//!   counts one decision and `Add_Row` adds one aggregated stage row.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// Cache-decision counts shared by every stage-savings projection (every count
 /// is a ContainerCount; 1 stage run = 1 C).

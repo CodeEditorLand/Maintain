@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: every production leaf source of `CodegenMainThreadProtocol::MainThreadProtocol` in the original item order, read by the source-text tests as the module source.
+//! - `Const`: every production leaf source of
+//!   `CodegenMainThreadProtocol::MainThreadProtocol` in the original item
+//!   order, read by the source-text tests as the module source.
 //!
 //! ## Limits
 //!

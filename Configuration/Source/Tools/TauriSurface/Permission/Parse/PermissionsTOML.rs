@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Parse the aggregate permission TOML into its identifiers, `commands.allow` entries and `[default]` permissions.
+//! - `Fn`: Parse the aggregate permission TOML into its identifiers,
+//!   `commands.allow` entries and `[default]` permissions.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Parse the aggregate permission TOML into its identifiers, `commands.allow`
 /// entries and `[default]` permissions.
@@ -53,5 +55,7 @@ pub fn Fn(Text: &str) -> Result<ParsedPermissions, String> {
 	Ok(Parsed)
 }
 
-use crate::Tools::TauriSurface::Permission::Parse::PermissionEntry::Fn as CollectPermissionEntry;
-use crate::Tools::TauriSurface::Permission::Row::ParsedPermissions::Struct as ParsedPermissions;
+use crate::Tools::TauriSurface::Permission::{
+	Parse::PermissionEntry::Fn as CollectPermissionEntry,
+	Row::ParsedPermissions::Struct as ParsedPermissions,
+};

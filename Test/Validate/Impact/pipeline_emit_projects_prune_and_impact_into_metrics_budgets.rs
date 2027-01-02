@@ -3,7 +3,6 @@
 /// Pipeline emit projects prune and impact into metrics budgets.
 #[test]
 fn pipeline_emit_projects_prune_and_impact_into_metrics_budgets() {
-
 	let _Serial = TestSupport::Serial::Fn();
 
 	let Fixture = Scratch("pipeline-emit-budget");
@@ -11,19 +10,19 @@ fn pipeline_emit_projects_prune_and_impact_into_metrics_budgets() {
 	let _Cache = TestSupport::Environment::Cache::Fn(&Fixture, true);
 
 	let Prune = LibraryMaintain::Validate::Incremental::Prune_Report {
-		Scanned:5,
+		Scanned: 5,
 
-		Kept:3,
+		Kept: 3,
 
-		Pruned:2,
+		Pruned: 2,
 
-		Corrupt:1,
+		Corrupt: 1,
 
-		Failed:0,
+		Failed: 0,
 
-		Reclaimed_Bytes:1024,
+		Reclaimed_Bytes: 1024,
 
-		Invalidated:1,
+		Invalidated: 1,
 
 		..Default::default()
 	};
@@ -41,27 +40,27 @@ fn pipeline_emit_projects_prune_and_impact_into_metrics_budgets() {
 	Closure.Stages.push(String::from("gate"));
 
 	let Pipeline = LibraryMaintain::Build::Pipeline::Report {
-		Selection:Some(LibraryMaintain::Build::Pipeline::Selection::Regenerate),
+		Selection: Some(
+			LibraryMaintain::Build::Pipeline::Selection::Regenerate,
+		),
 
-		Stages:Vec::new(),
+		Stages: Vec::new(),
 
-		Passed:true,
+		Passed: true,
 
-		Bypass:false,
+		Bypass: false,
 
-		Verification_Prune:Some(Prune.clone()),
+		Verification_Prune: Some(Prune.clone()),
 
-		Impact:Some(Closure.clone()),
+		Impact: Some(Closure.clone()),
 
-		Shard_Provenance:None,
+		Shard_Provenance: None,
 
-		Certificate_Outcomes:None,
+		Certificate_Outcomes: None,
 	};
 
 	let Emitted = LibraryMaintain::Performance::Metrics::Emit::Pipeline::Fn(
-		&Fixture,
-
-		&Pipeline,
+		&Fixture, &Pipeline,
 	)
 	.expect("emit pipeline metrics");
 
@@ -73,103 +72,102 @@ fn pipeline_emit_projects_prune_and_impact_into_metrics_budgets() {
 
 	assert_eq!(
 		Row.Impact.as_ref().map(|Each| Each.Producers),
-
 		Some(Closure.Producers.len())
 	);
 
-	let Stored = LibraryMaintain::Performance::Metrics::Store::Report::Read(&Fixture)
-		.expect("read metrics")
-		.expect("stored metrics");
+	let Stored =
+		LibraryMaintain::Performance::Metrics::Store::Report::Read(&Fixture)
+			.expect("read metrics")
+			.expect("stored metrics");
 
 	assert_eq!(Stored.Verification_Prune.as_ref(), Some(&Prune));
 
 	for (ID, Expected) in [
 		("verification.prune-pruned", 2u64),
-
 		("verification.prune-corrupt", 1),
-
 		("verification.prune-reclaimed-bytes", 1024),
-
 		("verification.invalidated", 1),
 	] {
 		assert_eq!(
-			LibraryMaintain::Performance::Metrics::Budget::Value::Fn(&Stored, ID),
-
+			LibraryMaintain::Performance::Metrics::Budget::Value::Fn(
+				&Stored, ID
+			),
 			Some(Expected),
-
 			"{ID}"
 		);
 	}
 
-	let Measured = LibraryMaintain::Performance::Metrics::Budget::Measure::Fn(&Stored);
+	let Measured =
+		LibraryMaintain::Performance::Metrics::Budget::Measure::Fn(&Stored);
 
 	assert!(Measured.get("verification.prune-pruned").is_some());
 
 	assert!(Measured.get("verification.invalidated").is_some());
 
-	assert!(LibraryMaintain::Performance::Metrics::Budget::Check::Fn(
-		&Stored,
-
-		&Stored
-	)
-	.is_ok());
+	assert!(
+		LibraryMaintain::Performance::Metrics::Budget::Check::Fn(
+			&Stored, &Stored
+		)
+		.is_ok()
+	);
 
 	let Bypass = LibraryMaintain::Build::Pipeline::Report {
-		Selection:Some(LibraryMaintain::Build::Pipeline::Selection::Regenerate),
+		Selection: Some(
+			LibraryMaintain::Build::Pipeline::Selection::Regenerate,
+		),
 
-		Stages:Vec::new(),
+		Stages: Vec::new(),
 
-		Passed:true,
+		Passed: true,
 
-		Bypass:true,
+		Bypass: true,
 
-		Verification_Prune:None,
+		Verification_Prune: None,
 
-		Impact:Some(Closure),
+		Impact: Some(Closure),
 
-		Shard_Provenance:None,
+		Shard_Provenance: None,
 
-		Certificate_Outcomes:None,
+		Certificate_Outcomes: None,
 	};
 
-	let Bypass_Emitted = LibraryMaintain::Performance::Metrics::Emit::Pipeline::Fn(
-		&Fixture,
-
-		&Bypass,
-	)
-	.expect("emit bypass pipeline metrics");
+	let Bypass_Emitted =
+		LibraryMaintain::Performance::Metrics::Emit::Pipeline::Fn(
+			&Fixture, &Bypass,
+		)
+		.expect("emit bypass pipeline metrics");
 
 	assert!(Bypass_Emitted.Verification_Prune.is_none());
 
-	assert!(Bypass_Emitted
-		.Pipeline
-		.as_ref()
-		.expect("bypass pipeline row")
-		.Verification_Prune
-		.is_none());
+	assert!(
+		Bypass_Emitted
+			.Pipeline
+			.as_ref()
+			.expect("bypass pipeline row")
+			.Verification_Prune
+			.is_none()
+	);
 
 	assert_eq!(
 		LibraryMaintain::Performance::Metrics::Budget::Value::Fn(
 			&Bypass_Emitted,
-
 			"verification.prune-pruned"
 		),
-
 		None
 	);
 
 	assert_eq!(
 		LibraryMaintain::Performance::Metrics::Budget::Value::Fn(
 			&Bypass_Emitted,
-
 			"verification.invalidated"
 		),
-
 		None
 	);
 
-	let Bypass_Json:serde_json::Value = serde_json::from_str(
-		&LibraryMaintain::Performance::Metrics::Render::JSON::Fn(&Bypass_Emitted),
+	let Bypass_Json: serde_json::Value = serde_json::from_str(
+		&LibraryMaintain::Performance::Metrics::Render::JSON::Fn(
+			&Bypass_Emitted,
+		),
 	)
 	.expect("bypass metrics json");
 
@@ -179,10 +177,6 @@ fn pipeline_emit_projects_prune_and_impact_into_metrics_budgets() {
 }
 
 use ::ValidateModel::Report;
-use LibraryMaintain::Validate::{
-	Check,
-	Incremental,
-	Select,
-};
+use LibraryMaintain::Validate::{Check, Incremental, Select};
 
 use crate::Support::Fixture::Scratch::Fn as Scratch;

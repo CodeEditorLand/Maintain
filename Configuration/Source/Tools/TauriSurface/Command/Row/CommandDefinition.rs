@@ -3,12 +3,15 @@
 //! ## Contract
 //!
 //! - `Struct`: One `#[tauri::command]` definition found in Mountain's sources.
-//! - `Fn`: validates one row body (wired through `Common::Define_Notice_Kind!`).
-//! - `Type`: the canonical `CommandDefinitionKind` Container row; `As_Container` wraps the body.
+//! - `Fn`: validates one row body (wired through
+//!   `Common::Define_Notice_Kind!`).
+//! - `Type`: the canonical `CommandDefinitionKind` Container row;
+//!   `As_Container` wraps the body.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// One `#[tauri::command]` definition found in Mountain's sources.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -21,9 +24,7 @@ pub struct Struct {
 }
 
 /// Validates one CommandDefinition row: File is required.
-pub fn Fn(
-	Body: &Struct,
-) -> Result<(), String> {
+pub fn Fn(Body: &Struct) -> Result<(), String> {
 	if Body.File.trim().is_empty() {
 		return Err(String::from(
 			"ConfigurationCommandDefinition: File is required",
@@ -44,8 +45,7 @@ Common::Define_Notice_Kind!(
 );
 
 /// Canonical Container row for one CommandDefinition.
-pub type Type =
-	Common::Notice::Row<CommandDefinitionKind>;
+pub type Type = Common::Notice::Row<CommandDefinitionKind>;
 
 impl Struct {
 	/// Wraps this CommandDefinition row as one canonical Container row.

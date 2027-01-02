@@ -1594,7 +1594,9 @@ pub fn Selection_With_Impact(
 fn Full_Selection_With_Impact(
 	Root: &std::path::Path,
 ) -> Option<crate::Performance::Metrics::Selection::Counts::Struct> {
-	crate::Performance::Metrics::Selection::Counts::Struct::Full_With_Impact(Root)
+	crate::Performance::Metrics::Selection::Counts::Struct::Full_With_Impact(
+		Root,
+	)
 }
 
 /// Combined selection/cache savings object for JSON report extras. Delegates
@@ -1636,8 +1638,9 @@ pub fn Savings_JSON(
 }
 
 /// One-line selection/cache savings summary for text reports. Delegates to the
-/// single `Performance::Metrics::Savings::Summary::Fn` projection, with the Impact
-/// closure counts attached for the selected plan or the full default plan.
+/// single `Performance::Metrics::Savings::Summary::Fn` projection, with the
+/// Impact closure counts attached for the selected plan or the full default
+/// plan.
 pub fn Savings_Summary(
 	Root: &std::path::Path,
 

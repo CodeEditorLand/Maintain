@@ -3,55 +3,45 @@
 /// Incremental report cache replays exact rows and invalidates on input change.
 #[test]
 fn incremental_report_cache_replays_exact_rows_and_invalidates_on_input_change()
-
 {
-
 	let Fixture = Scratch("incremental-cache-report");
 
 	Write_Fixture(&Fixture, "Source/Input.txt", "one\n");
 
 	let Identity = Incremental::Identity(
 		&Fixture,
-
 		Incremental::Stage_Validate,
-
 		"sample-validator",
-
 		CACHE_INPUTS,
-
 		CACHE_CONFIG,
 	)
 	.expect("identity");
 
 	let Report = Report::Report {
-		Name:String::from("sample-validator"),
+		Name: String::from("sample-validator"),
 
-		Results:vec![
+		Results: vec![
 			Report::Result {
-				Check:String::from("sample"),
+				Check: String::from("sample"),
 
-				Detail:String::from("ok"),
+				Detail: String::from("ok"),
 
-				Level:Report::Level::Pass,
+				Level: Report::Level::Pass,
 			},
-
 			Report::Result {
-				Check:String::from("note"),
+				Check: String::from("note"),
 
-				Detail:String::from("info"),
+				Detail: String::from("info"),
 
-				Level:Report::Level::Info,
+				Level: Report::Level::Info,
 			},
 		],
 	};
 
 	let Probe = Incremental::Probe_Report(
 		&Fixture,
-
 		&Identity,
-
 		Incremental::Stage_Validate,
-
 		"sample-validator",
 	);
 
@@ -59,23 +49,16 @@ fn incremental_report_cache_replays_exact_rows_and_invalidates_on_input_change()
 
 	assert!(Incremental::Record_Report(
 		&Fixture,
-
 		&Identity,
-
 		Incremental::Stage_Validate,
-
 		"sample-validator",
-
 		&Report,
 	));
 
 	let Hit = Incremental::Probe_Report(
 		&Fixture,
-
 		&Identity,
-
 		Incremental::Stage_Validate,
-
 		"sample-validator",
 	);
 
@@ -88,7 +71,6 @@ fn incremental_report_cache_replays_exact_rows_and_invalidates_on_input_change()
 
 	assert_eq!(
 		Incremental::Decode_Report(&Incremental::Encode_Report(&Report)),
-
 		Some(Report.clone())
 	);
 
@@ -96,24 +78,17 @@ fn incremental_report_cache_replays_exact_rows_and_invalidates_on_input_change()
 
 	let Changed = Incremental::Identity(
 		&Fixture,
-
 		Incremental::Stage_Validate,
-
 		"sample-validator",
-
 		CACHE_INPUTS,
-
 		CACHE_CONFIG,
 	)
 	.expect("identity");
 
 	let Miss = Incremental::Probe_Report(
 		&Fixture,
-
 		&Changed,
-
 		Incremental::Stage_Validate,
-
 		"sample-validator",
 	);
 
@@ -125,12 +100,12 @@ fn incremental_report_cache_replays_exact_rows_and_invalidates_on_input_change()
 }
 
 use ::ValidateModel::Report;
-use LibraryMaintain::Validate::{
-	Check,
-	Incremental,
-};
+use LibraryMaintain::Validate::{Check, Incremental};
 
-use crate::Support::Fixture::Scratch::Fn as Scratch;
-use crate::Support::Fixture::Write_Fixture::Fn as Write_Fixture;
-use crate::Support::Incremental::Cache_Inputs::Const as CACHE_INPUTS;
-use crate::Support::Incremental::Cache_Configuration::Const as CACHE_CONFIG;
+use crate::Support::{
+	Fixture::{Scratch::Fn as Scratch, Write_Fixture::Fn as Write_Fixture},
+	Incremental::{
+		Cache_Configuration::Const as CACHE_CONFIG,
+		Cache_Inputs::Const as CACHE_INPUTS,
+	},
+};

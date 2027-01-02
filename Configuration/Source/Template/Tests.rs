@@ -8,8 +8,8 @@
 //!   name and refuses an unknown name.
 //! - `Run`: the index semantic input digest is stable and canonical, and the
 //!   index-file and repository constants name the generated layout.
-//! - `Docs`: the verification outcome passes exactly when it carries no
-//!   failure and wraps as its canonical `ConfigurationOutcome` Container row.
+//! - `Docs`: the verification outcome passes exactly when it carries no failure
+//!   and wraps as its canonical `ConfigurationOutcome` Container row.
 //!
 //! ## Limits
 //!

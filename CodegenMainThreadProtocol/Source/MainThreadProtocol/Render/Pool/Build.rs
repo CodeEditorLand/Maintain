@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Derived:&Derived) -> Struct`: count every repeated string, payload and guard of the derived rows and raw method table, keep strings used more than once as indexed pool entries, and return the pool state.
+//! - `Fn(Derived:&Derived) -> Struct`: count every repeated string, payload and
+//!   guard of the derived rows and raw method table, keep strings used more
+//!   than once as indexed pool entries, and return the pool state.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Render::Pool`; the parent module owns the shared contract.
+//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Render::Pool`;
+//!   the parent module owns the shared contract.
 
 /// Build the shared pools for the emitted module.
 pub fn Fn(Derived: &Derived) -> Struct {
@@ -115,7 +118,14 @@ pub fn Fn(Derived: &Derived) -> Struct {
 		.map(|(Index, Guard)| (JSON_Row(Guard), Index))
 		.collect();
 
-	Struct { Strings, String_Index, Payloads, Payload_Index, Guards, Guard_Index }
+	Struct {
+		Strings,
+		String_Index,
+		Payloads,
+		Payload_Index,
+		Guards,
+		Guard_Index,
+	}
 }
 
 use bbtree::unsync::BBTreeMap;
@@ -123,5 +133,15 @@ use serde_json::Value;
 
 use crate::MainThreadProtocol::{
 	Derive::Output::Struct as Derived,
-	Render::Pool::{Count::{AddString::Fn as Add_String_Count, ArrayStrings::Fn as Count_Array_Strings, ObjectStrings::Fn as Count_Object_Strings, ParameterStrings::Fn as Count_Parameter_Strings, RowStrings::Fn as Count_Row_Strings}, Field::JSONRow::Fn as JSON_Row, State::Struct as Struct},
+	Render::Pool::{
+		Count::{
+			AddString::Fn as Add_String_Count,
+			ArrayStrings::Fn as Count_Array_Strings,
+			ObjectStrings::Fn as Count_Object_Strings,
+			ParameterStrings::Fn as Count_Parameter_Strings,
+			RowStrings::Fn as Count_Row_Strings,
+		},
+		Field::JSONRow::Fn as JSON_Row,
+		State::Struct,
+	},
 };

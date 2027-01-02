@@ -2,13 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: A typed, serialisable manifest of Mountain's derived Tauri surface.
-//! - `Fn`: validates one row body (wired through `Common::Define_Notice_Kind!`).
-//! - `Type`: the canonical `SurfaceManifestKind` Container row; `As_Container` wraps the body.
+//! - `Struct`: A typed, serialisable manifest of Mountain's derived Tauri
+//!   surface.
+//! - `Fn`: validates one row body (wired through
+//!   `Common::Define_Notice_Kind!`).
+//! - `Type`: the canonical `SurfaceManifestKind` Container row; `As_Container`
+//!   wraps the body.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// A typed, serialisable manifest of Mountain's derived Tauri surface.
 ///
@@ -110,5 +114,7 @@ impl Struct {
 	}
 }
 
-use crate::Tools::TauriSurface::Manifest::Row::ManifestArtifact::Struct as ManifestArtifact;
-use crate::Tools::TauriSurface::Profile::Row::ProfileManifestRow::Struct as ProfileManifestRow;
+use crate::Tools::TauriSurface::{
+	Manifest::Row::ManifestArtifact::Struct as ManifestArtifact,
+	Profile::Row::ProfileManifestRow::Struct as ProfileManifestRow,
+};

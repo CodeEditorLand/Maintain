@@ -229,7 +229,10 @@ pub fn Of_Inputs(Inputs: &[Input_Declaration]) -> Vec<String> {
 
 /// Knowledge shards of one registered validator.
 pub fn Of_Validator(Name: &str) -> Vec<String> {
-	match crate::Registry::Validators::Fn().iter().find(|Each| Each.Name == Name) {
+	match crate::Registry::Validators::Fn()
+		.iter()
+		.find(|Each| Each.Name == Name)
+	{
 		Some(Row) => Of_Inputs(Row.Inputs),
 
 		None => Vec::new(),

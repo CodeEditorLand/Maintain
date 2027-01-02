@@ -63,9 +63,7 @@ fn Derived_Row_Validates_And_Round_Trips_Through_Codec() {
 
 	assert_eq!(
 		Column("Request"),
-		Some(Store::Derived::Value::DerivedValueEnum::Text(
-			"sample".into()
-		))
+		Some(Store::Derived::Value::DerivedValueEnum::Text("sample".into()))
 	);
 
 	assert_eq!(
@@ -145,16 +143,12 @@ fn Derived_Row_Validates_And_Round_Trips_Through_Codec() {
 
 	let Bytes = Store::Derived::Codec::Encode(&Row).expect("encode row");
 
-	assert_eq!(
-		Store::Derived::Codec::Decode(&Bytes).expect("decode row"),
-		Row
-	);
+	assert_eq!(Store::Derived::Codec::Decode(&Bytes).expect("decode row"), Row);
 }
 
 use serde_json::json;
 
 use crate::MainThreadProtocol::{
-	Derive::Field::Params::Fn as Params,
-	Derive::Row::Fn as Derived_Row,
+	Derive::{Field::Params::Fn as Params, Row::Fn as Derived_Row},
 	Tests::Support::SampleFact,
 };

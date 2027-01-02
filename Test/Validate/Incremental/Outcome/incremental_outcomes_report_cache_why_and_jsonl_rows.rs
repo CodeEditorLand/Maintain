@@ -3,31 +3,23 @@
 /// Incremental outcomes report cache why and JSONL rows.
 #[test]
 fn incremental_outcomes_report_cache_why_and_jsonl_rows() {
-
 	let Fixture = Scratch("outcomes-report");
 
 	Write_Fixture(&Fixture, "Source/Input.txt", "one\n");
 
 	let Identity = Incremental::Identity(
 		&Fixture,
-
 		Incremental::Stage_Gate,
-
 		"ReportedCheck",
-
 		CACHE_INPUTS,
-
 		CACHE_CONFIG,
 	)
 	.expect("identity");
 
 	assert!(Incremental::Record(
 		&Fixture,
-
 		&Identity,
-
 		Incremental::Stage_Gate,
-
 		"ReportedCheck",
 	));
 
@@ -53,23 +45,14 @@ fn incremental_outcomes_report_cache_why_and_jsonl_rows() {
 
 	for Key in [
 		"stage",
-
 		"name",
-
 		"namespace",
-
 		"cache",
-
 		"why",
-
 		"passed",
-
 		"generator",
-
 		"input_digest",
-
 		"configuration_digest",
-
 		"output_digest",
 	] {
 		assert!(Json.get(Key).is_some(), "missing JSON key {Key}");
@@ -89,7 +72,7 @@ fn incremental_outcomes_report_cache_why_and_jsonl_rows() {
 
 	assert_eq!(Jsonl.lines().count(), 1);
 
-	let Parsed:serde_json::Value =
+	let Parsed: serde_json::Value =
 		serde_json::from_str(Jsonl.lines().next().unwrap()).expect("jsonl row");
 
 	assert_eq!(Parsed["stage"], Incremental::Stage_Gate);
@@ -110,7 +93,10 @@ fn incremental_outcomes_report_cache_why_and_jsonl_rows() {
 use ::ValidateModel::Report;
 use LibraryMaintain::Validate::Incremental;
 
-use crate::Support::Fixture::Scratch::Fn as Scratch;
-use crate::Support::Fixture::Write_Fixture::Fn as Write_Fixture;
-use crate::Support::Incremental::Cache_Inputs::Const as CACHE_INPUTS;
-use crate::Support::Incremental::Cache_Configuration::Const as CACHE_CONFIG;
+use crate::Support::{
+	Fixture::{Scratch::Fn as Scratch, Write_Fixture::Fn as Write_Fixture},
+	Incremental::{
+		Cache_Configuration::Const as CACHE_CONFIG,
+		Cache_Inputs::Const as CACHE_INPUTS,
+	},
+};

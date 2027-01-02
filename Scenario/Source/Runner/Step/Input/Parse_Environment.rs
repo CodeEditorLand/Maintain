@@ -12,7 +12,9 @@
 
 /// Parses `KEY=VALUE;KEY2=VALUE2` (semicolon or newline separated) into
 /// explicit environment entries; a malformed entry is refused.
-pub(in crate::Runner) fn Fn(Text: &str) -> Result<Vec<(String, String)>, String> {
+pub(in crate::Runner) fn Fn(
+	Text: &str,
+) -> Result<Vec<(String, String)>, String> {
 	let mut Entries: Vec<(String, String)> = Vec::new();
 
 	for Part in Text.split(|Character| Character == ';' || Character == '\n') {

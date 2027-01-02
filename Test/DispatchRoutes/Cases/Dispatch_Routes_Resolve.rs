@@ -32,8 +32,9 @@ fn Dispatch_Routes_Resolve() {
 
 	let Extracted = Visitor.Out;
 
-	let Vocabulary = Vocabulary(&VocabularyPath)
-		.unwrap_or_else(|Cause| panic!("the store vocabulary tree is unreadable: {Cause}"));
+	let Vocabulary = Vocabulary(&VocabularyPath).unwrap_or_else(|Cause| {
+		panic!("the store vocabulary tree is unreadable: {Cause}")
+	});
 
 	let ChannelText = std::fs::read_to_string(&ChannelPath)
 		.unwrap_or_else(|Cause| panic!("Channel.rs unreadable: {Cause}"));

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Result_Row::Struct) -> serde_json::Value`: additive JSON projection of
-//!   one evaluated budget row.
+//! - `Fn(&Result_Row::Struct) -> serde_json::Value`: additive JSON projection
+//!   of one evaluated budget row.
 //!
 //! ## Limits
 //!
@@ -22,5 +22,4 @@ pub(crate) fn Fn(Row: &Result_Row) -> serde_json::Value {
 }
 
 use super::Evaluation_JSON::Fn as Evaluation_JSON;
-
 use crate::Performance::Metrics::Budget::Result_Row::Struct as Result_Row;

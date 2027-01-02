@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Cache_Counts`, `Outcome_Row`, `Outcome_Savings`, `Row`.
+//! - `Schema index`: declares `Cache_Counts`, `Outcome_Row`, `Outcome_Savings`,
+//!   `Row`.
 //!
 //! ## Limits
 //!

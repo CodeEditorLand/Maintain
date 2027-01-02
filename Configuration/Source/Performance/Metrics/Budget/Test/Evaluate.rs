@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `CacheLayoutAndGcBudgetsDetectRelativeRegression`, `Evaluate_Fails_Only_On_Relative_Regression`.
+//! - `Schema index`: declares
+//!   `CacheLayoutAndGcBudgetsDetectRelativeRegression`,
+//!   `Evaluate_Fails_Only_On_Relative_Regression`.
 //!
 //! ## Limits
 //!

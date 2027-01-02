@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: bundles the derived method rows, raw method table, shape rows, protocol digest, provenance, method table, legacy rows, counters and typed store rows consumed by `Render::TypeScript::Fn` and `Publish::Shared::Fn`.
+//! - `Struct`: bundles the derived method rows, raw method table, shape rows,
+//!   protocol digest, provenance, method table, legacy rows, counters and typed
+//!   store rows consumed by `Render::TypeScript::Fn` and `Publish::Shared::Fn`.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Derive`; the parent module owns the shared contract.
+//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Derive`; the
+//!   parent module owns the shared contract.
 
 /// Pure derived MainThread protocol rows plus the render inputs they carry.
 pub struct Struct {

@@ -3,13 +3,14 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot) -> Vec<(String, String, String, String)>`: decodes the
-//!   `NATIVE_HOST_METHODS` table from `HandlerRegistry.rs` into
-//!   `(wire, method, class, detail)` rows; an unreadable or malformed table
-//!   yields no rows.
+//!   `NATIVE_HOST_METHODS` table from `HandlerRegistry.rs` into `(wire, method,
+//!   class, detail)` rows; an unreadable or malformed table yields no rows.
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project::SurfaceDescriptor::Parse`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Parse`; the
+//!   parent module owns the shared contract.
 
 /// Decode the generated `NATIVE_HOST_METHODS` table from `HandlerRegistry.rs`
 /// into `(wire, method, class, detail)` rows.

@@ -2,12 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root, Selection::Counts::Struct, Fact_Scan) -> Result<Report::Row::Struct, String>`: build and store the unified metrics report from in-process telemetry.
-//! - `With_Bypass(Root, Selection::Counts::Struct, Fact_Scan, Bypass) -> Result<Report::Row::Struct, String>`: `Fn` with an explicit Full/Release bypass flag that clears verification and package prune snapshots.
+//! - `Fn(Root, Selection::Counts::Struct, Fact_Scan) ->
+//!   Result<Report::Row::Struct, String>`: build and store the unified metrics
+//!   report from in-process telemetry.
+//! - `With_Bypass(Root, Selection::Counts::Struct, Fact_Scan, Bypass) ->
+//!   Result<Report::Row::Struct, String>`: `Fn` with an explicit Full/Release
+//!   bypass flag that clears verification and package prune snapshots.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// Build and store the unified metrics report from in-process telemetry.
 ///
@@ -23,9 +28,10 @@ pub fn Fn(
 	With_Bypass(Root, Selection, Fact_Scan, false)
 }
 
-/// `Emit::Process::Fn` with an explicit Full/Release bypass flag: when `Bypass` is
-/// true, verification and package prune snapshots are cleared from the sample
-/// instead of projecting stale process-wide `Last_Prune` values (no prune ran).
+/// `Emit::Process::Fn` with an explicit Full/Release bypass flag: when `Bypass`
+/// is true, verification and package prune snapshots are cleared from the
+/// sample instead of projecting stale process-wide `Last_Prune` values (no
+/// prune ran).
 pub fn With_Bypass(
 	Root: &std::path::Path,
 
@@ -55,13 +61,18 @@ pub fn With_Bypass(
 	Ok(Report)
 }
 
-use crate::Performance::Metrics::Build::Fn as Build;
-use crate::Performance::Metrics::Emit::Support::Clear_Bypass_Prune;
-use crate::Performance::Metrics::Emit::Support::Preserve_Pipeline;
-use crate::Performance::Metrics::Report::Row::Struct as Report;
-use crate::Performance::Metrics::Sample::Bind::Cache_Layout as Bind_Cache_Layout;
-use crate::Performance::Metrics::Sample::Bind::Shard_Provenance as Bind_Shard_Provenance;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
-use crate::Performance::Metrics::Sample::Process::Fn as Process_Sample;
-use crate::Performance::Metrics::Selection::Counts::Struct as Selection;
-use crate::Performance::Metrics::Store::Report::Write as Write_Report;
+use crate::Performance::Metrics::{
+	Build::Fn as Build,
+	Emit::Support::{Clear_Bypass_Prune, Preserve_Pipeline},
+	Report::Row::Struct as Report,
+	Sample::{
+		Bind::{
+			Cache_Layout as Bind_Cache_Layout,
+			Shard_Provenance as Bind_Shard_Provenance,
+		},
+		Input::Struct as Sample,
+		Process::Fn as Process_Sample,
+	},
+	Selection::Counts::Struct as Selection,
+	Store::Report::Write as Write_Report,
+};

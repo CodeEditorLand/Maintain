@@ -30,5 +30,4 @@ pub fn Fn() -> &'static [Verb::Struct] {
 	.as_slice()
 }
 
-use super::Table;
-use super::Verb;
+use super::{Table, Verb};

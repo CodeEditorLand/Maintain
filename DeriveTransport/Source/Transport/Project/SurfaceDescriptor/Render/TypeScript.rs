@@ -7,11 +7,14 @@
 //!   same descriptor rows through `TS_String`, `ColumnNames` and `Field`, then
 //!   appends the universal Graph edges
 //!   (`SurfaceGraph::Edges`/`SurfaceGraph::RenderTs`).
-//! - `MUST` emit rows from the same descriptor rows; no row value is authored here.
+//! - `MUST` emit rows from the same descriptor rows; no row value is authored
+//!   here.
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project::SurfaceDescriptor::Render`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Render`; the
+//!   parent module owns the shared contract.
 
 /// Render the typed TypeScript SurfaceDescriptor projection.
 pub fn Fn(
@@ -79,6 +82,4 @@ pub fn Fn(
 
 use Generator::Projection::TS_String;
 
-use super::{ColumnNames, Field};
-
-use super::super::super::SurfaceGraph;
+use super::{super::super::SurfaceGraph, ColumnNames, Field};

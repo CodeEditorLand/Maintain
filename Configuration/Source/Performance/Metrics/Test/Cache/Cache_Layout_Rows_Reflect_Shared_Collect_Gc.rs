@@ -3,17 +3,14 @@
 /// Cache::Layout::Rows reflects shared collect and GC metadata.
 #[test]
 fn Cache_Layout_Rows_Reflect_Shared_Collect_Gc() {
-	let Root = std::env::temp_dir().join(format!(
-		"land-performance-cache-collect-{}",
-		std::process::id()
-	));
+	let Root = std::env::temp_dir()
+		.join(format!("land-performance-cache-collect-{}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&Root);
 
 	std::fs::create_dir_all(&Root).expect("scratch root");
 
-	std::fs::write(Root.join("Cargo.toml"), "[workspace]\n")
-		.expect("manifest");
+	std::fs::write(Root.join("Cargo.toml"), "[workspace]\n").expect("manifest");
 
 	let Stage = Hosted::Cache::Layout::Directory(
 		&Root,
@@ -33,8 +30,7 @@ fn Cache_Layout_Rows_Reflect_Shared_Collect_Gc() {
 
 	let Manager = Hosted::Cache::Manager::Manager::New(
 		&Stage,
-		Hosted::Cache::Policy::CachePolicyRow::Persistent()
-			.With_Limits(Limits),
+		Hosted::Cache::Policy::CachePolicyRow::Persistent().With_Limits(Limits),
 	);
 
 	let First = Hosted::Cache::Key::Key::Of(
@@ -90,10 +86,8 @@ fn Cache_Layout_Rows_Reflect_Shared_Collect_Gc() {
 
 	let Rows = crate::Performance::Metrics::Cache::Layout::Rows(&Root);
 
-	let Stage_Row = Rows
-		.iter()
-		.find(|Each| Each.Kind == "stage-cache")
-		.expect("stage row");
+	let Stage_Row =
+		Rows.iter().find(|Each| Each.Kind == "stage-cache").expect("stage row");
 
 	assert!(Stage_Row.Present);
 
@@ -103,20 +97,16 @@ fn Cache_Layout_Rows_Reflect_Shared_Collect_Gc() {
 
 	assert_eq!(Stage_Row.Last_Evicted, 1);
 
-	assert_eq!(
-		Stage_Row.Limits_Prefix.as_deref(),
-		Some("LAND_STAGE_CACHE")
-	);
+	assert_eq!(Stage_Row.Limits_Prefix.as_deref(), Some("LAND_STAGE_CACHE"));
 
 	let Built = Build(&Sample { Cache_Layout: Rows, ..Default::default() });
 
-	assert_eq!(
-		Built.Cache_Layout.len(),
-		Hosted::Cache::Layout::All().len()
-	);
+	assert_eq!(Built.Cache_Layout.len(), Hosted::Cache::Layout::All().len());
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
 
-use crate::Performance::Metrics::Build::Fn as Build;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
+use crate::Performance::Metrics::{
+	Build::Fn as Build,
+	Sample::Input::Struct as Sample,
+};

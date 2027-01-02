@@ -3,7 +3,6 @@
 /// BBTree adoption template scan flags std map injection.
 #[test]
 fn bbtree_adoption_template_scan_flags_std_map_injection() {
-
 	use Check::BBTree_Adoption::Scan_Templates;
 
 	let Source = "const A:&str = \"pub fn Fn() -> std::collections::BTreeMap<String, String> { Default::default() }\";\nconst B:&str = r#\"use std::collections::{BTreeMap, BTreeSet};\n\"#;\nconst C:&str = \"use bbtree::unsync::{BBTreeMap, BBTreeSet};\";\nconst D:&str = \"HashMap\";\n";
@@ -12,7 +11,6 @@ fn bbtree_adoption_template_scan_flags_std_map_injection() {
 
 	assert!(
 		Hits.iter().any(|Each| Each.Name == "BTreeMap" && Each.Line == 1),
-
 		"{Hits:?}"
 	);
 

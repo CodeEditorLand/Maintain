@@ -12,8 +12,7 @@ fn Cache_Layout_Rows_Pin_Owner_Specific_Gc_Exceptions() {
 
 	std::fs::create_dir_all(&Root).expect("scratch root");
 
-	std::fs::write(Root.join("Cargo.toml"), "[workspace]\n")
-		.expect("manifest");
+	std::fs::write(Root.join("Cargo.toml"), "[workspace]\n").expect("manifest");
 
 	for (Kind, Name) in [
 		(Hosted::Cache::Layout::Kind::Scan, "scan-entry"),
@@ -49,9 +48,7 @@ fn Cache_Layout_Rows_Pin_Owner_Specific_Gc_Exceptions() {
 	let Rows = crate::Performance::Metrics::Cache::Layout::Rows(&Root);
 
 	let Find = |Kind: &str| {
-		Rows.iter()
-			.find(|Each| Each.Kind == Kind)
-			.expect("cache layout row")
+		Rows.iter().find(|Each| Each.Kind == Kind).expect("cache layout row")
 	};
 
 	let Scan_Row = Find("scan-cache");

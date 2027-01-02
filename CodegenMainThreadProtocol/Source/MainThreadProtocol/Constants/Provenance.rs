@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Constants`; the parent module owns the shared contract.
+//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Constants`;
+//!   the parent module owns the shared contract.
 
 /// The derived-row provenance.
 pub const Const: &str = "Maintain.Codegen.MainThreadProtocol";

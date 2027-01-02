@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: generate the artefacts or validate the committed Tauri security surface (`Generate`, `Verify`, `Certificate`), parsed by clap.
+//! - `Enum`: generate the artefacts or validate the committed Tauri security
+//!   surface (`Generate`, `Verify`, `Certificate`), parsed by clap.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Generate the artefacts, or validate the committed surface.
 #[derive(clap::Subcommand, Debug, Clone)]

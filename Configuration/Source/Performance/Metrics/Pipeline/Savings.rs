@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: typed per-run pipeline stage status and cache-decision savings (`Stages`, `Ran`, `Resumed`, `Failed`, `Hits`, `Misses`, `Repairs`, `Skips`, `Uncached`); `From_Rows` folds one run's stage outcome rows.
+//! - `Struct`: typed per-run pipeline stage status and cache-decision savings
+//!   (`Stages`, `Ran`, `Resumed`, `Failed`, `Hits`, `Misses`, `Repairs`,
+//!   `Skips`, `Uncached`); `From_Rows` folds one run's stage outcome rows.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// Typed per-run pipeline stage status and cache-decision savings: the one
 /// aggregation behind `Stage::Outcome_Savings::Fn`, `Pipeline::Row::Struct` and
@@ -97,5 +100,7 @@ impl Struct {
 	}
 }
 
-use crate::Performance::Metrics::Stage::Cache_Counts::Struct as Stage_Cache_Counts;
-use crate::Performance::Metrics::Stage::Outcome_Row::Struct as Stage_Outcome_Row;
+use crate::Performance::Metrics::Stage::{
+	Cache_Counts::Struct as Stage_Cache_Counts,
+	Outcome_Row::Struct as Stage_Outcome_Row,
+};

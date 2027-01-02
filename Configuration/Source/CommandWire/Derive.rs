@@ -5,8 +5,8 @@
 //! - `Domain` implements `Hosted::Derivation::Domain` with `ID =
 //!   "Maintain.CommandWire"` and `VERSION = "command-wire/1"`.
 //! - `Input { Root }` is the Land root; `Fingerprint` folds the domain id,
-//!   version, generator and every direct input of `Facts::Inputs` (the
-//!   channel table, priority table, Store vocabulary module tree, both descriptor row
+//!   version, generator and every direct input of `Facts::Inputs` (the channel
+//!   table, priority table, Store vocabulary module tree, both descriptor row
 //!   tables and both typed command enum declarations). Absolute roots never
 //!   enter the key.
 //! - `Derive` is pure and read-only: `Compute::Fn` joins the derived descriptor

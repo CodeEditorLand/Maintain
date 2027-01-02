@@ -3,14 +3,17 @@
 //! ## Contract
 //!
 //! - `Fn(Method, Strips, Suffixes) -> Vec<String>`: splits the method through
-//!   `SplitWords::Fn`, drops one leading strip word and one trailing suffix word
-//!   when present.
+//!   `SplitWords::Fn`, drops one leading strip word and one trailing suffix
+//!   word when present.
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project::SurfaceDescriptor::LanguageFeature`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::LanguageFeature`;
+//!   the parent module owns the shared contract.
 
-/// The lowercase words of one fact method after stripping its leading and trailing marker words.
+/// The lowercase words of one fact method after stripping its leading and
+/// trailing marker words.
 pub(in crate::Transport::Project::SurfaceDescriptor) fn Fn(
 	Method: &str,
 

@@ -63,6 +63,7 @@ use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
 
-use crate::Runner::Entry::Resolve::Fn as Resolve;
-use crate::Runner::Entry::Run_Steps::Fn as Run_Steps;
-use crate::Runner::RunResult::Struct as Run_Result;
+use crate::Runner::{
+	Entry::{Resolve::Fn as Resolve, Run_Steps::Fn as Run_Steps},
+	RunResult::Struct as Run_Result,
+};

@@ -3,13 +3,15 @@
 //! ## Contract
 //!
 //! - `Fn(Shape, Member, Name, Source, Provenance) ->
-//!   Common::Surface::Descriptor::Struct`: builds one `ExtensionAPI` / `VSCodeAPI`
-//!   row for one declared API endpoint through `Base::Fn`; routing classification
-//!   (signature, plane, mechanism) stays with the typed `VSCodeAPI` projection.
+//!   Common::Surface::Descriptor::Struct`: builds one `ExtensionAPI` /
+//!   `VSCodeAPI` row for one declared API endpoint through `Base::Fn`; routing
+//!   classification (signature, plane, mechanism) stays with the typed
+//!   `VSCodeAPI` projection.
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project::SurfaceDescriptor::Row`; the parent module owns the shared contract.
+//! - One leaf of `DeriveTransport::Transport::Project::SurfaceDescriptor::Row`;
+//!   the parent module owns the shared contract.
 
 /// Build one canonical `ExtensionAPI` / `VSCodeAPI` SurfaceDescriptor row for
 /// one declared API endpoint. Routing classification (signature, plane,

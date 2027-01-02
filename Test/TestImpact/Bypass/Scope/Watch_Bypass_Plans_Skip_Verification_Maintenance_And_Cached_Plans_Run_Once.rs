@@ -228,10 +228,13 @@ fn Watch_Bypass_Plans_Skip_Verification_Maintenance_And_Cached_Plans_Run_Once()
 
 use std::path::Path;
 
-use LibraryMaintain::Test::Impact::{self, Mode, Plan, Suite};
-use LibraryMaintain::Validate::Incremental;
-
+use LibraryMaintain::{
+	Test::Impact::{self, Mode, Plan, Suite},
+	Validate::Incremental,
+};
 use TestSupport::{Environment, Scratch, Serial};
 
-use crate::Support::Temp::Fn as Temp;
-use crate::Support::TypeScript_Suite::Fn as TypeScript_Suite;
+use crate::Support::{
+	Temp::Fn as Temp,
+	TypeScript_Suite::Fn as TypeScript_Suite,
+};

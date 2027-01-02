@@ -3,12 +3,14 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot) -> BTreeMap<String, (String, String)>`: decodes the
-//!   `WIRE_OWNERS` table from `HandlerRegistry.rs` into `wire -> (class, detail)`
-//!   rows; an unreadable or malformed table yields an empty map.
+//!   `WIRE_OWNERS` table from `HandlerRegistry.rs` into `wire -> (class,
+//!   detail)` rows; an unreadable or malformed table yields an empty map.
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project::SurfaceDescriptor::Parse`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Parse`; the
+//!   parent module owns the shared contract.
 
 /// Decode the generated `WIRE_OWNERS` table from `HandlerRegistry.rs` into
 /// `wire -> (class, detail)`.

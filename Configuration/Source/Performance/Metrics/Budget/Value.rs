@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(&Report, ID) -> Option<u64>`: extracts one metric when its source
-//!   telemetry is present in the report; a missing optional owner
-//!   (cache/fact scan/selection/execution) or an empty stage trace contributes
-//!   no value and stays `Incomparable`, never a regression.
+//!   telemetry is present in the report; a missing optional owner (cache/fact
+//!   scan/selection/execution) or an empty stage trace contributes no value and
+//!   stays `Incomparable`, never a regression.
 //!
 //! ## Limits
 //!
@@ -13,7 +13,10 @@
 //!   shared contract.
 
 /// The measured value of one budget ID, when its source telemetry is present.
-pub fn Fn(Report: &crate::Performance::Metrics::Report::Row::Struct, ID: &str) -> Option<u64> {
+pub fn Fn(
+	Report: &crate::Performance::Metrics::Report::Row::Struct,
+	ID: &str,
+) -> Option<u64> {
 	match ID {
 		"cache.miss-basis-points" => {
 			let Cache = Report.Cache.as_ref()?;
@@ -477,7 +480,9 @@ pub fn Fn(Report: &crate::Performance::Metrics::Report::Row::Struct, ID: &str) -
 	}
 }
 
-use crate::Performance::Metrics::Budget::Support::Layout_Sum::Fn as Layout_Sum;
-use crate::Performance::Metrics::Budget::Support::Stage_Prefix_Misses::Fn as Stage_Prefix_Misses;
-use crate::Performance::Metrics::Budget::Support::Stage_Sum::Fn as Stage_Sum;
-use crate::Performance::Metrics::Budget::Support::Why_Count::Fn as Why_Count;
+use crate::Performance::Metrics::Budget::Support::{
+	Layout_Sum::Fn as Layout_Sum,
+	Stage_Prefix_Misses::Fn as Stage_Prefix_Misses,
+	Stage_Sum::Fn as Stage_Sum,
+	Why_Count::Fn as Why_Count,
+};

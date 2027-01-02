@@ -2,11 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Sample::Input::Struct) -> Report::Row::Struct`: the one aggregation producing per-`(Stage, Owner)` rows, why histograms, shared cache/fact/scan/execution/verification/pipeline/fan-out rows; `Stage_Accumulator` is its private accumulator.
+//! - `Fn(&Sample::Input::Struct) -> Report::Row::Struct`: the one aggregation
+//!   producing per-`(Stage, Owner)` rows, why histograms, shared
+//!   cache/fact/scan/execution/verification/pipeline/fan-out rows;
+//!   `Stage_Accumulator` is its private accumulator.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 #[derive(Default)]
 struct Stage_Accumulator {
@@ -798,25 +802,31 @@ pub fn Fn(Sample: &Sample) -> Report {
 
 use Common::Notice::ContainerCount;
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use ::PerformanceDocumentation::Why_Row;
-use crate::Performance::Metrics::Cache::Row::Struct as Cache_Row;
-use crate::Performance::Metrics::Cache::Shard::Struct as Cache_Shard_Row;
-use crate::Performance::Metrics::Execution::Row::Struct as Execution_Row;
-use crate::Performance::Metrics::Fact::Struct as Fact_Row;
-use crate::Performance::Metrics::Package;
-use crate::Performance::Metrics::Report::Fanout::Struct as Fanout_Row;
-use crate::Performance::Metrics::Report::Row::Struct as Report;
-use crate::Performance::Metrics::Report::Schema::Const as Schema;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
-use crate::Performance::Metrics::Scan::Struct as Scan_Row;
-use crate::Performance::Metrics::Selection::Counts::Struct as Selection;
-use crate::Performance::Metrics::Selection::Row::Struct as Selection_Row;
-use crate::Performance::Metrics::Side_Pass;
-use crate::Performance::Metrics::Stage::Cache_Counts::Struct as Stage_Cache_Counts;
-use crate::Performance::Metrics::Stage::Row::Struct as Stage_Row;
-use crate::Performance::Metrics::Verification::Certificate_Outcome::Struct as Certificate_Outcome_Row;
-use crate::Performance::Metrics::Verification::Outcome_Stage::Struct as Outcome_Stage_Row;
-use crate::Performance::Metrics::Verification::Row::Struct as Verification_Row;
-use crate::Performance::Metrics::Verification::Shard_Provenance::Struct as Shard_Provenance_Row;
-use crate::Performance::Metrics::Verification::Shard_Root::Struct as Shard_Root_Row;
+
+use crate::Performance::Metrics::{
+	Cache::{Row::Struct as Cache_Row, Shard::Struct as Cache_Shard_Row},
+	Execution::Row::Struct as Execution_Row,
+	Fact::Struct as Fact_Row,
+	Package,
+	Report::{
+		Fanout::Struct as Fanout_Row,
+		Row::Struct as Report,
+		Schema::Const as Schema,
+	},
+	Sample::Input::Struct as Sample,
+	Scan::Struct as Scan_Row,
+	Selection::{Counts::Struct as Selection, Row::Struct as Selection_Row},
+	Side_Pass,
+	Stage::{
+		Cache_Counts::Struct as Stage_Cache_Counts,
+		Row::Struct as Stage_Row,
+	},
+	Verification::{
+		Certificate_Outcome::Struct as Certificate_Outcome_Row,
+		Outcome_Stage::Struct as Outcome_Stage_Row,
+		Row::Struct as Verification_Row,
+		Shard_Provenance::Struct as Shard_Provenance_Row,
+		Shard_Root::Struct as Shard_Root_Row,
+	},
+};

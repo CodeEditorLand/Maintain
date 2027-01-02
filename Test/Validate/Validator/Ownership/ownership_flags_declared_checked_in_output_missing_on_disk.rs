@@ -3,7 +3,6 @@
 /// Ownership flags declared checked in output missing on disk.
 #[test]
 fn ownership_flags_declared_checked_in_output_missing_on_disk() {
-
 	use LibraryMaintain::Ownership::{
 		Check as Ownership_Check,
 		Contract as Ownership_Contract,
@@ -12,58 +11,58 @@ fn ownership_flags_declared_checked_in_output_missing_on_disk() {
 	let Fixture = Scratch("ownership-missing");
 
 	let Ledger = LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
-		Schema:String::from("Land.Generation/1"),
+		Schema: String::from("Land.Generation/1"),
 
-		Generators:vec![LibraryMaintain::Registry::Ledger::Row::LedgerRowRow {
-			ID:String::from("Maintain.Test.Missing"),
+		Generators: vec![
+			LibraryMaintain::Registry::Ledger::Row::LedgerRowRow {
+				ID: String::from("Maintain.Test.Missing"),
 
-			Owner:String::from("Maintain"),
+				Owner: String::from("Maintain"),
 
-			Producer:String::from("Maintain Test"),
+				Producer: String::from("Maintain Test"),
 
-			Source:String::from(
-				"Element/Maintain/Configuration/Source/Generator.rs",
-			),
+				Source: String::from(
+					"Element/Maintain/Configuration/Source/Generator.rs",
+				),
 
-			Version:String::from("1"),
+				Version: String::from("1"),
 
-			Schema:String::from("Land.Test/1"),
+				Schema: String::from("Land.Test/1"),
 
-			Regen:String::from("cargo run -q -p Maintain -- Test"),
+				Regen: String::from("cargo run -q -p Maintain -- Test"),
 
-			Policy:String::from("CheckedIn"),
+				Policy: String::from("CheckedIn"),
 
-			CertificatePolicy:String::from("GateOnly"),
+				CertificatePolicy: String::from("GateOnly"),
 
-			Status:String::from("Registered"),
+				Status: String::from("Registered"),
 
-			Model:String::from("test"),
+				Model: String::from("test"),
 
-			Inputs:vec![String::from(
-				"Element/Maintain/Configuration/Source/Registry.rs",
-			)],
+				Inputs: vec![String::from(
+					"Element/Maintain/Configuration/Source/Registry.rs",
+				)],
 
-			Outputs:vec![String::from(
-				"Element/Sky/Source/Generated/Missing.ts",
-			)],
+				Outputs: vec![String::from(
+					"Element/Sky/Source/Generated/Missing.ts",
+				)],
 
-			Renderer:String::from("Raw"),
+				Renderer: String::from("Raw"),
 
-			Effect:String::from("test"),
+				Effect: String::from("test"),
 
-			Gate:String::from("Test"),
+				Gate: String::from("Test"),
 
-			..Default::default()
-		}],
+				..Default::default()
+			},
+		],
 
 		..Default::default()
 	};
 
 	Write_Fixture(
 		&Fixture,
-
 		"Element/Maintain/Configuration/Source/Generator.rs",
-
 		"pub fn Run() {}\n",
 	);
 
@@ -80,7 +79,6 @@ fn ownership_flags_declared_checked_in_output_missing_on_disk() {
 					 `cargo run -q -p Maintain -- Test`",
 				)
 		}),
-
 		"{Findings:?}"
 	);
 
@@ -92,9 +90,7 @@ fn ownership_flags_declared_checked_in_output_missing_on_disk() {
 
 	Write_Fixture(
 		&Fixture,
-
 		"Element/Sky/Source/Generated/Missing.ts",
-
 		"export const Missing = 1;\n",
 	);
 
@@ -106,7 +102,6 @@ fn ownership_flags_declared_checked_in_output_missing_on_disk() {
 			Each.Kind == Ownership_Contract::Finding_Missing_Artifact
 				&& Each.Path == "Element/Sky/Source/Generated/Missing.ts"
 		}),
-
 		"{After:?}"
 	);
 
@@ -115,5 +110,7 @@ fn ownership_flags_declared_checked_in_output_missing_on_disk() {
 
 use LibraryMaintain::Validate::Check;
 
-use crate::Support::Fixture::Scratch::Fn as Scratch;
-use crate::Support::Fixture::Write_Fixture::Fn as Write_Fixture;
+use crate::Support::Fixture::{
+	Scratch::Fn as Scratch,
+	Write_Fixture::Fn as Write_Fixture,
+};

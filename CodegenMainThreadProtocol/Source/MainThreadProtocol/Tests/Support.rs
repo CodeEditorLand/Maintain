@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `SampleFact::Fn`: one sample upstream MainThread method fact.
-//! - `ModuleSource::Const`: every production leaf source concatenated in the original item order for the source-text tests.
+//! - `ModuleSource::Const`: every production leaf source concatenated in the
+//!   original item order for the source-text tests.
 //!
 //! ## Limits
 //!

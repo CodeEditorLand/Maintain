@@ -11,24 +11,25 @@ fn Parallel_Renderers_Match_Sequential_Bytes() {
 		Render::Rust(&Output),
 	);
 
-	let Concurrent:Vec<(String, String, String)> = std::thread::scope(|Scope| {
-		let Handles:Vec<_> = (0..4)
-			.map(|_| {
-				Scope.spawn(|| {
-					(
-						Render::TypeScript_Shared(&Output),
-						Render::TypeScript_Family(&Output, "StatusBar"),
-						Render::Rust(&Output),
-					)
+	let Concurrent: Vec<(String, String, String)> =
+		std::thread::scope(|Scope| {
+			let Handles: Vec<_> = (0..4)
+				.map(|_| {
+					Scope.spawn(|| {
+						(
+							Render::TypeScript_Shared(&Output),
+							Render::TypeScript_Family(&Output, "StatusBar"),
+							Render::Rust(&Output),
+						)
+					})
 				})
-			})
-			.collect();
+				.collect();
 
-		Handles
-			.into_iter()
-			.map(|Handle| Handle.join().expect("render worker"))
-			.collect()
-	});
+			Handles
+				.into_iter()
+				.map(|Handle| Handle.join().expect("render worker"))
+				.collect()
+		});
 
 	for Each in Concurrent {
 		assert_eq!(
@@ -38,6 +39,4 @@ fn Parallel_Renderers_Match_Sequential_Bytes() {
 	}
 }
 
-use crate::Contract::Render;
-
-use crate::Contract::Tests::Support::Sample_Output;
+use crate::Contract::{Render, Tests::Support::Sample_Output};

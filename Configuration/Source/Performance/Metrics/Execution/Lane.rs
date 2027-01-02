@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one execution lane snapshot from `Hosted::Execution::Metrics`; `From<&LaneSnapshot>` projects one snapshot.
+//! - `Struct`: one execution lane snapshot from `Hosted::Execution::Metrics`;
+//!   `From<&LaneSnapshot>` projects one snapshot.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// One execution lane snapshot from `Hosted::Execution::Metrics`.
 #[derive(

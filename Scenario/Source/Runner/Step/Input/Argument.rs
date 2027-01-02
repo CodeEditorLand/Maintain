@@ -10,11 +10,14 @@
 //!   shared contract.
 
 /// Reads a step argument, then a context override.
-pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, Key: &str) -> Option<String> {
+pub(in crate::Runner) fn Fn(
+	Step: &Step,
+	Context: &Context,
+	Key: &str,
+) -> Option<String> {
 	Step.Argument(Key)
 		.map(str::to_string)
 		.or_else(|| Context.Overrides.get(Key).cloned())
 }
 
-use crate::Model::Step;
-use crate::Runner::Context::Struct as Context;
+use crate::{Model::Step, Runner::Context::Struct as Context};

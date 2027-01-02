@@ -12,12 +12,12 @@
 //!
 //! ## Classification
 //!
-//! - The TypeScript `BuildInfo.ts` projection is a typed value-atom
-//!   projection, not a Container row table: `BuildInfo` is the one build
-//!   metadata record derived from `product.json` and the resolved build
-//!   environment through `::Identity::BuildInfo::Collect`, and
-//!   `BuildInfoTelemetryAttributes` is the derived four-entry key/value list
-//!   over the same record. The Rust record is already a Container subject
+//! - The TypeScript `BuildInfo.ts` projection is a typed value-atom projection,
+//!   not a Container row table: `BuildInfo` is the one build metadata record
+//!   derived from `product.json` and the resolved build environment through
+//!   `::Identity::BuildInfo::Collect`, and `BuildInfoTelemetryAttributes` is
+//!   the derived four-entry key/value list over the same record. The Rust
+//!   record is already a Container subject
 //!   (`::Identity::BuildInfo::Model::BuildInfoKind`); the TypeScript form keeps
 //!   plain values so consumers read `BuildInfo.Version` and iterate the
 //!   attribute list without per-entry identity, status or facets. The

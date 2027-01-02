@@ -1028,12 +1028,9 @@ export const CreateTerminalPersistenceRow = (NoticeID: NoticeID, Body: TerminalP
 		(0..Common::Terminal::Table::Environment::Rows::Const.len()).collect();
 
 	Environment_Order.sort_by(|Left, Right| {
-		Common::Terminal::Table::Environment::Rows::Const[*Left]
-			.Symbol
-			.cmp(
-				Common::Terminal::Table::Environment::Rows::Const[*Right]
-					.Symbol,
-			)
+		Common::Terminal::Table::Environment::Rows::Const[*Left].Symbol.cmp(
+			Common::Terminal::Table::Environment::Rows::Const[*Right].Symbol,
+		)
 	});
 
 	let mut PTY_Order: Vec<usize> =

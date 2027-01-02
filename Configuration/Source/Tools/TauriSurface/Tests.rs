@@ -456,18 +456,12 @@ fn CommandsForFeaturesProjectsGatedHandlersByFeature() {
 	let Debug =
 		["DebugREPL"].into_iter().map(String::from).collect::<BBTreeSet<_>>();
 
-	assert_eq!(
-		CommandsForFeatures(&Commands, &Debug),
-		vec!["Always", "Gated"]
-	);
+	assert_eq!(CommandsForFeatures(&Commands, &Debug), vec!["Always", "Gated"]);
 
 	let Both =
 		["A", "B"].into_iter().map(String::from).collect::<BBTreeSet<_>>();
 
-	assert_eq!(
-		CommandsForFeatures(&Commands, &Both),
-		vec!["Always", "Multi"]
-	);
+	assert_eq!(CommandsForFeatures(&Commands, &Both), vec!["Always", "Multi"]);
 }
 
 #[test]
@@ -890,8 +884,7 @@ fn AggregateDefaultArtifactsStillListEveryRegisteredCommand() {
 	// The aggregate is intentionally feature-agnostic; the profile projection
 	// is the least-privilege view.
 	assert!(
-		CommandsForFeatures(&Commands, &BBTreeSet::new())
-			== vec!["Always"]
+		CommandsForFeatures(&Commands, &BBTreeSet::new()) == vec!["Always"]
 	);
 }
 
@@ -999,38 +992,64 @@ fn ProfileProjectionCoversResolvedProfilesAndIsSubsetOfAggregate() {
 }
 
 use std::path::{Path, PathBuf};
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
-use crate::Tools::TauriSurface::Command::Features::Fn as CommandsForFeatures;
-use crate::Tools::TauriSurface::Command::Index::Fn as IndexTauriCommands;
-use crate::Tools::TauriSurface::Command::Parse::Handler::Fn as ParseGenerateHandler;
-use crate::Tools::TauriSurface::Command::Row::RegisteredCommand::Struct as RegisteredCommand;
-use crate::Tools::TauriSurface::Constant::Artifact::Certificate::Const as CERTIFICATE;
-use crate::Tools::TauriSurface::Constant::Artifact::GeneratedSecurityProfiles::Const as GENERATED_SECURITY_PROFILES;
-use crate::Tools::TauriSurface::Constant::Profile::PermissionPrefix::Const as PROFILE_PERMISSION_PREFIX;
-use crate::Tools::TauriSurface::Descriptor::CapabilityPolicy::Struct as CapabilityPolicy;
-use crate::Tools::TauriSurface::Descriptor::RemotePolicy::Struct as RemotePolicy;
-use crate::Tools::TauriSurface::Manifest::Derive::Fn as Manifest;
-use crate::Tools::TauriSurface::Manifest::JSON::Fn as ManifestJSON;
-use crate::Tools::TauriSurface::Mime::MIMERow::Struct as MIMERow;
-use crate::Tools::TauriSurface::Mime::Parse::Fn as ParseMIMERows;
-use crate::Tools::TauriSurface::Mime::Validate::Fn as ValidateMIMERows;
-use crate::Tools::TauriSurface::Permission::Classify::Fn as ClassifyPermission;
-use crate::Tools::TauriSurface::Permission::Parse::PermissionReference::Fn as ParsePermissionReference;
-use crate::Tools::TauriSurface::Permission::Parse::PermissionsTOML::Fn as ParsePermissionsTOML;
-use crate::Tools::TauriSurface::Permission::Row::ClassifiedPermission::Struct as ClassifiedPermission;
-use crate::Tools::TauriSurface::Permission::Row::PermissionCatalog::Struct as PermissionCatalog;
-use crate::Tools::TauriSurface::Permission::Row::RedundantGrant::Struct as RedundantGrant;
-use crate::Tools::TauriSurface::Permission::Validate::Fn as ValidateCapabilityPermissions;
-use crate::Tools::TauriSurface::Profile::Projection::Project::Fn as ProjectProfiles;
-use crate::Tools::TauriSurface::Profile::Render::SecurityRust::Fn as RenderSecurityProfilesRust;
-use crate::Tools::TauriSurface::Profile::Resolve::Features::Fn as ResolvedProfileFeatures;
-use crate::Tools::TauriSurface::Profile::Resolve::Surfaces::Fn as DedupeProfileSurfaces;
-use crate::Tools::TauriSurface::Profile::Row::ProfileProjection::Struct as ProfileProjection;
-use crate::Tools::TauriSurface::Surface::Build::Fn as BuildCapability;
-use crate::Tools::TauriSurface::Surface::Capability::Struct as Capability;
-use crate::Tools::TauriSurface::Surface::Render::All::Fn as RenderArtifacts;
-use crate::Tools::TauriSurface::Surface::Render::PermissionsTOML::Fn as RenderPermissionsTOML;
-use crate::Tools::TauriSurface::Surface::Render::SecurityRust::Fn as RenderTauriSecurityRust;
-use crate::Tools::TauriSurface::Validation::Csp::Fn as ValidateCsp;
-use crate::Tools::TauriSurface::Webview::Scan::Fn as ScanWebviewSource;
+use crate::Tools::TauriSurface::{
+	Command::{
+		Features::Fn as CommandsForFeatures,
+		Index::Fn as IndexTauriCommands,
+		Parse::Handler::Fn as ParseGenerateHandler,
+		Row::RegisteredCommand::Struct as RegisteredCommand,
+	},
+	Constant::{
+		Artifact::{
+			Certificate::Const as CERTIFICATE,
+			GeneratedSecurityProfiles::Const as GENERATED_SECURITY_PROFILES,
+		},
+		Profile::PermissionPrefix::Const as PROFILE_PERMISSION_PREFIX,
+	},
+	Descriptor::{
+		CapabilityPolicy::Struct as CapabilityPolicy,
+		RemotePolicy::Struct as RemotePolicy,
+	},
+	Manifest::{Derive::Fn as Manifest, JSON::Fn as ManifestJSON},
+	Mime::{
+		MIMERow::Struct as MIMERow,
+		Parse::Fn as ParseMIMERows,
+		Validate::Fn as ValidateMIMERows,
+	},
+	Permission::{
+		Classify::Fn as ClassifyPermission,
+		Parse::{
+			PermissionReference::Fn as ParsePermissionReference,
+			PermissionsTOML::Fn as ParsePermissionsTOML,
+		},
+		Row::{
+			ClassifiedPermission::Struct as ClassifiedPermission,
+			PermissionCatalog::Struct as PermissionCatalog,
+			RedundantGrant::Struct as RedundantGrant,
+		},
+		Validate::Fn as ValidateCapabilityPermissions,
+	},
+	Profile::{
+		Projection::Project::Fn as ProjectProfiles,
+		Render::SecurityRust::Fn as RenderSecurityProfilesRust,
+		Resolve::{
+			Features::Fn as ResolvedProfileFeatures,
+			Surfaces::Fn as DedupeProfileSurfaces,
+		},
+		Row::ProfileProjection::Struct as ProfileProjection,
+	},
+	Surface::{
+		Build::Fn as BuildCapability,
+		Capability::Struct as Capability,
+		Render::{
+			All::Fn as RenderArtifacts,
+			PermissionsTOML::Fn as RenderPermissionsTOML,
+			SecurityRust::Fn as RenderTauriSecurityRust,
+		},
+	},
+	Validation::Csp::Fn as ValidateCsp,
+	Webview::Scan::Fn as ScanWebviewSource,
+};

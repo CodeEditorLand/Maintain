@@ -3,12 +3,15 @@
 //! ## Contract
 //!
 //! - `Struct`: The result of classifying one permission identifier.
-//! - `Fn`: validates one row body (wired through `Common::Define_Notice_Kind!`).
-//! - `Type`: the canonical `ClassifiedPermissionKind` Container row; `As_Container` wraps the body.
+//! - `Fn`: validates one row body (wired through
+//!   `Common::Define_Notice_Kind!`).
+//! - `Type`: the canonical `ClassifiedPermissionKind` Container row;
+//!   `As_Container` wraps the body.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// The result of classifying one permission identifier.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -24,9 +27,7 @@ pub struct Struct {
 }
 
 /// Validates one ClassifiedPermission row: Local is required.
-pub fn Fn(
-	Body: &Struct,
-) -> Result<(), String> {
+pub fn Fn(Body: &Struct) -> Result<(), String> {
 	if Body.Local.trim().is_empty() {
 		return Err(String::from(
 			"ConfigurationClassifiedPermission: Local is required",
@@ -47,8 +48,7 @@ Common::Define_Notice_Kind!(
 );
 
 /// Canonical Container row for one ClassifiedPermission.
-pub type Type =
-	Common::Notice::Row<ClassifiedPermissionKind>;
+pub type Type = Common::Notice::Row<ClassifiedPermissionKind>;
 
 impl Struct {
 	/// Wraps this ClassifiedPermission row as one canonical Container row.

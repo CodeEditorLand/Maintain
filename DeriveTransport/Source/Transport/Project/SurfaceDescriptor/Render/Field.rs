@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Row, Name) -> &str`: the typed field value for one projection column name, or empty when unknown.
+//! - `Fn(Row, Name) -> &str`: the typed field value for one projection column
+//!   name, or empty when unknown.
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project::SurfaceDescriptor::Render`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Render`; the
+//!   parent module owns the shared contract.
 
 /// Read one typed projection field from a descriptor row.
 pub(in crate::Transport::Project::SurfaceDescriptor) fn Fn<'a>(

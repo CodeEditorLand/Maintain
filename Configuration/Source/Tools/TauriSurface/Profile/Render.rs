@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Schema index: declares the children `BuildCapability`, `PermissionTOML`, `SecurityRust`; holds no definition of its own.
+//! - Schema index: declares the children `BuildCapability`, `PermissionTOML`,
+//!   `SecurityRust`; holds no definition of its own.
 //! - Each child owns its own contract; the nameless leaf items (`Fn`, `Struct`,
 //!   `Enum`, `Const`, `Type`) are reached by their full path.
 //!
@@ -13,5 +14,7 @@
 //! Because: profile-exact capability, permission TOML and Rust table renderers.
 
 pub mod BuildCapability;
+
 pub mod PermissionTOML;
+
 pub mod SecurityRust;

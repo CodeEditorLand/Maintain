@@ -1,6 +1,7 @@
 //! # Performance::Metrics::Budget::Test::Value::Test_And_Verification_Budgets_Are_Relative_And_Incomparable_Without_Telemetry: Test and verification budgets are relative and incomparable without telemetry.
 
-/// Test and verification budgets are relative and incomparable without telemetry.
+/// Test and verification budgets are relative and incomparable without
+/// telemetry.
 #[test]
 fn Test_And_Verification_Budgets_Are_Relative_And_Incomparable_Without_Telemetry()
  {
@@ -137,7 +138,8 @@ fn Test_And_Verification_Budgets_Are_Relative_And_Incomparable_Without_Telemetry
 	);
 }
 
-use crate::Performance::Metrics::Budget::Evaluate::Fn as Evaluate;
-use crate::Performance::Metrics::Budget::Value::Fn as Value;
-use crate::Performance::Metrics::Build::Fn as Build;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
+use crate::Performance::Metrics::{
+	Budget::{Evaluate::Fn as Evaluate, Value::Fn as Value},
+	Build::Fn as Build,
+	Sample::Input::Struct as Sample,
+};

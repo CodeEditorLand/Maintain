@@ -3,13 +3,10 @@
 /// Only names split trim and drop empty entries.
 #[test]
 fn only_names_split_trim_and_drop_empty_entries() {
-
 	let Options = Options::ValidateModelOptionsRow {
-		Only:Some(vec![
+		Only: Some(vec![
 			String::from(" derivations "),
-
 			String::from("defines"),
-
 			String::new(),
 		]),
 		..Options::ValidateModelOptionsRow::default()
@@ -17,7 +14,6 @@ fn only_names_split_trim_and_drop_empty_entries() {
 
 	assert_eq!(
 		Options.Only_Names(),
-
 		Some(vec![String::from("derivations"), String::from("defines")])
 	);
 

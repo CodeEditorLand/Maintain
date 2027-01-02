@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: impact closure counts projected from `Validate::Impact::Closure` (every count is a ContainerCount); `From_Closure` projects one closure.
+//! - `Struct`: impact closure counts projected from `Validate::Impact::Closure`
+//!   (every count is a ContainerCount); `From_Closure` projects one closure.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// Impact closure counts projected from `Validate::Impact::Closure` (every
 /// count is a ContainerCount; 1 entry = 1 C).

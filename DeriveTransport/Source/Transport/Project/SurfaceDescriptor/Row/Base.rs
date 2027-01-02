@@ -9,7 +9,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project::SurfaceDescriptor::Row`; the parent module owns the shared contract.
+//! - One leaf of `DeriveTransport::Transport::Project::SurfaceDescriptor::Row`;
+//!   the parent module owns the shared contract.
 
 /// Build one base descriptor row for a surface member.
 pub(in crate::Transport::Project::SurfaceDescriptor) fn Fn(

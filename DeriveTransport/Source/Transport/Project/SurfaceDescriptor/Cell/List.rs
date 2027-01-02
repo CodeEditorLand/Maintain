@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Row, Name) -> Vec<String>`: the text-list value of the named column, or an empty list when absent or not a text list.
+//! - `Fn(Row, Name) -> Vec<String>`: the text-list value of the named column,
+//!   or an empty list when absent or not a text list.
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project::SurfaceDescriptor::Cell`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Cell`; the parent
+//!   module owns the shared contract.
 
 /// Read one text-list column of a derived row.
 pub(in crate::Transport::Project::SurfaceDescriptor) fn Fn(

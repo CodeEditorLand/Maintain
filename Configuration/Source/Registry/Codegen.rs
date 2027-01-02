@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Verb::Struct`: one codegen verb row (enum variant, clap help, build
-//!   order or explicit non-operation classification, enum order, dispatch).
-//! - `Table`: the one authored `Define_Codegen_Verb_Table!` declaration and
-//!   the generated `VerbTable` (clap `Enum`, `Operations::Const` and `Rows`).
+//! - `Verb::Struct`: one codegen verb row (enum variant, clap help, build order
+//!   or explicit non-operation classification, enum order, dispatch).
+//! - `Table`: the one authored `Define_Codegen_Verb_Table!` declaration and the
+//!   generated `VerbTable` (clap `Enum`, `Operations::Const` and `Rows`).
 //! - `Verbs::Fn`: every `Codegen::Engine::Verb::Enum` variant in clap enum
 //!   order with `Enum_Order` filled from row position.
 //! - `Operations::Fn`, `Find::Fn`, `Help::Fn`, `Ledger_ID::Fn`: the derived

@@ -4,18 +4,20 @@
 /// no table is unchanged and a file that is not UTF-8 is skipped.
 #[test]
 fn Reflows_Tables_And_Skips_Non_Text() {
-	let Root = std::env::temp_dir().join(format!(
-		"Maintain-Format-Tests-Markdown-{}",
-		std::process::id()
-	));
+	let Root = std::env::temp_dir()
+		.join(format!("Maintain-Format-Tests-Markdown-{}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&Root);
 
-	std::fs::create_dir_all(&Root).expect("the temporary fixture directory is created");
+	std::fs::create_dir_all(&Root)
+		.expect("the temporary fixture directory is created");
 
-	let Target = |Name: &str| crate::Target::Struct {
-		Path: Root.join(Name),
-		Kind: crate::Kind::FormatKindEnum::Markdown,
+	let Target = |Name: &str| {
+		crate::Target::Struct {
+			Path: Root.join(Name),
+
+			Kind: crate::Kind::FormatKindEnum::Markdown,
+		}
 	};
 
 	let Table = Root.join("Table.md");
@@ -26,10 +28,7 @@ fn Reflows_Tables_And_Skips_Non_Text() {
 
 	let Expected = Hosted::Markdown::Table::Format::Fn(Original);
 
-	assert_ne!(
-		Expected, Original,
-		"the fixture table has columns to pad"
-	);
+	assert_ne!(Expected, Original, "the fixture table has columns to pad");
 
 	let Changed = crate::Rule::Markdown::Fn(&Target("Table.md"))
 		.expect("the table file is read");

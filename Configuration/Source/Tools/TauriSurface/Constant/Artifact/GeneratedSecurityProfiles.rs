@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: The generated typed profile-indexed security table (deduplicated surfaces keyed by every resolved Land profile).
+//! - `Const`: The generated typed profile-indexed security table (deduplicated
+//!   surfaces keyed by every resolved Land profile).
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// The generated typed profile-indexed security table (deduplicated surfaces
 /// keyed by every resolved Land profile).

@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// The vendored Tauri plugin roots.
-pub const Const: &str =
-	"Dependency/Tauri/Dependency/PluginsWorkspace/plugins";
+pub const Const: &str = "Dependency/Tauri/Dependency/PluginsWorkspace/plugins";

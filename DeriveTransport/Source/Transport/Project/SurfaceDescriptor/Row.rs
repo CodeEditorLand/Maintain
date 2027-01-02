@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Base`: one base descriptor row with the shared defaults.
-//! - `VSCodeAPI`: one canonical ExtensionAPI/VSCodeAPI row for a declared API endpoint.
+//! - `VSCodeAPI`: one canonical ExtensionAPI/VSCodeAPI row for a declared API
+//!   endpoint.
 //!
 //! ## Limits
 //!

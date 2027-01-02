@@ -44,8 +44,8 @@
 //! - Closed dimensions are checked through the canonical
 //!   `ContainerDimension::Enum::ALL` family and the single Container unit; no
 //!   lexical enum-label scan exists.
-//! - Registered in `Validate/Check.rs` and `Registry::Validators::Fn`; covered by
-//!   the generated VerificationMatrix coverage row `container-measurement`;
+//! - Registered in `Validate/Check.rs` and `Registry::Validators::Fn`; covered
+//!   by the generated VerificationMatrix coverage row `container-measurement`;
 //!   negative controls live in the module tests
 //!   (`NegativeControlRejectsInvalidMeasurementRows`,
 //!   `NegativeControlRejectsAdHocCounterRowAndViolatedLaw`).

@@ -1,6 +1,7 @@
 //! # CodegenMainThreadProtocol::MainThreadProtocol::Tests::Contract::RejectsMissingExplicitFields: a contract row missing explicit fields is refused with the ownership, guard, reply and object-key errors
 
-/// A contract row missing explicit fields is refused with the ownership, guard, reply and object-key errors
+/// A contract row missing explicit fields is refused with the ownership, guard,
+/// reply and object-key errors
 #[test]
 fn Contract_Rejects_Missing_Explicit_Contract_Fields() {
 	let mut Errors = Vec::new();
@@ -27,9 +28,7 @@ fn Contract_Rejects_Missing_Explicit_Contract_Fields() {
 	assert!(Errors.iter().any(|Each| Each.contains("invalid StockReply")));
 
 	assert!(
-		Errors
-			.iter()
-			.any(|Each| Each.contains("ObjectKey must be non-empty"))
+		Errors.iter().any(|Each| Each.contains("ObjectKey must be non-empty"))
 	);
 }
 

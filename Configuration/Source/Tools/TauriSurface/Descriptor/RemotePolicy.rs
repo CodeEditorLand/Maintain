@@ -3,11 +3,13 @@
 //! ## Contract
 //!
 //! - `Struct`: The remote URL pattern list of one capability policy.
-//! - `Type`: the canonical `RemotePolicyKind` Container row; `As_Container` wraps the body.
+//! - `Type`: the canonical `RemotePolicyKind` Container row; `As_Container`
+//!   wraps the body.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// The remote URL pattern list of one capability policy.
 #[derive(
@@ -33,9 +35,6 @@ pub type Type = Common::Notice::Row<RemotePolicyKind>;
 impl Struct {
 	/// Wraps this RemotePolicy row as one canonical Container row.
 	pub fn As_Container(&self) -> Type {
-		Type::From_Body(
-			String::from("ConfigurationRemotePolicy"),
-			self.clone(),
-		)
+		Type::From_Body(String::from("ConfigurationRemotePolicy"), self.clone())
 	}
 }

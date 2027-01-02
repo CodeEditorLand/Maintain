@@ -3,9 +3,8 @@
 //! ## Contract
 //!
 //! - `TauriSurfaceDomain`: input `{ Root }`; output `TauriSurfaceOutput {
-//!   Manifest, Files }`. Calls
-//!   `Tools::TauriSurface::Surface::Render::All::Fn` and
-//!   `Tools::TauriSurface::Manifest::From::Fn`; `Artifacts` maps the
+//!   Manifest, Files }`. Calls `Tools::TauriSurface::Surface::Render::All::Fn`
+//!   and `Tools::TauriSurface::Manifest::From::Fn`; `Artifacts` maps the
 //!   rendered texts to absolute paths under `Root` so `Machine::Emit` writes
 //!   them through the shared write-if-changed path.
 //!   `Tools::TauriSurface::Surface::Render::All::Fn` emits both the historical
@@ -13,8 +12,8 @@
 //!   (`SecurityProfiles.rs`, `permissions/profiles/<profile>.toml`) derived
 //!   from the canonical profile/feature inputs; the profile-exact capability
 //!   document stays in memory on
-//!   `Profile::Row::ProfileProjection::Struct.CapabilityJSON` for the
-//!   opt-in build override, and no per-profile JSON or `Manifest.json` file is
+//!   `Profile::Row::ProfileProjection::Struct.CapabilityJSON` for the opt-in
+//!   build override, and no per-profile JSON or `Manifest.json` file is
 //!   emitted. `Fingerprint` delegates to `TauriSurface_Fingerprint` (relative
 //!   paths + bytes only, no absolute root, including the profile inputs);
 //!   `Provenance` copies the canonical `Land.Certificate/1` fields rendered
@@ -286,7 +285,8 @@ pub struct RenderedFile {
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct TauriSurfaceOutput {
 	/// Typed facts and SHA-256 digests of every artefact.
-	pub Manifest: crate::Tools::TauriSurface::Manifest::Row::SurfaceManifest::Struct,
+	pub Manifest:
+		crate::Tools::TauriSurface::Manifest::Row::SurfaceManifest::Struct,
 
 	/// Rendered artefact texts, in generation order.
 	pub Files: Vec<RenderedFile>,
@@ -360,14 +360,10 @@ impl Domain for TauriSurfaceDomain {
 
 		Certificate: &mut Hosted::Derivation::Certificate,
 	) {
-		if let Some(Rendered) = Output
-			.Files
-			.iter()
-			.find(|Each| {
-				Each.Path
+		if let Some(Rendered) = Output.Files.iter().find(|Each| {
+			Each.Path
 					== crate::Tools::TauriSurface::Constant::Artifact::Certificate::Const
-			})
-		{
+		}) {
 			if let Ok(Parsed) = Hosted::Certificate::Parse(&Rendered.Text) {
 				Hosted::Certificate::Attach(Certificate, &Parsed);
 			}
@@ -377,10 +373,10 @@ impl Domain for TauriSurfaceDomain {
 
 /// Canonical checkout-independent fingerprint of the Tauri surface inputs:
 /// the domain id/version, then every source file from
-/// `Tools::TauriSurface::Manifest::Input::Files::Fn` as its relative path followed by
-/// its raw bytes, then the typed `Upstream.TauriConfig` fact section digest
-/// instead of the whole `Target/Knowledge.redb` file. No absolute root or
-/// missing-path spelling enters the key.
+/// `Tools::TauriSurface::Manifest::Input::Files::Fn` as its relative path
+/// followed by its raw bytes, then the typed `Upstream.TauriConfig` fact
+/// section digest instead of the whole `Target/Knowledge.redb` file. No
+/// absolute root or missing-path spelling enters the key.
 ///
 /// # Errors
 ///

@@ -922,18 +922,18 @@ fn Routes_To_Node(
 
 /// Read the Store vocabulary module tree rooted at `Path`.
 fn Vocabulary_Tree(Path: &Path) -> ErrorResultType<BBTreeMap<String, String>> {
-	::DeriveHandler::Handler::Extract::Record::WireTable::Vocabulary(Path).map_err(
-		|Why| {
+	::DeriveHandler::Handler::Extract::Record::WireTable::Vocabulary(Path)
+		.map_err(|Why| {
 			RuntimeErrorEnum::Manifest(format!(
 				"wire-owner: cannot read `{}`: {Why}",
 				Path.display()
 			))
-		},
-	)
+		})
 }
 
 /// The module-path key of a `Store::Foundation::Vocabulary::<Path>::Const` run
-/// of flattened tokens starting at `Index` when `Pattern[Index]` is `Vocabulary`.
+/// of flattened tokens starting at `Index` when `Pattern[Index]` is
+/// `Vocabulary`.
 fn Flat_Vocabulary_Key(Pattern: &[Flat], Index: usize) -> Option<String> {
 	if !matches!(&Pattern[Index], Flat::Ident(Name) if Name == "Vocabulary") {
 		return None;

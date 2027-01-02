@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Report, &Baseline) -> String`: deterministic additive JSONL projection
-//!   with one `kind=budget` line per row in `Rows::Fn()` order; rows without
-//!   telemetry keep `evaluation: null`.
+//! - `Fn(&Report, &Baseline) -> String`: deterministic additive JSONL
+//!   projection with one `kind=budget` line per row in `Rows::Fn()` order; rows
+//!   without telemetry keep `evaluation: null`.
 //!
 //! ## Limits
 //!
@@ -23,7 +23,10 @@ pub fn Fn(
 	let mut Out = String::new();
 
 	for Each in &Results {
-		if let Some(Line) = crate::Performance::Metrics::Render::Line::Fn("budget", Row_JSON(Each)) {
+		if let Some(Line) = crate::Performance::Metrics::Render::Line::Fn(
+			"budget",
+			Row_JSON(Each),
+		) {
 			Out.push_str(&Line);
 
 			Out.push('\n');
@@ -33,5 +36,7 @@ pub fn Fn(
 	Out
 }
 
-use crate::Performance::Metrics::Budget::Evaluate::Fn as Evaluate;
-use crate::Performance::Metrics::Budget::Support::Row_JSON::Fn as Row_JSON;
+use crate::Performance::Metrics::Budget::{
+	Evaluate::Fn as Evaluate,
+	Support::Row_JSON::Fn as Row_JSON,
+};

@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Refresh:Option<&Value>) -> String`: format `Feature|SkyChannel|MountainEffect`, or the empty string when the route is absent or null.
+//! - `Fn(Refresh:Option<&Value>) -> String`: format
+//!   `Feature|SkyChannel|MountainEffect`, or the empty string when the route is
+//!   absent or null.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Derive::Text`; the parent module owns the shared contract.
+//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Derive::Text`;
+//!   the parent module owns the shared contract.
 
 /// Flatten one refresh route to its canonical text.
 pub fn Fn(Refresh: Option<&Value>) -> String {

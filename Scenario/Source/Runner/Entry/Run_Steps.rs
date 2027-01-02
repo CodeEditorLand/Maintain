@@ -103,19 +103,20 @@ pub(in crate::Runner) fn Fn(
 	Ok(Run_Result { Report, Artifacts })
 }
 
-use std::path::Path;
-use std::time::Instant;
+use std::{path::Path, time::Instant};
 
 use bbtree::unsync::BBTreeMap;
 use serde_json::Value;
 
-use crate::Model::{Definition, Status};
-use crate::Report::{Step_Result, Timestamp};
-use crate::Report;
-use crate::Runner::Context::Struct as Context;
-use crate::Runner::Execute::Fn::Fn as Execute;
-use crate::Runner::Outcome::Fail::Fn as Fail;
-use crate::Runner::Outcome::Pass::Fn as Pass;
-use crate::Runner::Outcome::Skip::Fn as Skip;
-use crate::Runner::RunResult::Struct as Run_Result;
-use crate::Runner::State::Struct as State;
+use crate::{
+	Model::{Definition, Status},
+	Report,
+	Report::{Step_Result, Timestamp},
+	Runner::{
+		Context::Struct as Context,
+		Execute::Fn::Fn as Execute,
+		Outcome::{Fail::Fn as Fail, Pass::Fn as Pass, Skip::Fn as Skip},
+		RunResult::Struct as Run_Result,
+		State::Struct as State,
+	},
+};

@@ -2,8 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - Pure in-memory tests of the contract validation, row derivation, text helpers and emitted-module source shape, mirroring the generator hierarchy.
-//! - `Contract` owns the method-contract and payload validation tests, `Derive` the derived-row and text helper tests, `Fn` the emit-boundary source tests, `Render` the emitted module source tests and `Support` the shared sample fact and module source.
+//! - Pure in-memory tests of the contract validation, row derivation, text
+//!   helpers and emitted-module source shape, mirroring the generator
+//!   hierarchy.
+//! - `Contract` owns the method-contract and payload validation tests, `Derive`
+//!   the derived-row and text helper tests, `Fn` the emit-boundary source
+//!   tests, `Render` the emitted module source tests and `Support` the shared
+//!   sample fact and module source.
 //!
 //! ## Limits
 //!

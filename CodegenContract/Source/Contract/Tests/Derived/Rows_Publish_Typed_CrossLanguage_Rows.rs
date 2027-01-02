@@ -1,6 +1,7 @@
 //! # Contract::Tests::Derived::Rows_Publish_Typed_CrossLanguage_Rows: typed cross-language rows are published and read back with the DTO provenance
 
-/// Typed cross-language rows are published and read back with the DTO provenance.
+/// Typed cross-language rows are published and read back with the DTO
+/// provenance.
 #[test]
 fn Derived_Rows_Publish_Typed_CrossLanguage_Rows() {
 	let Output = Sample_Output::Fn();
@@ -9,10 +10,9 @@ fn Derived_Rows_Publish_Typed_CrossLanguage_Rows() {
 
 	assert_eq!(Rows.len(), 77);
 
-	assert!(
-		Rows.iter()
-			.all(|Row| Row.Kind == Store::Derived::Kind::DerivedKindEnum::CrossLanguage)
-	);
+	assert!(Rows.iter().all(|Row| {
+		Row.Kind == Store::Derived::Kind::DerivedKindEnum::CrossLanguage
+	}));
 
 	assert!(Rows.iter().any(|Row| Row.Key == "StatusBarItemDTO"));
 
@@ -51,6 +51,7 @@ fn Derived_Rows_Publish_Typed_CrossLanguage_Rows() {
 	TestSupport::Scratch::Clean::Fn(&Root);
 }
 
-use crate::Contract::Derived;
-
-use crate::Contract::Tests::Support::{Sample_Output, Temp_Root};
+use crate::Contract::{
+	Derived,
+	Tests::Support::{Sample_Output, Temp_Root},
+};

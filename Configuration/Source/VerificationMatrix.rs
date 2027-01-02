@@ -8,15 +8,16 @@
 //!   packaged probes/scenarios, evidence artifacts and negative controls.
 //! - `Rows()`: the one full matrix row set. It is the authored invariant rows
 //!   (`::VerificationMatrix::Registry::Rows`) plus one procedurally generated
-//!   coverage row per registered `Registry::Validators::Fn` row and per registered
-//!   `Registry::Derivation::Gates::Fn` row, derived from their descriptors
-//!   (`Descriptors()`: reference, typed `Kind`, suite and owning `Source`,
-//!   registry description, unit/vitest test anchors and negative controls); no
-//!   hand-maintained validator/gate coverage list exists, so a newly registered
-//!   validator or derivation gate is covered the moment it is registered. The
-//!   derivation-gate descriptors own their anchors, so no authored
-//!   derivation-gate row exists beside them. Every packaged conformance
-//!   scenario is a probe and every probe names at least one negative control.
+//!   coverage row per registered `Registry::Validators::Fn` row and per
+//!   registered `Registry::Derivation::Gates::Fn` row, derived from their
+//!   descriptors (`Descriptors()`: reference, typed `Kind`, suite and owning
+//!   `Source`, registry description, unit/vitest test anchors and negative
+//!   controls); no hand-maintained validator/gate coverage list exists, so a
+//!   newly registered validator or derivation gate is covered the moment it is
+//!   registered. The derivation-gate descriptors own their anchors, so no
+//!   authored derivation-gate row exists beside them. Every packaged
+//!   conformance scenario is a probe and every probe names at least one
+//!   negative control.
 //! - `Evaluate`: the pure projection of the authored rows into the matrix,
 //!   coverage counts and findings. It fails an invariant with no check
 //!   (`InvariantWithoutCheck`) and a probe without a negative control

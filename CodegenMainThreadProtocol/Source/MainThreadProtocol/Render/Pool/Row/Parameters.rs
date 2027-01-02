@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Pool:&Pool, Value:&Value) -> String`: encode the parameter array as `[Name,Type,Optional,Rest]` tuples.
+//! - `Fn(Pool:&Pool, Value:&Value) -> String`: encode the parameter array as
+//!   `[Name,Type,Optional,Rest]` tuples.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Render::Pool::Row`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `CodegenMainThreadProtocol::MainThreadProtocol::Render::Pool::Row`; the
+//!   parent module owns the shared contract.
 
 /// Encode one method's parameters as positional tuples.
 pub fn Fn(Pool: &Pool, Value: &Value) -> String {
@@ -29,4 +32,8 @@ pub fn Fn(Pool: &Pool, Value: &Value) -> String {
 
 use serde_json::Value;
 
-use crate::MainThreadProtocol::Render::Pool::{Field::RowField::Fn as Row_Field, State::Struct as Pool, String::RowRef::Fn as Row_String_Ref};
+use crate::MainThreadProtocol::Render::Pool::{
+	Field::RowField::Fn as Row_Field,
+	State::Struct as Pool,
+	String::RowRef::Fn as Row_String_Ref,
+};

@@ -3,31 +3,23 @@
 /// Incremental outcome cache hits unchanged and invalidates on input change.
 #[test]
 fn incremental_outcome_cache_hits_unchanged_and_invalidates_on_input_change() {
-
 	let Fixture = Scratch("incremental-cache-input");
 
 	Write_Fixture(&Fixture, "Source/Input.txt", "one\n");
 
 	let Identity = Incremental::Identity(
 		&Fixture,
-
 		Incremental::Stage_Gate,
-
 		"SampleCheck",
-
 		CACHE_INPUTS,
-
 		CACHE_CONFIG,
 	)
 	.expect("identity");
 
 	let Probe = Incremental::Probe(
 		&Fixture,
-
 		&Identity,
-
 		Incremental::Stage_Gate,
-
 		"SampleCheck",
 	);
 
@@ -37,21 +29,15 @@ fn incremental_outcome_cache_hits_unchanged_and_invalidates_on_input_change() {
 
 	assert!(Incremental::Record(
 		&Fixture,
-
 		&Identity,
-
 		Incremental::Stage_Gate,
-
 		"SampleCheck",
 	));
 
 	let Hit = Incremental::Probe(
 		&Fixture,
-
 		&Identity,
-
 		Incremental::Stage_Gate,
-
 		"SampleCheck",
 	);
 
@@ -63,13 +49,9 @@ fn incremental_outcome_cache_hits_unchanged_and_invalidates_on_input_change() {
 
 	let Changed = Incremental::Identity(
 		&Fixture,
-
 		Incremental::Stage_Gate,
-
 		"SampleCheck",
-
 		CACHE_INPUTS,
-
 		CACHE_CONFIG,
 	)
 	.expect("identity");
@@ -78,11 +60,8 @@ fn incremental_outcome_cache_hits_unchanged_and_invalidates_on_input_change() {
 
 	let Miss = Incremental::Probe(
 		&Fixture,
-
 		&Changed,
-
 		Incremental::Stage_Gate,
-
 		"SampleCheck",
 	);
 
@@ -95,7 +74,10 @@ fn incremental_outcome_cache_hits_unchanged_and_invalidates_on_input_change() {
 
 use LibraryMaintain::Validate::Incremental;
 
-use crate::Support::Fixture::Scratch::Fn as Scratch;
-use crate::Support::Fixture::Write_Fixture::Fn as Write_Fixture;
-use crate::Support::Incremental::Cache_Inputs::Const as CACHE_INPUTS;
-use crate::Support::Incremental::Cache_Configuration::Const as CACHE_CONFIG;
+use crate::Support::{
+	Fixture::{Scratch::Fn as Scratch, Write_Fixture::Fn as Write_Fixture},
+	Incremental::{
+		Cache_Configuration::Const as CACHE_CONFIG,
+		Cache_Inputs::Const as CACHE_INPUTS,
+	},
+};

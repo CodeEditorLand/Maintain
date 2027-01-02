@@ -12,9 +12,9 @@
 //!   validator/gate that reads or writes one of its sections, and family
 //!   outputs), `crate::Registry::Validators::Fn` and
 //!   `crate::Registry::Derivation::Gates::Fn`, `crate::Gate::Checks`,
-//!   `::VerificationMatrix::Registry::{Rows,
-//!   Gate_Inputs}` (validator/gate -> matrix row -> unit/vitest test, scenario
-//!   and probe). No second table or hand-maintained edge list exists.
+//!   `::VerificationMatrix::Registry::{Rows, Gate_Inputs}` (validator/gate ->
+//!   matrix row -> unit/vitest test, scenario and probe). No second table or
+//!   hand-maintained edge list exists.
 //! - `Graph::Targets` / `Graph::Sources`: deterministic adjacency lookup in
 //!   `Row` order; `Graph::From_Rows` rebuilds a graph from persisted rows.
 //! - Pattern matching uses the one `Validate::Select` matcher (`Path_Matches`,
@@ -834,7 +834,8 @@ fn Declaration_Node(Declaration: &Declared) -> (Node_Kind, &'static str) {
 }
 
 fn Gate_Node(Name: &'static str) -> (Node_Kind, &'static str) {
-	match crate::Registry::Validators::Fn().iter().any(|Each| Each.Name == Name) {
+	match crate::Registry::Validators::Fn().iter().any(|Each| Each.Name == Name)
+	{
 		true => (Node_Kind::Validator, Name),
 
 		false => (Node_Kind::Gate, Name),

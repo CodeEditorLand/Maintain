@@ -6,6 +6,7 @@
 fn Keeps_Targets_And_Outcomes_And_Wraps_As_Container() {
 	let Target = crate::Target::Struct {
 		Path: PathBuf::from("Source/Main.rs"),
+
 		Kind: crate::Kind::FormatKindEnum::Rust,
 	};
 
@@ -13,6 +14,7 @@ fn Keeps_Targets_And_Outcomes_And_Wraps_As_Container() {
 
 	let Report = crate::Model::Report::ModelReportRow {
 		Targets: vec![Target.clone()],
+
 		Outcomes: vec![Outcome],
 	};
 

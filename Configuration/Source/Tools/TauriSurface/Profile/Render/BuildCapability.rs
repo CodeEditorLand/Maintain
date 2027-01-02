@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Render the profile-exact capability for one profile: the primary descriptor policy's windows/remote/schema, the required webview permissions and the profile-scoped command aggregate.
+//! - `Fn`: Render the profile-exact capability for one profile: the primary
+//!   descriptor policy's windows/remote/schema, the required webview
+//!   permissions and the profile-scoped command aggregate.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Render the profile-exact capability for one profile: the primary
 /// descriptor policy's windows/remote/schema, the required webview
@@ -45,7 +48,11 @@ pub fn Fn(
 
 use bbtree::unsync::BBTreeSet;
 
-use crate::Tools::TauriSurface::Descriptor::CapabilityPolicy::Struct as CapabilityPolicy;
-use crate::Tools::TauriSurface::Profile::Identifier::Capability::Fn as ProfileCapabilityIdentifier;
-use crate::Tools::TauriSurface::Profile::Identifier::Permission::Fn as ProfilePermissionIdentifier;
-use crate::Tools::TauriSurface::Surface::Capability::Struct as Capability;
+use crate::Tools::TauriSurface::{
+	Descriptor::CapabilityPolicy::Struct as CapabilityPolicy,
+	Profile::Identifier::{
+		Capability::Fn as ProfileCapabilityIdentifier,
+		Permission::Fn as ProfilePermissionIdentifier,
+	},
+	Surface::Capability::Struct as Capability,
+};

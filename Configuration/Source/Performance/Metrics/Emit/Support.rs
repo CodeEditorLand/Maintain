@@ -2,20 +2,28 @@
 //!
 //! ## Contract
 //!
-//! - `Emit::Support::Preserve_Pipeline(Root, Sample::Input::Struct) -> Sample::Input::Struct`: carry the last stored `Build::Pipeline` projection into a sample that does not supply one.
-//! - `Emit::Support::Clear_Bypass_Prune(Sample::Input::Struct)`: clear verification and package prune snapshots for an explicit bypass emit.
-//! - `Emit::Support::Clear_Release_Prune(Sample::Input::Struct)`: clear process-wide `Last_Prune` snapshots for a release/full test selection.
+//! - `Emit::Support::Preserve_Pipeline(Root, Sample::Input::Struct) ->
+//!   Sample::Input::Struct`: carry the last stored `Build::Pipeline` projection
+//!   into a sample that does not supply one.
+//! - `Emit::Support::Clear_Bypass_Prune(Sample::Input::Struct)`: clear
+//!   verification and package prune snapshots for an explicit bypass emit.
+//! - `Emit::Support::Clear_Release_Prune(Sample::Input::Struct)`: clear
+//!   process-wide `Last_Prune` snapshots for a release/full test selection.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// Carry the last stored `Build::Pipeline` projection into a metrics sample
 /// that does not supply one, so verification/test/gate emitters never drop the
 /// pipeline rows written by `Emit::Pipeline::Fn` earlier in the same run (for
 /// example a watch cycle runs stages before emitting verification/test
 /// metrics). One stored report slot; no second cache or table.
-pub(crate) fn Preserve_Pipeline(Root: &std::path::Path, mut Sample: Sample) -> Sample {
+pub(crate) fn Preserve_Pipeline(
+	Root: &std::path::Path,
+	mut Sample: Sample,
+) -> Sample {
 	if Sample.Pipeline.is_none() {
 		if let Ok(Some(Existing)) = Read_Report(Root) {
 			Sample.Pipeline = Existing.Pipeline;
@@ -26,11 +34,12 @@ pub(crate) fn Preserve_Pipeline(Root: &std::path::Path, mut Sample: Sample) -> S
 }
 
 /// Clear verification and package prune snapshots for an explicit
-/// Full/Release bypass emit that has no `Selection::Test::Struct` to carry the Release
-/// flag (for example Gate::Fn under an active bypass scope or a CLI Test
-/// scenario run). Bypass runs perform no verification/package prune, so a
+/// Full/Release bypass emit that has no `Selection::Test::Struct` to carry the
+/// Release flag (for example Gate::Fn under an active bypass scope or a CLI
+/// Test scenario run). Bypass runs perform no verification/package prune, so a
 /// previous process-wide `Last_Prune` must not be projected as this run's
-/// outcome; the stored Pipeline row is preserved by `Emit::Support::Preserve_Pipeline`.
+/// outcome; the stored Pipeline row is preserved by
+/// `Emit::Support::Preserve_Pipeline`.
 pub(crate) fn Clear_Bypass_Prune(Sample: &mut Sample) {
 	Sample.Verification_Prune = None;
 
@@ -52,5 +61,7 @@ pub(crate) fn Clear_Release_Prune(Sample: &mut Sample) {
 	}
 }
 
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
-use crate::Performance::Metrics::Store::Report::Read as Read_Report;
+use crate::Performance::Metrics::{
+	Sample::Input::Struct as Sample,
+	Store::Report::Read as Read_Report,
+};

@@ -6,14 +6,16 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Extract `("ext", "type")` rows from the `ROWS` expression.
-pub(in crate::Tools::TauriSurface) fn Fn(Expr: &syn::Expr, Rows: &mut Vec<MIMERow>) -> bool {
+pub(in crate::Tools::TauriSurface) fn Fn(
+	Expr: &syn::Expr,
+	Rows: &mut Vec<MIMERow>,
+) -> bool {
 	match Expr {
-		syn::Expr::Reference(Reference) => {
-			Fn(&Reference.expr, Rows)
-		},
+		syn::Expr::Reference(Reference) => Fn(&Reference.expr, Rows),
 
 		syn::Expr::Array(Array) => {
 			for Element in &Array.elems {

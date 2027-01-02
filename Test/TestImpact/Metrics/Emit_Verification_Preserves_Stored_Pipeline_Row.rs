@@ -50,15 +50,19 @@ fn Emit_Verification_Preserves_Stored_Pipeline_Row() {
 
 	LibraryMaintain::Performance::Metrics::Emit::Verification::Fn(
 		Root,
+
 		None,
+
 		Some(LibraryMaintain::Performance::Metrics::Selection::Test::Struct::default()),
+
 		Some(2),
 	)
 	.expect("emit verification metrics");
 
-	let Report = LibraryMaintain::Performance::Metrics::Store::Report::Read(Root)
-		.expect("read metrics report")
-		.expect("stored metrics report");
+	let Report =
+		LibraryMaintain::Performance::Metrics::Store::Report::Read(Root)
+			.expect("read metrics report")
+			.expect("stored metrics report");
 
 	let Row = Report.Pipeline.as_ref().expect("pipeline row preserved");
 
@@ -81,7 +85,8 @@ fn Emit_Verification_Preserves_Stored_Pipeline_Row() {
 		Some(2)
 	);
 
-	let Lines = LibraryMaintain::Performance::Metrics::Render::JSONL::Fn(&Report);
+	let Lines =
+		LibraryMaintain::Performance::Metrics::Render::JSONL::Fn(&Report);
 
 	assert!(Lines.lines().any(|Each| {
 		Each.contains("\"kind\":\"pipeline\"")

@@ -23,20 +23,18 @@
 //!   derive both identifiers from the profile name through one macro table) and
 //!   `Element/Mountain/permissions/profiles/<profile>.toml` (profile-exact app
 //!   permission aggregates). The profile-exact capability document stays in
-//!   memory on `Profile::Row::ProfileProjection::Struct.CapabilityJSON` for
-//!   the opt-in build override (`TauriConfigOverride` derives it fresh through
-//!   `Profile::Projection::For::Fn`);
-//!   no per-profile JSON or `Manifest.json` file is emitted. The aggregate
-//!   `default` artifacts keep their historical bytes; the profile projection
-//!   uses `Command::Features::Fn` so gated handlers are granted only by
-//!   profiles
-//!   that enable their `#[cfg(feature = "...")]` gate.
+//!   memory on `Profile::Row::ProfileProjection::Struct.CapabilityJSON` for the
+//!   opt-in build override (`TauriConfigOverride` derives it fresh through
+//!   `Profile::Projection::For::Fn`); no per-profile JSON or `Manifest.json`
+//!   file is emitted. The aggregate `default` artifacts keep their historical
+//!   bytes; the profile projection uses `Command::Features::Fn` so gated
+//!   handlers are granted only by profiles that enable their `#[cfg(feature =
+//!   "...")]` gate.
 //! - `Verb::Enum::Enum::Generate { Check }`: write-if-changed (through
 //!   `Runtime::Project::Fn`); `--Check` fails when any artefact would change.
 //! - `Verb::Enum::Enum::Verify`: read-only validation of freshness, ACL
 //!   completeness, capability permission validity/minimality, loopback remote
-//!   patterns, CSP
-//!   shape and cross-profile agreement, and the MIME table.
+//!   patterns, CSP shape and cross-profile agreement, and the MIME table.
 //! - `Validation::Check::Fn(Root) -> ValidateModel::Report::Report`: the same
 //!   validation in the shared `Maintain Validate` report shape (registered as
 //!   `tauri-surface`).
@@ -52,16 +50,17 @@
 //!   profile projection is the least-privilege view: it lists a gated handler
 //!   only for profiles whose resolved feature set enables its gate.
 //! - Does not own the shared validation harness; `Validation::Check::Fn` is
-//!   called by `Maintain Validate` and its registry lives in `Validate::Registry`.
+//!   called by `Maintain Validate` and its registry lives in
+//!   `Validate::Registry`.
 //!
 //! ## Index
 //!
 //! - Schema index: this file declares its children `Command`, `Constant`,
 //!   `Descriptor`, `Manifest`, `Mime`, `Operation`, `Permission`, `Profile`,
 //!   `Surface`, `Validation`, `Verb` and `Webview`; each child is a `pub mod`
-//!   router and owns its own contract and nameless leaf items (`Fn`,
-//!   `Struct`, `Enum`, `Const`, `Type`). `Tests` keeps the existing unit-test
-//!   module path.
+//!   router and owns its own contract and nameless leaf items (`Fn`, `Struct`,
+//!   `Enum`, `Const`, `Type`). `Tests` keeps the existing unit-test module
+//!   path.
 //!
 //! Because: the capability ACL must be derived from the same handler
 //! registrations the binary compiles, not hand-maintained in parallel.

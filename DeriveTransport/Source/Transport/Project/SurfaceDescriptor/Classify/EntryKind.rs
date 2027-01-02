@@ -3,12 +3,14 @@
 //! ## Contract
 //!
 //! - `Fn(ID, Manifest_Kind) -> (Kind::Enum, Pattern::Enum)`: maps the manifest
-//!   entry prefix (`IPC/`, `Handler/`, `SkyEvent/`, `Reverse/`, `Protocol/Dispatch/`)
-//!   and kind to the closed surface kind and pattern.
+//!   entry prefix (`IPC/`, `Handler/`, `SkyEvent/`, `Reverse/`,
+//!   `Protocol/Dispatch/`) and kind to the closed surface kind and pattern.
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project::SurfaceDescriptor::Classify`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Classify`; the
+//!   parent module owns the shared contract.
 
 /// Map a manifest entry prefix and kind to the surface kind and pattern.
 pub(in crate::Transport::Project::SurfaceDescriptor) fn Fn(

@@ -18,7 +18,8 @@
 //!   come from the same core rows without re-resolving profiles). Both read
 //!   `Build::Resolution::Profile_Descriptor::All`, derive the canonical
 //!   SurfaceDescriptor Container rows through `DeriveTransport::Transport::Fn`
-//!   + `Project::SurfaceDescriptor::Derive::Fn`, projects their body rows through the
+//!   + `Project::SurfaceDescriptor::Derive::Fn`, projects their body rows
+//!     through the
 //!   shared `Common::Surface::Project::Rows` selector (canonical order,
 //!   validated), aggregates closure progress with
 //!   `Common::Surface::Report::Struct::Of`, validates conformance with
@@ -270,12 +271,13 @@ fn Build_Matrix(
 	let Model = ::DeriveTransport::Transport::Fn::Fn(Root)
 		.map_err(|Why| format!("profile-surfaces: transport model: {Why:?}"))?;
 
-	let Rows = ::DeriveTransport::Transport::Project::SurfaceDescriptor::Derive::Fn(
-		&Model, Root,
-	)
-	.map_err(|Why| {
-		format!("profile-surfaces: surface descriptor rows: {Why}")
-	})?;
+	let Rows =
+		::DeriveTransport::Transport::Project::SurfaceDescriptor::Derive::Fn(
+			&Model, Root,
+		)
+		.map_err(|Why| {
+			format!("profile-surfaces: surface descriptor rows: {Why}")
+		})?;
 
 	let Descriptor_Rows: Vec<Common::Surface::Descriptor::Struct> =
 		Rows.into_iter().map(|Row| Row.Body).collect();

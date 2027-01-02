@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Report, &Baseline) -> Vec<Result_Row::Struct>`: compares each measured
-//!   value with the baseline through `Hosted::Stage::Budget::Policy::Evaluate`
-//!   (single paired value, one sample each); absent baseline or measured values
-//!   yield `Evaluation: None`.
+//! - `Fn(&Report, &Baseline) -> Vec<Result_Row::Struct>`: compares each
+//!   measured value with the baseline through
+//!   `Hosted::Stage::Budget::Policy::Evaluate` (single paired value, one sample
+//!   each); absent baseline or measured values yield `Evaluation: None`.
 //!
 //! ## Limits
 //!
@@ -60,6 +60,8 @@ pub fn Fn(
 	Out
 }
 
-use crate::Performance::Metrics::Budget::Measure::Fn as Measure;
-use crate::Performance::Metrics::Budget::Result_Row::Struct as Result_Row;
-use crate::Performance::Metrics::Budget::Rows::Fn as Rows;
+use crate::Performance::Metrics::Budget::{
+	Measure::Fn as Measure,
+	Result_Row::Struct as Result_Row,
+	Rows::Fn as Rows,
+};

@@ -2,7 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Cache_Layout_Rows_Pin_Owner_Specific_Gc_Exceptions`, `Cache_Layout_Rows_Project_Usage_Metadata_And_JSONL`, `Cache_Layout_Rows_Reflect_Shared_Collect_Gc`, `Cache_Row_Projects_Expiry_Refusals_And_Corruption`, `Cache_Shard_Rows_Project_Compaction_Gc_And_Migration_Metrics`.
+//! - `Schema index`: declares
+//!   `Cache_Layout_Rows_Pin_Owner_Specific_Gc_Exceptions`,
+//!   `Cache_Layout_Rows_Project_Usage_Metadata_And_JSONL`,
+//!   `Cache_Layout_Rows_Reflect_Shared_Collect_Gc`,
+//!   `Cache_Row_Projects_Expiry_Refusals_And_Corruption`,
+//!   `Cache_Shard_Rows_Project_Compaction_Gc_And_Migration_Metrics`.
 //!
 //! ## Limits
 //!

@@ -3,24 +3,20 @@
 /// Impact selection parses porcelain lines and full request.
 #[test]
 fn impact_selection_parses_porcelain_lines_and_full_request() {
-
 	assert_eq!(
 		Select::Parse_Porcelain(
 			" M Element/Maintain/Configuration/Source/Validate/Select.rs"
 		),
-
 		vec!["Element/Maintain/Configuration/Source/Validate/Select.rs"]
 	);
 
 	assert_eq!(
 		Select::Parse_Porcelain("?? Element/New File.rs"),
-
 		vec!["Element/New File.rs"]
 	);
 
 	assert_eq!(
 		Select::Parse_Porcelain("R  old.rs -> new.rs"),
-
 		vec!["old.rs", "new.rs"]
 	);
 
@@ -31,7 +27,6 @@ fn impact_selection_parses_porcelain_lines_and_full_request() {
 
 	assert_eq!(
 		Full.Validators.len(),
-
 		LibraryMaintain::Registry::Validators::Fn().len()
 	);
 

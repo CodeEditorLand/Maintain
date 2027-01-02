@@ -631,8 +631,8 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 	// invariant.
 	let RequiredWebviewPermissions =
 		TauriSurface::Surface::Render::All::Fn(Root)
-		.map(|Rendered| Rendered.Required)
-		.unwrap_or_default();
+			.map(|Rendered| Rendered.Required)
+			.unwrap_or_default();
 
 	for (Plugin, Registered) in [
 		("dialog", BuildRs.contains("tauri_plugin_dialog::init()")),
@@ -680,9 +680,9 @@ pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 
 	match TauriSurface::Command::Resolve::Fn(Root, &[CommandSource]) {
 		Ok(Commands) => {
-			let Allowed = TauriSurface::Permission::Parse::PermissionsTOML::Fn(&Read(&format!(
-				"{MOUNTAIN}/permissions/default.toml"
-			)))
+			let Allowed = TauriSurface::Permission::Parse::PermissionsTOML::Fn(
+				&Read(&format!("{MOUNTAIN}/permissions/default.toml")),
+			)
 			.map(|Parsed| Parsed.Allow)
 			.unwrap_or_default()
 			.into_iter()

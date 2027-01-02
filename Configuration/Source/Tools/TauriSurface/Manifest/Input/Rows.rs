@@ -2,11 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: The declared direct input rows of the Tauri surface certificate: one `File` row per declared input file and one `Directory` row per declared input tree, digested by `Provenance::Digest::Directory`. Missing optional inputs are skipped; duplicate declarations keep their first position.
+//! - `Fn`: The declared direct input rows of the Tauri surface certificate: one
+//!   `File` row per declared input file and one `Directory` row per declared
+//!   input tree, digested by `Provenance::Digest::Directory`. Missing optional
+//!   inputs are skipped; duplicate declarations keep their first position.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// The declared direct input rows of the Tauri surface certificate: one
 /// `File` row per declared input file and one `Directory` row per declared
@@ -72,7 +76,13 @@ pub fn Fn(
 
 use bbtree::unsync::BBTreeSet;
 
-use crate::Tools::TauriSurface::Constant::Fact::TauriConfigFact::Const as TAURI_CONFIG_FACT;
-use crate::Tools::TauriSurface::Constant::Fact::TauriConfigFactSection::Const as TAURI_CONFIG_FACT_SECTION;
-use crate::Tools::TauriSurface::Manifest::Input::Roots::Fn as Input_Roots;
-use crate::Tools::TauriSurface::Manifest::Input::Section::Fn as Tauri_Config_Section_Digest;
+use crate::Tools::TauriSurface::{
+	Constant::Fact::{
+		TauriConfigFact::Const as TAURI_CONFIG_FACT,
+		TauriConfigFactSection::Const as TAURI_CONFIG_FACT_SECTION,
+	},
+	Manifest::Input::{
+		Roots::Fn as Input_Roots,
+		Section::Fn as Tauri_Config_Section_Digest,
+	},
+};

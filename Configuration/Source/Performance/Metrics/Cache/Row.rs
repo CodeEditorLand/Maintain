@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: shared process-local cache and compaction decision counters from `Hosted::Cache::Metrics`, with per-shard rows; `From<&Snapshot>` projects one snapshot.
+//! - `Struct`: shared process-local cache and compaction decision counters from
+//!   `Hosted::Cache::Metrics`, with per-shard rows; `From<&Snapshot>` projects
+//!   one snapshot.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// Shared process-local cache and compaction decision counters from
 /// `Hosted::Cache::Metrics` (the one counter set every cache consumer records).

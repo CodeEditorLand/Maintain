@@ -11,7 +11,10 @@
 //! - One leaf of `Performance::Metrics::Budget`; the parent module owns the
 //!   shared contract.
 
-pub(crate) fn Fn(Report: &crate::Performance::Metrics::Report::Row::Struct, Reason: &str) -> Option<u64> {
+pub(crate) fn Fn(
+	Report: &crate::Performance::Metrics::Report::Row::Struct,
+	Reason: &str,
+) -> Option<u64> {
 	if Report.Stages.is_empty() {
 		return None;
 	}

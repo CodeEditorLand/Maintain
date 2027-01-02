@@ -2,12 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: Every artefact the generator renders from the repository's current sources.
-//! - `Type`: the canonical `ArtifactsKind` Container row; `As_Container` wraps the body.
+//! - `Struct`: Every artefact the generator renders from the repository's
+//!   current sources.
+//! - `Type`: the canonical `ArtifactsKind` Container row; `As_Container` wraps
+//!   the body.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Every artefact the generator renders from the repository's current sources.
 #[derive(Debug, Clone)]
@@ -44,16 +47,14 @@ pub type Type = Common::Notice::Row<ArtifactsKind>;
 impl Struct {
 	/// Wraps this Artifacts row as one canonical Container row.
 	pub fn As_Container(&self) -> Type {
-		Type::From_Body(
-			String::from("ConfigurationArtifacts"),
-			self.clone(),
-		)
+		Type::From_Body(String::from("ConfigurationArtifacts"), self.clone())
 	}
 }
 
-use bbtree::unsync::BBTreeMap;
-use bbtree::unsync::BBTreeSet;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
-use crate::Tools::TauriSurface::Command::Row::RegisteredCommand::Struct as RegisteredCommand;
-use crate::Tools::TauriSurface::Descriptor::Descriptor::Struct as Descriptor;
-use crate::Tools::TauriSurface::Profile::Row::ProfileProjection::Struct as ProfileProjection;
+use crate::Tools::TauriSurface::{
+	Command::Row::RegisteredCommand::Struct as RegisteredCommand,
+	Descriptor::Descriptor::Struct as Descriptor,
+	Profile::Row::ProfileProjection::Struct as ProfileProjection,
+};

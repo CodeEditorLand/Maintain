@@ -7,10 +7,11 @@ pub(crate) fn Fn() -> Common::Surface::Measurement::Struct {
 
 	let Root = crate::Support::Root::Fn();
 
-	let Rows = ::DeriveTransport::Transport::Project::SurfaceDescriptor::Derive::Fn(
-		&Model, &Root,
-	)
-	.expect("surface descriptors derive");
+	let Rows =
+		::DeriveTransport::Transport::Project::SurfaceDescriptor::Derive::Fn(
+			&Model, &Root,
+		)
+		.expect("surface descriptors derive");
 
 	let Bodies: Vec<Common::Surface::Descriptor::Struct> =
 		Rows.into_iter().map(|Row| Row.Body).collect();

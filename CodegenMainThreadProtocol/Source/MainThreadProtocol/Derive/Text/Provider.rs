@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Provider:Option<&Value>) -> String`: format `Namespace|MintedBy|Key`, or the empty string when the owner is absent or null.
+//! - `Fn(Provider:Option<&Value>) -> String`: format `Namespace|MintedBy|Key`,
+//!   or the empty string when the owner is absent or null.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Derive::Text`; the parent module owns the shared contract.
+//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Derive::Text`;
+//!   the parent module owns the shared contract.
 
 /// Flatten one provider-id owner to its canonical text.
 pub fn Fn(Provider: Option<&Value>) -> String {

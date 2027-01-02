@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Const: &[&str]`: the ordered 33 projection column names shared by both renderers.
+//! - `Const: &[&str]`: the ordered 33 projection column names shared by both
+//!   renderers.
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project::SurfaceDescriptor::Render`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Render`; the
+//!   parent module owns the shared contract.
 
 /// The typed projection column names in stable order.
 pub(in crate::Transport::Project::SurfaceDescriptor) const Const: &[&str] = &[

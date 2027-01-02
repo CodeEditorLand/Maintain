@@ -12,11 +12,13 @@
 //!   the shared contract.
 
 /// Create one workspace fixture and register it.
-pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -> Outcome {
+pub(in crate::Runner) fn Fn(
+	Step: &Step,
+	Context: &Context,
+	State: &mut State,
+) -> Outcome {
 	if Context.DryRun {
-		return Skip(String::from(
-			"dry run: fixture creation suppressed",
-		));
+		return Skip(String::from("dry run: fixture creation suppressed"));
 	}
 
 	let Default_Root = Run_Directory(State, Context);
@@ -60,14 +62,21 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 
 use std::path::PathBuf;
 
-use crate::Fixture;
-use crate::Model::Step;
-use crate::Runner::Context::Struct as Context;
-use crate::Runner::Outcome::Error::Fn as Error;
-use crate::Runner::Outcome::Pass::Fn as Pass;
-use crate::Runner::Outcome::Skip::Fn as Skip;
-use crate::Runner::Outcome::Struct as Outcome;
-use crate::Runner::State::Struct as State;
-use crate::Runner::Step::Input::Argument::Fn as Arg;
-use crate::Runner::Step::Input::Argument_Or::Fn as Arg_Or;
-use crate::Runner::Step::Path::Run_Directory::Fn as Run_Directory;
+use crate::{
+	Fixture,
+	Model::Step,
+	Runner::{
+		Context::Struct as Context,
+		Outcome::{
+			Error::Fn as Error,
+			Pass::Fn as Pass,
+			Skip::Fn as Skip,
+			Struct as Outcome,
+		},
+		State::Struct as State,
+		Step::{
+			Input::{Argument::Fn as Arg, Argument_Or::Fn as Arg_Or},
+			Path::Run_Directory::Fn as Run_Directory,
+		},
+	},
+};

@@ -2,18 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Validate one CSP object (directive -> source list or trusted-types names).
+//! - `Fn`: Validate one CSP object (directive -> source list or trusted-types
+//!   names).
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Validate one CSP object (directive -> source list or trusted-types names).
-pub fn Fn(
-	Csp: &serde_json::Value,
-
-	Label: &str,
-) -> (Vec<String>, Vec<String>) {
+pub fn Fn(Csp: &serde_json::Value, Label: &str) -> (Vec<String>, Vec<String>) {
 	let mut Errors = Vec::new();
 
 	let mut Warnings = Vec::new();

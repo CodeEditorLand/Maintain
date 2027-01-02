@@ -2,11 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: typed inputs read from existing owners for one metrics report (stage records, shared cache, fact scan, side pass, scan, documentation, package, execution, selection, test, outcomes, prune, pipeline, shard roots and certificate collectors).
+//! - `Struct`: typed inputs read from existing owners for one metrics report
+//!   (stage records, shared cache, fact scan, side pass, scan, documentation,
+//!   package, execution, selection, test, outcomes, prune, pipeline, shard
+//!   roots and certificate collectors).
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// Typed inputs read from existing owners for one metrics report.
 #[derive(Clone, Debug, Default)]
@@ -72,9 +76,11 @@ pub struct Struct {
 }
 
 use ::PerformanceDocumentation as Documentation;
-use crate::Performance::Metrics::Cache::Layout::Struct as Cache_Layout_Row;
-use crate::Performance::Metrics::Certificate;
-use crate::Performance::Metrics::Package;
-use crate::Performance::Metrics::Pipeline::Row::Struct as Pipeline_Row;
-use crate::Performance::Metrics::Selection::Counts::Struct as Selection;
-use crate::Performance::Metrics::Selection::Test::Struct as Test_Selection;
+
+use crate::Performance::Metrics::{
+	Cache::Layout::Struct as Cache_Layout_Row,
+	Certificate,
+	Package,
+	Pipeline::Row::Struct as Pipeline_Row,
+	Selection::{Counts::Struct as Selection, Test::Struct as Test_Selection},
+};

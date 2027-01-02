@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Validate the static MIME table: unique, ASCII-sorted, canonical rows.
+//! - `Fn`: Validate the static MIME table: unique, ASCII-sorted, canonical
+//!   rows.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Validate the static MIME table: unique, ASCII-sorted, canonical rows.
 pub fn Fn(Rows: &[MIMERow]) -> Vec<String> {

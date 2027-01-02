@@ -1,36 +1,29 @@
 //! # Test::Validate::Validator::Scan::json_boundary_flags_new_internal_json_and_allows_fixtures_and_external_manifests: JSON boundary flags new internal JSON and allows fixtures and external manifests.
 
-/// JSON boundary flags new internal JSON and allows fixtures and external manifests.
+/// JSON boundary flags new internal JSON and allows fixtures and external
+/// manifests.
 #[test]
 fn json_boundary_flags_new_internal_json_and_allows_fixtures_and_external_manifests()
-
  {
-
 	use Check::JSON_Boundary::Run;
 
 	let Fixture = Scratch("json-boundary");
 
 	Write_Fixture(
 		&Fixture,
-
 		"Element/Sample/Source/Generated/Data.json",
-
 		"{}\n",
 	);
 
 	Write_Fixture(
 		&Fixture,
-
 		"Element/Sample/Source/Generated/package.json",
-
 		"{}\n",
 	);
 
 	Write_Fixture(
 		&Fixture,
-
 		"Element/Maintain/Configuration/Validate/Derivations.json",
-
 		"{}\n",
 	);
 
@@ -38,20 +31,18 @@ fn json_boundary_flags_new_internal_json_and_allows_fixtures_and_external_manife
 
 	Write_Fixture(
 		&Fixture,
-
 		".config/land/generated/Script.mjs",
-
 		"console.log(1);\n",
 	);
 
 	let Validate_Options = Options::ValidateModelOptionsRow {
-		Root:Some(Fixture.clone()),
+		Root: Some(Fixture.clone()),
 		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let Outcome = Run(&Validate_Options);
 
-	let Errors:Vec<String> = Outcome
+	let Errors: Vec<String> = Outcome
 		.Results
 		.iter()
 		.filter(|Each| Each.Level == Report::Level::Error)
@@ -63,30 +54,24 @@ fn json_boundary_flags_new_internal_json_and_allows_fixtures_and_external_manife
 	assert!(
 		Errors.iter().any(|Each| {
 			Each.contains("no-new-internal-json")
-
 				&& Each.contains("Element/Sample/Source/Generated/Data.json")
 		}),
-
 		"{Errors:?}"
 	);
 
 	assert!(
 		Errors.iter().any(|Each| {
 			Each.contains("no-maintained-config-script")
-
 				&& Each.contains(".config/land/generated/Script.mjs")
 		}),
-
 		"{Errors:?}"
 	);
 
 	assert!(
 		Errors.iter().any(|Each| {
 			Each.contains("no-new-internal-json")
-
 				&& Each.contains("Element/Maintain/Model/Other.json")
 		}),
-
 		"{Errors:?}"
 	);
 
@@ -94,7 +79,6 @@ fn json_boundary_flags_new_internal_json_and_allows_fixtures_and_external_manife
 		!Errors.iter().any(|Each| {
 			Each.contains("Derivations.json") || Each.contains("package.json")
 		}),
-
 		"{Errors:?}"
 	);
 
@@ -103,9 +87,7 @@ fn json_boundary_flags_new_internal_json_and_allows_fixtures_and_external_manife
 			Each.Level == Report::Level::Warning
 				&& Each.Check == "legacy-internal-json"
 		}),
-
 		"the removed generation-ledger JSON leaves no legacy internal JSON: {:?}",
-
 		Outcome.Results
 	);
 
@@ -113,30 +95,24 @@ fn json_boundary_flags_new_internal_json_and_allows_fixtures_and_external_manife
 
 	Write_Fixture(
 		&Clean,
-
 		"Element/Sample/Source/Generated/package.json",
-
 		"{}\n",
 	);
 
 	Write_Fixture(
 		&Clean,
-
 		"Element/Maintain/Configuration/Validate/Derivations.json",
-
 		"{}\n",
 	);
 
 	Write_Fixture(
 		&Clean,
-
 		".config/land/generated/Clean.ts",
-
 		"export const Clean = 1;\n",
 	);
 
 	let Clean_Outcome = Run(&Options::ValidateModelOptionsRow {
-		Root:Some(Clean.clone()),
+		Root: Some(Clean.clone()),
 		..Options::ValidateModelOptionsRow::default()
 	});
 
@@ -157,11 +133,10 @@ fn json_boundary_flags_new_internal_json_and_allows_fixtures_and_external_manife
 	let _ = std::fs::remove_dir_all(&Clean);
 }
 
-use ::ValidateModel::{
-	Options,
-	Report,
-};
+use ::ValidateModel::{Options, Report};
 use LibraryMaintain::Validate::Check;
 
-use crate::Support::Fixture::Scratch::Fn as Scratch;
-use crate::Support::Fixture::Write_Fixture::Fn as Write_Fixture;
+use crate::Support::Fixture::{
+	Scratch::Fn as Scratch,
+	Write_Fixture::Fn as Write_Fixture,
+};

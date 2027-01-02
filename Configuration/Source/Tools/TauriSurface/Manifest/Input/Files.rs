@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Every direct source file the Tauri surface derivation reads, as sorted repository-relative forward-slashed paths.
+//! - `Fn`: Every direct source file the Tauri surface derivation reads, as
+//!   sorted repository-relative forward-slashed paths.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Every direct source file the Tauri surface derivation reads, as sorted
 /// repository-relative forward-slashed paths.
@@ -19,9 +21,7 @@
 /// # Errors
 ///
 /// Returns a message when the descriptor cannot be read or parsed.
-pub fn Fn(
-	Root: &std::path::Path,
-) -> Result<Vec<String>, String> {
+pub fn Fn(Root: &std::path::Path) -> Result<Vec<String>, String> {
 	let Roots: Vec<std::path::PathBuf> = Input_Roots(Root)?
 		.into_iter()
 		.filter(|Relative| Relative != TAURI_CONFIG_FACT)
@@ -50,5 +50,7 @@ pub fn Fn(
 	Ok(Files)
 }
 
-use crate::Tools::TauriSurface::Constant::Fact::TauriConfigFact::Const as TAURI_CONFIG_FACT;
-use crate::Tools::TauriSurface::Manifest::Input::Roots::Fn as Input_Roots;
+use crate::Tools::TauriSurface::{
+	Constant::Fact::TauriConfigFact::Const as TAURI_CONFIG_FACT,
+	Manifest::Input::Roots::Fn as Input_Roots,
+};

@@ -3,7 +3,6 @@
 /// Read JSON and write JSON round trip and report parse errors.
 #[test]
 fn read_json_and_write_json_round_trip_and_report_parse_errors() {
-
 	let Root = TestSupport::Scratch::Dir::Fn("land-validate", "json");
 
 	let Path = Root.join("Manifest.json");

@@ -3,12 +3,15 @@
 //! ## Contract
 //!
 //! - `Struct`: One vendored permission reference document.
-//! - `Fn`: validates one row body (wired through `Common::Define_Notice_Kind!`).
-//! - `Type`: the canonical `PermissionReferenceKind` Container row; `As_Container` wraps the body.
+//! - `Fn`: validates one row body (wired through
+//!   `Common::Define_Notice_Kind!`).
+//! - `Type`: the canonical `PermissionReferenceKind` Container row;
+//!   `As_Container` wraps the body.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// One vendored permission reference document.
 #[derive(
@@ -27,9 +30,7 @@ pub struct Struct {
 }
 
 /// Validates one PermissionReference row: Namespace is required.
-pub fn Fn(
-	Body: &Struct,
-) -> Result<(), String> {
+pub fn Fn(Body: &Struct) -> Result<(), String> {
 	if Body.Namespace.trim().is_empty() {
 		return Err(String::from(
 			"ConfigurationPermissionReference: Namespace is required",
@@ -50,8 +51,7 @@ Common::Define_Notice_Kind!(
 );
 
 /// Canonical Container row for one PermissionReference.
-pub type Type =
-	Common::Notice::Row<PermissionReferenceKind>;
+pub type Type = Common::Notice::Row<PermissionReferenceKind>;
 
 impl Struct {
 	/// Wraps this PermissionReference row as one canonical Container row.

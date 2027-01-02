@@ -3,14 +3,12 @@
 /// Acronym naming scan skips comments strings and environment names.
 #[test]
 fn acronym_naming_scan_skips_comments_strings_and_environment_names() {
-
 	use Check::Acronym_Naming::{Counts, Scan_Text};
 
 	let mut Counts = Counts::default();
 
 	Scan_Text(
 		"Element/Example/Source/Library.rs",
-
 		r##"
 // BadJson in a line comment
 /* BadGrpc in a block comment */
@@ -27,33 +25,22 @@ fn Identity() {}
 		&mut Counts,
 	);
 
-	let Words:Vec<&str> = Counts.Words.keys().map(String::as_str).collect();
+	let Words: Vec<&str> = Counts.Words.keys().map(String::as_str).collect();
 
 	assert!(Words.contains(&"ParseJson"), "{Words:?}");
 
 	for Skipped in [
 		"BadJson",
-
 		"BadGrpc",
-
 		"BadOtel",
-
 		"BadHttp",
-
 		"BadWebsocket",
-
 		"OTEL_EXPORTER_OTLP_ENDPOINT",
-
 		"GITHUB_TOKEN",
-
 		"GoodUserID",
-
 		"Identity",
-
 		"__LAND_GRPC_ENDPOINT__",
-
 		"lifecycle:config:initialize",
-
 		"mountain:exthost:request",
 	] {
 		assert!(!Words.contains(&Skipped), "{Skipped} leaked into {Words:?}");
@@ -61,9 +48,7 @@ fn Identity() {}
 
 	for Preserved in [
 		"__LAND_GRPC_ENDPOINT__",
-
 		"lifecycle:config:initialize",
-
 		"mountain:exthost:request",
 	] {
 		assert!(!Counts.Abbreviations.contains_key(Preserved), "{Preserved}");
@@ -75,9 +60,7 @@ fn Identity() {}
 
 	Scan_Text(
 		"Element/Example/Source/App.ts",
-
 		"// BadJson\nconst Greeting = 'BadGrpc';\nconst Clean = \"BadOtel\";\nconst Global = window.__LAND_GRPC_ENDPOINT__;\nconst Wire = \"lifecycle:config:initialize mountain:exthost:request\";\nfunction ParseJson() {}\n",
-
 		&mut Script,
 	);
 
@@ -91,9 +74,7 @@ fn Identity() {}
 
 	for Preserved in [
 		"__LAND_GRPC_ENDPOINT__",
-
 		"lifecycle:config:initialize",
-
 		"mountain:exthost:request",
 	] {
 		assert!(!Script.Words.contains_key(Preserved), "{Preserved}");

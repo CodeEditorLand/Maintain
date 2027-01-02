@@ -3,7 +3,6 @@
 /// Template profile validation folds the preset and icon checks.
 #[test]
 fn template_profile_validation_folds_the_preset_and_icon_checks() {
-
 	use LibraryMaintain::{
 		Build::Resolution::Route::Table::Preset::TablePreset,
 		Template::Profiles::Validate::{
@@ -28,21 +27,23 @@ fn template_profile_validation_folds_the_preset_and_icon_checks() {
 
 	assert!(Missing_Art.contains("app-icon-reactor.svg"), "{Missing_Art}");
 
-	let Row = |Name:String| TablePreset {
-		Name,
+	let Row = |Name: String| {
+		TablePreset {
+			Name,
 
-		Shell:String::from("Tauri"),
+			Shell: String::from("Tauri"),
 
-		Workbench:String::from("Static"),
+			Workbench: String::from("Static"),
 
-		ExtensionHost:String::from("CocoonNode"),
+			ExtensionHost: String::from("CocoonNode"),
 
-		Transport:String::from("TauriIPC"),
+			Transport: String::from("TauriIPC"),
 
-		Compile:String::from("Static"),
+			Compile: String::from("Static"),
+		}
 	};
 
-	let mut Presets:Vec<TablePreset> =
+	let mut Presets: Vec<TablePreset> =
 		(0..22).map(|Index| Row(format!("Preset{Index}"))).collect();
 
 	let Missing_Preset =
@@ -50,7 +51,6 @@ fn template_profile_validation_folds_the_preset_and_icon_checks() {
 
 	assert!(
 		Missing_Preset.contains("22") && Missing_Preset.contains("23"),
-
 		"{Missing_Preset}"
 	);
 
@@ -65,55 +65,43 @@ fn template_profile_validation_folds_the_preset_and_icon_checks() {
 
 	assert!(
 		Duplicate_Preset.contains("declared more than once"),
-
 		"{Duplicate_Preset}"
 	);
 
-	let Cargo_Profiles:BBTreeSet<String> =
+	let Cargo_Profiles: BBTreeSet<String> =
 		["dev", "release"].into_iter().map(str::to_string).collect();
 
 	Validate_Cargo_Profile(
 		"debug",
-
 		"dev",
-
 		Some("development"),
-
 		&Cargo_Profiles,
 	)
 	.expect("declared Cargo profile and matching NODE_ENV");
 
 	let Undeclared = Validate_Cargo_Profile(
 		"debug",
-
 		"custom",
-
 		Some("development"),
-
 		&Cargo_Profiles,
 	)
 	.expect_err("undeclared Cargo profile is refused");
 
 	assert!(
 		Undeclared.contains("not declared in root Cargo.toml"),
-
 		"{Undeclared}"
 	);
 
 	let Wrong_Node_Environment = Validate_Cargo_Profile(
 		"release",
-
 		"release",
-
 		Some("development"),
-
 		&Cargo_Profiles,
 	)
 	.expect_err("NODE_ENV disagreeing with the Cargo profile is refused");
 
 	assert!(
 		Wrong_Node_Environment.contains("NODE_ENV"),
-
 		"{Wrong_Node_Environment}"
 	);
 
@@ -122,5 +110,7 @@ fn template_profile_validation_folds_the_preset_and_icon_checks() {
 
 use bbtree::unsync::BBTreeSet;
 
-use crate::Support::Fixture::Scratch::Fn as Scratch;
-use crate::Support::Fixture::Write_Profile_Icon_Art::Fn as Write_Profile_Icon_Art;
+use crate::Support::Fixture::{
+	Scratch::Fn as Scratch,
+	Write_Profile_Icon_Art::Fn as Write_Profile_Icon_Art,
+};

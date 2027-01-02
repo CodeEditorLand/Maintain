@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Derive::Fn(Model, LandRoot) -> Result<Vec<Common::Notice::SurfaceDescriptor>,
-//!   String>` projects one canonical `Common::Notice::SurfaceDescriptor`
-//!   (`Container<SurfaceKind>` / `Row<SurfaceKind>`: `NoticeID` identity +
-//!   `Body: Surface::Descriptor::Struct`) row per typed VS Code surface member
-//!   from the existing owners: transport manifest entries and channels, derived
+//! - `Derive::Fn(Model, LandRoot) ->
+//!   Result<Vec<Common::Notice::SurfaceDescriptor>, String>` projects one
+//!   canonical `Common::Notice::SurfaceDescriptor` (`Container<SurfaceKind>` /
+//!   `Row<SurfaceKind>`: `NoticeID` identity + `Body:
+//!   Surface::Descriptor::Struct`) row per typed VS Code surface member from
+//!   the existing owners: transport manifest entries and channels, derived
 //!   `MainThreadProtocol` rows, EffectClaims rows, derived `Surface` rows,
 //!   `ProviderRegistration` families, `ObjectOwnership` families, `ContextKey`
 //!   rows, `FeatureGraph` nodes, `VSCodeDTSSurface` declarations (every

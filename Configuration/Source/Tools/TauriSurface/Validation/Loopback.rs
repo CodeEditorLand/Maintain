@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Whether `URL` is a loopback http(s) pattern.
 pub(in crate::Tools::TauriSurface) fn Fn(URL: &str) -> bool {

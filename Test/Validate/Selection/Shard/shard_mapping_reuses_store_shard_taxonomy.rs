@@ -3,10 +3,9 @@
 /// Shard mapping reuses store shard taxonomy.
 #[test]
 fn shard_mapping_reuses_store_shard_taxonomy() {
-
 	let Names = LibraryMaintain::Validate::Shard::Names();
 
-	let Expected:Vec<String> = Store::Shard::All::Fn()
+	let Expected: Vec<String> = Store::Shard::All::Fn()
 		.into_iter()
 		.map(|Each| Each.Name().to_string())
 		.collect();
@@ -19,7 +18,6 @@ fn shard_mapping_reuses_store_shard_taxonomy() {
 		LibraryMaintain::Validate::Shard::Of_Section(
 			"Target/Knowledge.redb#Contract.Service"
 		),
-
 		vec!["Contract"]
 	);
 
@@ -27,7 +25,6 @@ fn shard_mapping_reuses_store_shard_taxonomy() {
 		LibraryMaintain::Validate::Shard::Of_Section(
 			"Target/Knowledge.redb#Upstream.VSCodeProtocol"
 		),
-
 		vec!["Upstream"]
 	);
 
@@ -35,13 +32,11 @@ fn shard_mapping_reuses_store_shard_taxonomy() {
 		LibraryMaintain::Validate::Shard::Of_Section(
 			"Target/Knowledge.redb#DerivedDecisionPolicy"
 		),
-
 		vec!["Derived"]
 	);
 
 	assert_eq!(
 		LibraryMaintain::Validate::Shard::Of_Section("Target/Knowledge.redb"),
-
 		Names
 	);
 
@@ -49,7 +44,6 @@ fn shard_mapping_reuses_store_shard_taxonomy() {
 		LibraryMaintain::Validate::Shard::Of_Path(
 			"Substrate/Store/Source/Contract/Service/Service.rs"
 		),
-
 		vec!["Contract"]
 	);
 
@@ -57,7 +51,6 @@ fn shard_mapping_reuses_store_shard_taxonomy() {
 		LibraryMaintain::Validate::Shard::Of_Path(
 			"Substrate/Store/Source/Derived/Kind.rs"
 		),
-
 		vec!["Derived"]
 	);
 
@@ -65,7 +58,6 @@ fn shard_mapping_reuses_store_shard_taxonomy() {
 		LibraryMaintain::Validate::Shard::Of_Path(
 			"Substrate/Store/Source/Cache/FactScan.rs"
 		),
-
 		vec!["Upstream"]
 	);
 
@@ -73,7 +65,6 @@ fn shard_mapping_reuses_store_shard_taxonomy() {
 		LibraryMaintain::Validate::Shard::Of_Path(
 			"Substrate/Store/Source/Shard/All.rs"
 		),
-
 		Names
 	);
 
@@ -81,7 +72,6 @@ fn shard_mapping_reuses_store_shard_taxonomy() {
 		LibraryMaintain::Validate::Shard::Of_Path(
 			"Substrate/Tabular/Source/Record/Descriptor.rs"
 		),
-
 		Names
 	);
 
@@ -93,7 +83,6 @@ fn shard_mapping_reuses_store_shard_taxonomy() {
 	assert_eq!(
 		LibraryMaintain::Validate::Shard::Normalize("Contract")
 			.expect("known shard"),
-
 		"Contract"
 	);
 
@@ -124,7 +113,6 @@ fn shard_mapping_reuses_store_shard_taxonomy() {
 
 	assert!(
 		Implementation.iter().any(|Each| Each == "Derived"),
-
 		"{Implementation:?}"
 	);
 

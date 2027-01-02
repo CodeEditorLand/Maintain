@@ -18,17 +18,12 @@
 use std::sync::Arc;
 
 use Hosted::Derivation::{Cache, Domain as _, FileStore, Machine};
+use ::LanguageAssociations::{Compute, Facts, Model::Output_Schema};
 
 use super::{
 	Derive::{Domain, Input},
 	Gate,
 	Render,
-};
-
-use ::LanguageAssociations::{
-	Compute,
-	Facts,
-	Model::Output_Schema,
 };
 
 fn Fixture() -> (String, String) {
@@ -107,13 +102,15 @@ fn Output() -> ::LanguageAssociations::Model::Output {
 
 /// Decode the fixture's typed contribution rows and join them with the
 /// supplemental text the way `Facts::Fn` joins the stored rows.
-fn Facts_Of(Fact:&str, Supplemental:&str) -> Result<Facts::InputFacts, String> {
+fn Facts_Of(
+	Fact: &str,
+	Supplemental: &str,
+) -> Result<Facts::InputFacts, String> {
 	Facts::From_Facts(
 		{
-			let Eliminated:Facts::ContributionFact = serde_json::from_value({
-				let Eliminated:serde_json::Value =
-					serde_json::from_str(Fact)
-						.map_err(|Why| Why.to_string())?;
+			let Eliminated: Facts::ContributionFact = serde_json::from_value({
+				let Eliminated: serde_json::Value = serde_json::from_str(Fact)
+					.map_err(|Why| Why.to_string())?;
 				Eliminated
 			})
 			.map_err(|Why| Why.to_string())?;
@@ -133,16 +130,16 @@ fn Computes_Canonical_Tables() {
 	assert_eq!(
 		Computed.Counts,
 		::LanguageAssociations::Model::Counts {
-			Extensions:6,
-			Filenames:2,
-			FilenamePatterns:3,
-			Aliases:7,
-			Languages:5,
-			Supplemental:1,
+			Extensions: 6,
+			Filenames: 2,
+			FilenamePatterns: 3,
+			Aliases: 7,
+			Languages: 5,
+			Supplemental: 1,
 		}
 	);
 
-	let Extensions:Vec<(&str, &str)> = Computed
+	let Extensions: Vec<(&str, &str)> = Computed
 		.Extensions
 		.iter()
 		.map(|Row| (Row.Extension.as_str(), Row.Language.as_str()))
@@ -160,7 +157,7 @@ fn Computes_Canonical_Tables() {
 		]
 	);
 
-	let Filenames:Vec<(&str, &str)> = Computed
+	let Filenames: Vec<(&str, &str)> = Computed
 		.Filenames
 		.iter()
 		.map(|Row| (Row.Filename.as_str(), Row.Language.as_str()))
@@ -168,7 +165,7 @@ fn Computes_Canonical_Tables() {
 
 	assert_eq!(Filenames, vec![("acmefile", "acme"), ("makefile", "yaml")]);
 
-	let Patterns:Vec<(&str, &str, bool)> = Computed
+	let Patterns: Vec<(&str, &str, bool)> = Computed
 		.FilenamePatterns
 		.iter()
 		.map(|Row| (Row.Pattern.as_str(), Row.Language.as_str(), Row.OnPath))
@@ -188,7 +185,7 @@ fn Computes_Canonical_Tables() {
 		vec!["acme", "other", "plaintext", "toml", "yaml"]
 	);
 
-	let Alias = |Key:&str| {
+	let Alias = |Key: &str| {
 		Computed
 			.Aliases
 			.iter()
@@ -225,7 +222,7 @@ fn Computes_Canonical_Tables() {
 fn Refuses_Incomplete_Contribution_Fact() {
 	let (Fact, Supplemental) = Fixture();
 
-	let mut Value:serde_json::Value =
+	let mut Value: serde_json::Value =
 		serde_json::from_str(&Fact).expect("fact value");
 
 	if let Some(Language) = Value
@@ -282,27 +279,49 @@ fn Renders_Deterministic_Rust_Projection() {
 
 	assert!(First.ends_with('\n'));
 
-	assert!(First.contains("const STRINGS:&[&str] = &[\n\t\".acme\",\n\t\"acme\",\n\t\".acme.md\","));
+	assert!(First.contains(
+		"const STRINGS:&[&str] = &[\n\t\".acme\",\n\t\"acme\",\n\t\".acme.md\","
+	));
 
 	assert!(First.contains("const EXTENSION_COLUMNS:&[(u16, u16)] = &["));
 
 	assert!(First.contains("\t(0, 1),\n\t(2, 1),\n\t(3, 4),\n"));
 
-	assert!(First.contains("const FILENAME_PATTERN_COLUMNS:&[(u16, u16, bool)] = &["));
+	assert!(
+		First.contains(
+			"const FILENAME_PATTERN_COLUMNS:&[(u16, u16, bool)] = &["
+		)
+	);
 
-	assert!(First.contains("\t(11, 1, false),\n\t(12, 1, true),\n\t(13, 4, false),\n"));
+	assert!(
+		First.contains(
+			"\t(11, 1, false),\n\t(12, 1, true),\n\t(13, 4, false),\n"
+		)
+	);
 
-	assert!(First.contains("pub const EXTENSIONS:&[ExtensionRow] = &Build_Extensions();"));
+	assert!(First.contains(
+		"pub const EXTENSIONS:&[ExtensionRow] = &Build_Extensions();"
+	));
 
-	assert!(First.contains("pub const FILENAMES:&[FilenameRow] = &Build_Filenames();"));
+	assert!(
+		First.contains(
+			"pub const FILENAMES:&[FilenameRow] = &Build_Filenames();"
+		)
+	);
 
 	assert!(First.contains(
 		"pub const FILENAME_PATTERNS:&[PatternRow] = &Build_Filename_Patterns();"
 	));
 
-	assert!(First.contains("pub const ALIASES:&[AliasRow] = &Build_Aliases();"));
+	assert!(
+		First.contains("pub const ALIASES:&[AliasRow] = &Build_Aliases();")
+	);
 
-	assert!(First.contains("pub const LANGUAGE_IDS:&[&str] = &Build_Language_IDs();"));
+	assert!(
+		First.contains(
+			"pub const LANGUAGE_IDS:&[&str] = &Build_Language_IDs();"
+		)
+	);
 
 	assert!(First.contains("\t\"plaintext\",\n"));
 
@@ -335,7 +354,7 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 	std::fs::create_dir_all(Root.join("Element/Mountain/Configuration"))
 		.expect("supplemental dir");
 
-	let Value:serde_json::Value =
+	let Value: serde_json::Value =
 		serde_json::from_str(&Fact).expect("fact value");
 
 	Rest::Fact::Upstream::Contribution::Write::Fn(
@@ -401,7 +420,7 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 
 	assert_eq!(
 		Machine::With_Store({
-			let Eliminated:Arc<dyn Hosted::Derivation::Store> =
+			let Eliminated: Arc<dyn Hosted::Derivation::Store> =
 				Arc::new(FileStore::New(&Store_Root));
 			Eliminated
 		})
@@ -412,7 +431,7 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 	);
 
 	let Replayed = Machine::With_Store({
-		let Eliminated:Arc<dyn Hosted::Derivation::Store> =
+		let Eliminated: Arc<dyn Hosted::Derivation::Store> =
 			Arc::new(FileStore::New(&Store_Root));
 		Eliminated
 	})
@@ -482,7 +501,9 @@ fn Validate_Hooks_Refuse_Empty_And_Inconsistent_Rows() {
 
 	Wrong_Counts.Counts.Extensions += 1;
 
-	assert!(::LanguageAssociations::Model::Validate_Output(&Wrong_Counts).is_err());
+	assert!(
+		::LanguageAssociations::Model::Validate_Output(&Wrong_Counts).is_err()
+	);
 
 	let mut Unsorted = Computed.clone();
 
@@ -496,7 +517,12 @@ fn Validate_Hooks_Refuse_Empty_And_Inconsistent_Rows() {
 
 	Bad.Extensions[0].Extension = String::new();
 
-	assert!(::LanguageAssociations::Model::Validate_Extension_Row(&Bad.Extensions[0]).is_err());
+	assert!(
+		::LanguageAssociations::Model::Validate_Extension_Row(
+			&Bad.Extensions[0]
+		)
+		.is_err()
+	);
 
 	let mut Bad = Computed.clone();
 
@@ -510,5 +536,10 @@ fn Validate_Hooks_Refuse_Empty_And_Inconsistent_Rows() {
 		Subject: None,
 	});
 
-	assert!(::LanguageAssociations::Model::Validate_Finding(Bad.Findings.last().unwrap()).is_err());
+	assert!(
+		::LanguageAssociations::Model::Validate_Finding(
+			Bad.Findings.last().unwrap()
+		)
+		.is_err()
+	);
 }

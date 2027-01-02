@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`, the generated TypeScript module written on a real run.
+//! - `Const`: `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`,
+//!   the generated TypeScript module written on a real run.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Constants`; the parent module owns the shared contract.
+//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Constants`;
+//!   the parent module owns the shared contract.
 
 /// The generated MainThread protocol TypeScript module path.
-pub const Const: &str = "Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts";
+pub const Const: &str =
+	"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts";

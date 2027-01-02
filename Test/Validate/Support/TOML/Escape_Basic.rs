@@ -1,8 +1,7 @@
 //! # Test::Validate::Support::TOML::Escape_Basic: Escape a TOML basic string literal.
 
 /// Escape a TOML basic string literal.
-pub(crate) fn Fn(Value:&str) -> String {
-
+pub(crate) fn Fn(Value: &str) -> String {
 	let Escaped = Value
 		.replace('\\', "\\\\")
 		.replace('"', "\\\"")

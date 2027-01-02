@@ -3,16 +3,11 @@
 /// Strip comments blanks comments keeps strings length and newlines.
 #[test]
 fn strip_comments_blanks_comments_keeps_strings_length_and_newlines() {
-
 	let Source = [
 		"const URL = \"http://example.test/#not-a-comment\"; // real comment",
-
 		"/* block",
-
 		"   comment */ const Keep = 1;",
-
 		"<!-- html comment -->",
-
 		"const Template = `line // not comment`;",
 	]
 	.join("\n");

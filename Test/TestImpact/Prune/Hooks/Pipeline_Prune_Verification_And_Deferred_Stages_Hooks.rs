@@ -259,10 +259,10 @@ fn Pipeline_Prune_Verification_And_Deferred_Stages_Hooks() {
 	Incremental::Reset_Prune_State();
 }
 
-use LibraryMaintain::Test::Impact;
-use LibraryMaintain::Validate::Incremental;
-
+use LibraryMaintain::{Test::Impact, Validate::Incremental};
 use TestSupport::{Environment, Scratch, Serial};
 
-use crate::Support::Temp::Fn as Temp;
-use crate::Support::TypeScript_Suite::Fn as TypeScript_Suite;
+use crate::Support::{
+	Temp::Fn as Temp,
+	TypeScript_Suite::Fn as TypeScript_Suite,
+};

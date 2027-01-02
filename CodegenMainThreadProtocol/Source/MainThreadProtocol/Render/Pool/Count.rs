@@ -2,13 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `AddString::Fn`, `RowStrings::Fn`, `ArrayStrings::Fn`, `ParameterStrings::Fn` and `ObjectStrings::Fn`: count strings in row fields, arrays, parameters and object fields.
+//! - `AddString::Fn`, `RowStrings::Fn`, `ArrayStrings::Fn`,
+//!   `ParameterStrings::Fn` and `ObjectStrings::Fn`: count strings in row
+//!   fields, arrays, parameters and object fields.
 //!
 //! ## Limits
 //!
 //! - Pure counting only; `Build::Fn` owns building the pool state.
 //!
-//! Schema index: `Count` declares its children and owns no definition of its own.
+//! Schema index: `Count` declares its children and owns no definition of its
+//! own.
 
 pub mod AddString;
 

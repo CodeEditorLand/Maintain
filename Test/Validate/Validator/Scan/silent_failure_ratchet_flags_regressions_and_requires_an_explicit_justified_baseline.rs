@@ -1,34 +1,31 @@
 //! # Test::Validate::Validator::Scan::silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline: Silent failure ratchet flags regressions and requires an explicit justified baseline.
 
-/// Silent failure ratchet flags regressions and requires an explicit justified baseline.
+/// Silent failure ratchet flags regressions and requires an explicit justified
+/// baseline.
 #[test]
 fn silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline()
-
  {
-
 	use Check::Silent_Failure::{Baseline_Relative, Run};
 
 	let Fixture = Scratch("silent-failure");
 
 	Write_Fixture(
 		&Fixture,
-
 		"Element/Sky/Source/Sample.ts",
-
 		"try { Run(); } catch {}\n",
 	);
 
 	let Options = Options::ValidateModelOptionsRow {
-		Root:Some(Fixture.clone()),
+		Root: Some(Fixture.clone()),
 		..Options::ValidateModelOptionsRow::default()
 	};
 
 	assert!(Run(&Options).Counts().Error > 0, "a missing baseline must fail");
 
 	let Update = Options::ValidateModelOptionsRow {
-		Root:Some(Fixture.clone()),
+		Root: Some(Fixture.clone()),
 
-		Update_Baseline:true,
+		Update_Baseline: true,
 		..Options::ValidateModelOptionsRow::default()
 	};
 
@@ -42,9 +39,7 @@ fn silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_b
 
 	Write_Fixture(
 		&Fixture,
-
 		"Element/Sky/Source/Sample.ts",
-
 		"try { Run(); } catch {}\ntry { Run(); } catch {}\n",
 	);
 
@@ -56,5 +51,7 @@ fn silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_b
 use ::ValidateModel::Options;
 use LibraryMaintain::Validate::Check;
 
-use crate::Support::Fixture::Scratch::Fn as Scratch;
-use crate::Support::Fixture::Write_Fixture::Fn as Write_Fixture;
+use crate::Support::Fixture::{
+	Scratch::Fn as Scratch,
+	Write_Fixture::Fn as Write_Fixture,
+};

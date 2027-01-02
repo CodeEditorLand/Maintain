@@ -8,10 +8,7 @@ fn Parameter_Shape_Flattens_Optional_And_Rest() {
 		"...values:string[]"
 	);
 
-	assert_eq!(
-		Parameter_Text("count", "number", true, false),
-		"count:number?"
-	);
+	assert_eq!(Parameter_Text("count", "number", true, false), "count:number?");
 }
 
 use crate::MainThreadProtocol::Derive::Text::Parameter::Fn as Parameter_Text;

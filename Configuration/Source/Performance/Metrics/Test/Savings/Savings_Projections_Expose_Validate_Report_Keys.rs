@@ -18,13 +18,14 @@ fn Savings_Projections_Expose_Validate_Report_Keys() {
 	let Cache = crate::Performance::Metrics::Savings::Cache::Fn(&Report);
 
 	for Key in [
-		"by_stage", "failed", "hits", "misses", "passed", "repairs",
-		"reused", "skips", "total", "uncached",
+		"by_stage", "failed", "hits", "misses", "passed", "repairs", "reused",
+		"skips", "total", "uncached",
 	] {
 		assert!(Cache.get(Key).is_some(), "cache key {Key}");
 	}
 
-	let Run = crate::Performance::Metrics::Savings::Run::Fn(&Report, "Maintain.Gate");
+	let Run =
+		crate::Performance::Metrics::Savings::Run::Fn(&Report, "Maintain.Gate");
 
 	for Key in [
 		"failed",
@@ -41,13 +42,19 @@ fn Savings_Projections_Expose_Validate_Report_Keys() {
 		assert!(Run.get(Key).is_some(), "run key {Key}");
 	}
 
-	let Savings = crate::Performance::Metrics::Savings::JSON::Fn(&Report, None, "Maintain.Gate");
+	let Savings = crate::Performance::Metrics::Savings::JSON::Fn(
+		&Report,
+		None,
+		"Maintain.Gate",
+	);
 
 	for Key in ["cache", "run", "selection"] {
 		assert!(Savings.get(Key).is_some(), "savings key {Key}");
 	}
 }
 
-use crate::Performance::Metrics::Build::Fn as Build;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
-use crate::Performance::Metrics::Test::Record::Fn as Record;
+use crate::Performance::Metrics::{
+	Build::Fn as Build,
+	Sample::Input::Struct as Sample,
+	Test::Record::Fn as Record,
+};

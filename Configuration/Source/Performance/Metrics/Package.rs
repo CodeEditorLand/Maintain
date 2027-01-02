@@ -13,8 +13,9 @@
 //!   best-effort convenience wrappers.
 //! - `Fold_Stage_Row`: folds one `Maintain.Package` or `Maintain.Package.Copy`
 //!   `Hosted::Stage::Record` row into the same `Row` for trace-only reports
-//!   where the process-local collector is absent; `Performance::Metrics::Build::Fn`
-//!   uses the collector row when present and never double-counts stage rows.
+//!   where the process-local collector is absent;
+//!   `Performance::Metrics::Build::Fn` uses the collector row when present and
+//!   never double-counts stage rows.
 //! - `Snapshot` returns `None` when no package event was recorded, so absent
 //!   telemetry stays absent/incomparable rather than zero.
 //! - `MUST` be pure counters plus one process-local mutex: no timers, files,
@@ -108,17 +109,27 @@ impl Row {
 	pub fn Is_Empty(&self) -> bool { self == &Row::default() }
 
 	/// Merge one copy why-rebuilt histogram into this row.
-	pub fn Merge_Copy_Why(&mut self, Why: &[::PerformanceDocumentation::Why_Row]) {
+	pub fn Merge_Copy_Why(
+		&mut self,
+		Why: &[::PerformanceDocumentation::Why_Row],
+	) {
 		::PerformanceDocumentation::Merge_Why(&mut self.Copy_Why, Why);
 	}
 
 	/// Merge one full-stage why-rebuilt histogram into this row.
-	pub fn Merge_Stage_Why(&mut self, Why: &[::PerformanceDocumentation::Why_Row]) {
+	pub fn Merge_Stage_Why(
+		&mut self,
+		Why: &[::PerformanceDocumentation::Why_Row],
+	) {
 		::PerformanceDocumentation::Merge_Why(&mut self.Stage_Why, Why);
 	}
 
 	/// Fold one `Maintain.Package*` stage row into this package row.
-	pub fn Fold_Stage_Row(&mut self, Copy: bool, Stage: &crate::Performance::Metrics::Stage::Row::Struct) {
+	pub fn Fold_Stage_Row(
+		&mut self,
+		Copy: bool,
+		Stage: &crate::Performance::Metrics::Stage::Row::Struct,
+	) {
 		if Copy {
 			self.Copy_Hits += Stage.Hits;
 

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Build`, `Cache`, `Emit`, `Pipeline`, `Process`, `Record`, `Render`, `Savings`, `Stage`.
+//! - `Schema index`: declares `Build`, `Cache`, `Emit`, `Pipeline`, `Process`,
+//!   `Record`, `Render`, `Savings`, `Stage`.
 //!
 //! ## Limits
 //!

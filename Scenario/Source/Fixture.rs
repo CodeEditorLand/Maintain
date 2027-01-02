@@ -9,14 +9,15 @@
 //!   expected changed files; `Options` carries the fixture shape and seeded
 //!   content; `Dispose` (and `Drop`) removes the directory tree.
 //! - `Lease::Acquire(Name, Ports)`: refuses when any port already has a
-//!   listener (through `Hosted::Platform::Process::Sweep::Listener_PIDs::Fn`), naming the
-//!   holder PIDs; it never kills an unowned holder.
+//!   listener (through `Hosted::Platform::Process::Sweep::Listener_PIDs::Fn`),
+//!   naming the holder PIDs; it never kills an unowned holder.
 //! - `Lease::Record(PID, Grace)`: attaches an owned
-//!   `Hosted::Platform::Process::Ownership::Lease::Struct` to the launched process and holds it in
-//!   the process-wide registry under the lease name.
+//!   `Hosted::Platform::Process::Ownership::Lease::Struct` to the launched
+//!   process and holds it in the process-wide registry under the lease name.
 //! - `Lease::Release()`: drops the named lease, which terminates the owned
 //!   tree; `Lease::Sweep_Stale(Port, Expected, Grace)` delegates the verified
-//!   stale-owner sweep to `Hosted::Platform::Process::Sweep::Sweep_Listener::Fn`.
+//!   stale-owner sweep to
+//!   `Hosted::Platform::Process::Sweep::Sweep_Listener::Fn`.
 //! - `Extension::Snapshot` / `Extension::Stage`: copy the real extension
 //!   directory into a run-scoped snapshot root and write the Rust-generated
 //!   conformance test extension into that root.
@@ -206,7 +207,8 @@ impl Lease {
 	/// Checks that every port is free of listeners and returns the lease.
 	pub fn Acquire(Name: &str, Ports: &[u16]) -> Result<Self, String> {
 		for Port in Ports {
-			let PIDs = Hosted::Platform::Process::Sweep::Listener_PIDs::Fn(*Port);
+			let PIDs =
+				Hosted::Platform::Process::Sweep::Listener_PIDs::Fn(*Port);
 
 			if !PIDs.is_empty() {
 				let Holders: Vec<String> =
@@ -255,7 +257,9 @@ impl Lease {
 
 		Grace: Duration,
 	) -> Hosted::Platform::Process::Sweep::Sweep_Report::Struct {
-		Hosted::Platform::Process::Sweep::Sweep_Listener::Fn(Port, Expected, Grace)
+		Hosted::Platform::Process::Sweep::Sweep_Listener::Fn(
+			Port, Expected, Grace,
+		)
 	}
 }
 

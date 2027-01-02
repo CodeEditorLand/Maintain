@@ -21,8 +21,8 @@
 //! - Closed states come from the canonical `PlaceholderState::Enum::ALL` family
 //!   and the typed `PlaceholderFields::Struct` slots are proven at compile
 //!   time; no lexical enum-label or field-token scan exists.
-//! - Registered in `Validate/Check.rs` and `Registry::Validators::Fn`; covered by
-//!   the generated VerificationMatrix coverage row `container-placeholder`;
+//! - Registered in `Validate/Check.rs` and `Registry::Validators::Fn`; covered
+//!   by the generated VerificationMatrix coverage row `container-placeholder`;
 //!   negative controls live in the module tests.
 //!
 //! ## Limits

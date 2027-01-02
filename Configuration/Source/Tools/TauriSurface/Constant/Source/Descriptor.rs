@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// The Tauri security descriptor path.
-pub const Const: &str =
-	"Element/Mountain/Configuration/TauriSecurity.json";
+pub const Const: &str = "Element/Mountain/Configuration/TauriSecurity.json";

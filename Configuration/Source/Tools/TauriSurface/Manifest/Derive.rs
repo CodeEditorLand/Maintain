@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Derive the typed Tauri surface manifest from the repository's sources.
+//! - `Fn`: Derive the typed Tauri surface manifest from the repository's
+//!   sources.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Derive the typed Tauri surface manifest from the repository's sources.
 ///
@@ -19,6 +21,10 @@ pub fn Fn(Root: &std::path::Path) -> Result<SurfaceManifest, String> {
 	ManifestFrom(Root, &Rendered)
 }
 
-use crate::Tools::TauriSurface::Manifest::From::Fn as ManifestFrom;
-use crate::Tools::TauriSurface::Manifest::Row::SurfaceManifest::Struct as SurfaceManifest;
-use crate::Tools::TauriSurface::Surface::Render::All::Fn as RenderArtifacts;
+use crate::Tools::TauriSurface::{
+	Manifest::{
+		From::Fn as ManifestFrom,
+		Row::SurfaceManifest::Struct as SurfaceManifest,
+	},
+	Surface::Render::All::Fn as RenderArtifacts,
+};

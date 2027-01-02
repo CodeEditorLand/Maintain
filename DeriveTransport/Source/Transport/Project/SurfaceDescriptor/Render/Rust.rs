@@ -3,15 +3,17 @@
 //! ## Contract
 //!
 //! - `Fn(Rows) -> Result<String, String>`: renders the deterministic Rust
-//!   projection through `Generator::Projection::Pool` and `ColumnNames`/`Field`/
-//!   `ColumnIdentifier`, then appends the universal Graph edges
-//!   (`SurfaceGraph::Edges`/`SurfaceGraph::RenderRust`).
+//!   projection through `Generator::Projection::Pool` and
+//!   `ColumnNames`/`Field`/ `ColumnIdentifier`, then appends the universal
+//!   Graph edges (`SurfaceGraph::Edges`/`SurfaceGraph::RenderRust`).
 //! - `MUST` emit rows, aliases and accessors from the same descriptor rows; no
 //!   row value is authored here.
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project::SurfaceDescriptor::Render`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Render`; the
+//!   parent module owns the shared contract.
 
 /// Render the typed Rust SurfaceDescriptor projection.
 pub fn Fn(
@@ -23,7 +25,9 @@ pub fn Fn(
 
 	for Name in ColumnNames::Const {
 		Columns.push(
-			Pool.Column(Rows.iter().map(|Row| Field::Fn(Row, Name).to_string())),
+			Pool.Column(
+				Rows.iter().map(|Row| Field::Fn(Row, Name).to_string()),
+			),
 		);
 	}
 
@@ -123,6 +127,4 @@ pub fn Fn(
 	Ok(Out)
 }
 
-use super::{ColumnIdentifier, ColumnNames, Field};
-
-use super::super::super::SurfaceGraph;
+use super::{super::super::SurfaceGraph, ColumnIdentifier, ColumnNames, Field};

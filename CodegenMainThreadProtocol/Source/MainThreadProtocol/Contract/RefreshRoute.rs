@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Key:&str, Route:&Value, Errors:&mut Vec<String>)`: require an object with non-empty `Feature`, `SkyChannel` and `MountainEffect` strings and append each refusal to `Errors`.
+//! - `Fn(Key:&str, Route:&Value, Errors:&mut Vec<String>)`: require an object
+//!   with non-empty `Feature`, `SkyChannel` and `MountainEffect` strings and
+//!   append each refusal to `Errors`.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Contract`; the parent module owns the shared contract.
+//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Contract`; the
+//!   parent module owns the shared contract.
 
 /// Validate one refresh route object.
 pub fn Fn(Key: &str, Route: &Value, Errors: &mut Vec<String>) {

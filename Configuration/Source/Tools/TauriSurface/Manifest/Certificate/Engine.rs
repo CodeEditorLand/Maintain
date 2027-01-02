@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Build the fresh engine certificate for one rendered surface.
 pub(in crate::Tools::TauriSurface) fn Fn(
@@ -59,6 +60,8 @@ pub(in crate::Tools::TauriSurface) fn Fn(
 
 use bbtree::unsync::BBTreeMap;
 
-use crate::Tools::TauriSurface::Manifest::Certificate::Generator::Fn as Certificate_Generator;
-use crate::Tools::TauriSurface::Manifest::Input::Rows::Fn as Input_Rows;
-use crate::Tools::TauriSurface::Manifest::Row::SurfaceManifest::Struct as SurfaceManifest;
+use crate::Tools::TauriSurface::Manifest::{
+	Certificate::Generator::Fn as Certificate_Generator,
+	Input::Rows::Fn as Input_Rows,
+	Row::SurfaceManifest::Struct as SurfaceManifest,
+};

@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Bypass_Clear_Removes_Verification_And_Package_Prune_Without_Test_Selection`, `Release_Test_Selection_Clears_Process_Last_Prune_Context`.
+//! - `Schema index`: declares
+//!   `Bypass_Clear_Removes_Verification_And_Package_Prune_Without_Test_Selection`,
+//!   `Release_Test_Selection_Clears_Process_Last_Prune_Context`.
 //!
 //! ## Limits
 //!

@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Render the canonical certificate text for one rendered surface.
 pub(in crate::Tools::TauriSurface) fn Fn(
@@ -21,5 +22,7 @@ pub(in crate::Tools::TauriSurface) fn Fn(
 	Hosted::Provenance::Emit::JSON(&Certificate)
 }
 
-use crate::Tools::TauriSurface::Manifest::Certificate::Engine::Fn as Certificate_Engine;
-use crate::Tools::TauriSurface::Manifest::Row::SurfaceManifest::Struct as SurfaceManifest;
+use crate::Tools::TauriSurface::Manifest::{
+	Certificate::Engine::Fn as Certificate_Engine,
+	Row::SurfaceManifest::Struct as SurfaceManifest,
+};

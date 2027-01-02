@@ -24,7 +24,8 @@ pub(in crate::Runner) fn Fn(
 	}
 }
 
-use crate::Assertion;
-use crate::Model::Step;
-use crate::Runner::Context::Struct as Context;
-use crate::Runner::Step::Input::Argument::Fn as Arg;
+use crate::{
+	Assertion,
+	Model::Step,
+	Runner::{Context::Struct as Context, Step::Input::Argument::Fn as Arg},
+};

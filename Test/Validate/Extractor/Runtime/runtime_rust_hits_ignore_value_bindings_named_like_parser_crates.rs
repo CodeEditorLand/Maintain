@@ -3,7 +3,6 @@
 /// Runtime Rust hits ignore value bindings named like parser crates.
 #[test]
 fn runtime_rust_hits_ignore_value_bindings_named_like_parser_crates() {
-
 	let Hits = Parse::Extract_Runtime_Rust_Hits(
 		r#"use Theme::StyleOf;
 
@@ -21,12 +20,11 @@ fn Sample(Scope: u8, Style: LocalStyle) {
 	)
 	.expect("syn parses runtime rust source");
 
-	let Observed:Vec<(String, usize)> =
+	let Observed: Vec<(String, usize)> =
 		Hits.into_iter().map(|Each| (Each.ID, Each.Line)).collect();
 
 	assert_eq!(
 		Observed,
-
 		vec![(String::from("Syntactic/Style/Eliminate/oxc/tsrs call"), 11)]
 	);
 }

@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one certificate outcome cache row from the shared verification ledger view.
+//! - `Struct`: one certificate outcome cache row from the shared verification
+//!   ledger view.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// One certificate outcome cache row from the shared verification ledger view.
 #[derive(

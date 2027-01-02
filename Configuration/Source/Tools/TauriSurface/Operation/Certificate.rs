@@ -6,11 +6,13 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Emit the shared Deriver certificate for the Tauri surface domain.
 pub(in crate::Tools::TauriSurface) fn Fn(
 	Root: &std::path::Path,
+
 	Out: Option<std::path::PathBuf>,
 ) -> Result<i32, String> {
 	let Outcome = match crate::Tools::Derive::DeriveTauriSurface(Root) {

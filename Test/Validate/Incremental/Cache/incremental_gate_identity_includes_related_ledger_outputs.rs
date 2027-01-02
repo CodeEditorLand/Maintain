@@ -3,7 +3,6 @@
 /// Incremental gate identity includes related ledger outputs.
 #[test]
 fn incremental_gate_identity_includes_related_ledger_outputs() {
-
 	let Outputs = Incremental::Related_Outputs("CodegenCheck");
 
 	assert!(!Outputs.is_empty());
@@ -34,7 +33,6 @@ fn incremental_gate_identity_includes_related_ledger_outputs() {
 
 	assert_eq!(
 		Incremental::Namespace_Of("Maintain.Validate"),
-
 		"maintain-validate"
 	);
 

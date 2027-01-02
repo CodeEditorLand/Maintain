@@ -76,9 +76,9 @@
 //!     attaches this cycle's prune and `Plan::Impact_Closure()` to the nested
 //!     `Pipeline` report (`With_Verification_Prune`/`With_Impact`), records the
 //!     same closure in `Report::Impact`, and re-emits that Pipeline row before
-//!     the test/verification metrics so the stored `Pipeline::Row::Struct` and top-level
-//!     `verification_prune`/`impact` describe this cycle; `Run_With` keeps its
-//!     injected seam, dry runs and unchanged plans write nothing.
+//!     the test/verification metrics so the stored `Pipeline::Row::Struct` and
+//!     top-level `verification_prune`/`impact` describe this cycle; `Run_With`
+//!     keeps its injected seam, dry runs and unchanged plans write nothing.
 //! - `Report::To_JSON` / `Report::To_JSONL` / `Report::Print`: deterministic
 //!   projections of one cycle (summary counters, nested `pipeline` report,
 //!   selected verification outcomes, test summary, additive top-level `impact`
@@ -1298,19 +1298,21 @@ pub fn Run(Root: &Path, Plan: &Plan, DryRun: bool) -> Result<Report, String> {
 
 		// The deferred stage runner emitted a Pipeline row with no Impact/prune
 		// context; re-emit the attached row before the test/verification
-		// metrics so Emit::Support::Preserve_Pipeline carries it into the final metrics
-		// report.
+		// metrics so Emit::Support::Preserve_Pipeline carries it into the final
+		// metrics report.
 		if let Ok(Each) = &Outcome {
 			if let Some(Pipeline) = &Each.Pipeline {
-				let _ =
-					crate::Performance::Metrics::Emit::Pipeline::Fn(Root, Pipeline);
+				let _ = crate::Performance::Metrics::Emit::Pipeline::Fn(
+					Root, Pipeline,
+				);
 			}
 		}
 
-		let Selection = crate::Performance::Metrics::Selection::Counts::Struct::From_Plan(
-			&Plan.Verification,
-		)
-		.With_Closure(&Plan.Impact_Closure());
+		let Selection =
+			crate::Performance::Metrics::Selection::Counts::Struct::From_Plan(
+				&Plan.Verification,
+			)
+			.With_Closure(&Plan.Impact_Closure());
 
 		if let Err(Why) = crate::Test::Impact::Emit_Metrics(
 			Root,

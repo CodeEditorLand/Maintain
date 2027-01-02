@@ -13,18 +13,18 @@
 //!   the shared contract.
 
 /// Launch every selected extension suite row from a Rest manifest.
-pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -> Outcome {
+pub(in crate::Runner) fn Fn(
+	Step: &Step,
+	Context: &Context,
+	State: &mut State,
+) -> Outcome {
 	if Context.DryRun {
 		return Skip(String::from(
 			"dry run: extension-suite launch suppressed",
 		));
 	}
 
-	let Package_Directory = match Arg(
-		Step,
-		Context,
-		"package_directory",
-	) {
+	let Package_Directory = match Arg(Step, Context, "package_directory") {
 		Some(Text) if !Text.trim().is_empty() => PathBuf::from(Text),
 
 		_ => {
@@ -91,25 +91,21 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 		.unwrap_or("")
 		.to_string();
 
-	if Executable_Text.is_empty()
-		|| !Path::new(&Executable_Text).is_file()
-	{
+	if Executable_Text.is_empty() || !Path::new(&Executable_Text).is_file() {
 		return Error(format!(
 			"extension-suite packaged Mountain executable missing under {}",
 			Package_Directory.display()
 		));
 	}
 
-	let Expected_Code = Arg_Or(Step, Context, "expect_code", "0")
-		.parse::<i32>()
-		.unwrap_or(0);
+	let Expected_Code =
+		Arg_Or(Step, Context, "expect_code", "0").parse::<i32>().unwrap_or(0);
 
 	let Timeout = Arg(Step, Context, "timeout_ms")
 		.and_then(|Text| Text.parse::<u64>().ok())
 		.map(Duration::from_millis);
 
-	let Run_Dir =
-		Run_Directory(State, Context).join("extension-suites");
+	let Run_Dir = Run_Directory(State, Context).join("extension-suites");
 
 	let User_Data_Root = Arg(Step, Context, "user_data_dir")
 		.filter(|Text| !Text.trim().is_empty())
@@ -120,11 +116,8 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 	let mut Passed = 0usize;
 
 	for Suite in Suites {
-		let ID = Suite
-			.get("id")
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string();
+		let ID =
+			Suite.get("id").and_then(Value::as_str).unwrap_or("").to_string();
 
 		let Suite_Dir = Run_Dir.join(Sanitize_File_Name(&ID));
 
@@ -236,9 +229,7 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 	let Observation_Name =
 		Arg_Or(Step, Context, "observation", "extension-suite");
 
-	State
-		.Observations
-		.insert(Observation_Name.clone(), Observation.clone());
+	State.Observations.insert(Observation_Name.clone(), Observation.clone());
 
 	let Detail = Truncate_Text(&Observation.to_string(), 600);
 
@@ -253,27 +244,38 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 	)
 }
 
-use std::path::Path;
-use std::path::PathBuf;
-use std::time::Duration;
+use std::{
+	path::{Path, PathBuf},
+	time::Duration,
+};
 
 use serde_json::Value;
 
-use crate::Adapter;
-use crate::Model::Step;
-use crate::ProductionParity;
-use crate::Runner::Context::Struct as Context;
-use crate::Runner::ExtensionSuite::Arguments::Fn as Extension_Suite_Arguments;
-use crate::Runner::ExtensionSuite::Rows::Fn as Extension_Suite_Rows;
-use crate::Runner::ExtensionSuite::Target_Root::Fn as Extension_Suite_Target_Root;
-use crate::Runner::Outcome::Error::Fn as Error;
-use crate::Runner::Outcome::Skip::Fn as Skip;
-use crate::Runner::Outcome::Struct as Outcome;
-use crate::Runner::State::Struct as State;
-use crate::Runner::Step::Assertion::Apply::Fn as Apply_Assertions;
-use crate::Runner::Step::Input::Argument::Fn as Arg;
-use crate::Runner::Step::Input::Argument_Or::Fn as Arg_Or;
-use crate::Runner::Step::Input::Parse_Paths::Fn as Parse_Paths;
-use crate::Runner::Step::Path::Run_Directory::Fn as Run_Directory;
-use crate::Runner::Step::Path::Sanitize_File_Name::Fn as Sanitize_File_Name;
-use crate::Runner::Step::Truncate_Text::Fn as Truncate_Text;
+use crate::{
+	Adapter,
+	Model::Step,
+	ProductionParity,
+	Runner::{
+		Context::Struct as Context,
+		ExtensionSuite::{
+			Arguments::Fn as Extension_Suite_Arguments,
+			Rows::Fn as Extension_Suite_Rows,
+			Target_Root::Fn as Extension_Suite_Target_Root,
+		},
+		Outcome::{Error::Fn as Error, Skip::Fn as Skip, Struct as Outcome},
+		State::Struct as State,
+		Step::{
+			Assertion::Apply::Fn as Apply_Assertions,
+			Input::{
+				Argument::Fn as Arg,
+				Argument_Or::Fn as Arg_Or,
+				Parse_Paths::Fn as Parse_Paths,
+			},
+			Path::{
+				Run_Directory::Fn as Run_Directory,
+				Sanitize_File_Name::Fn as Sanitize_File_Name,
+			},
+			Truncate_Text::Fn as Truncate_Text,
+		},
+	},
+};

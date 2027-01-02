@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Holds Maintain's function-pointer registry rows: `Codegen::Verb::Struct` and
-//!   `Codegen::Verbs::Fn()`, `Derivation::Gate::Struct` and
-//!   `Derivation::Gates::Fn()`, `Validator::Struct` and `Validators::Fn()`,
-//!   the derived `Codegen::Operations::Fn()` / `Codegen::Find::Fn()` /
+//! - Holds Maintain's function-pointer registry rows: `Codegen::Verb::Struct`
+//!   and `Codegen::Verbs::Fn()`, `Derivation::Gate::Struct` and
+//!   `Derivation::Gates::Fn()`, `Validator::Struct` and `Validators::Fn()`, the
+//!   derived `Codegen::Operations::Fn()` / `Codegen::Find::Fn()` /
 //!   `Codegen::Help::Fn()` consumers, `Drift::Findings_From::Fn` /
 //!   `Drift::Findings::Fn()` and `Drift::Validate::Fn()`.
 //! - The pure generation-registry data tables (`Schema`/`Generation_Schema`,
@@ -28,11 +28,11 @@
 //!   through `Codegen::Ledger_ID::Fn()`; no verb row authors it twice.
 //! - `Derivation::Gates::Fn()`: every `Gate::Derivation::Fn` outcome with its
 //!   runner and declared inputs.
-//! - `Validators::Fn()`: every `Validate::Registry::All` checker with its runner
-//!   and declared inputs.
-//! - `Drift::Findings::Fn(Root)`: fails on any missing, duplicate, unexpected or
-//!   drifted row/section between the published `DerivedGenerationRegistry` rows
-//!   and these typed tables (no JSON round-trip).
+//! - `Validators::Fn()`: every `Validate::Registry::All` checker with its
+//!   runner and declared inputs.
+//! - `Drift::Findings::Fn(Root)`: fails on any missing, duplicate, unexpected
+//!   or drifted row/section between the published `DerivedGenerationRegistry`
+//!   rows and these typed tables (no JSON round-trip).
 //! - `Drift::Validate::Fn()`: structural and cross-table checks (duplicates,
 //!   empty columns, policy vs outputs, certificate in outputs, codegen verb
 //!   links, operation/enum order, gate resolution, behavior domain id/version).
@@ -52,8 +52,8 @@
 //!   against `Codegen::Verbs::Fn()` (names, help docs, enum order, operation
 //!   order) so a hand edit that diverges fails the gate/test.
 //! - `Gate::Fn` rows and `Gate::Generation` checks are not in
-//!   `Derivation::Gates::Fn()`; ledger `Gate` names owned by `Gate::Fn`
-//!   resolve through `Gate.rs` source membership exactly as before.
+//!   `Derivation::Gates::Fn()`; ledger `Gate` names owned by `Gate::Fn` resolve
+//!   through `Gate.rs` source membership exactly as before.
 //!
 //! Because: generators, derivations, gates, validators and CLI verbs used to be
 //! hand-edited in several lists and drifted; one typed table renders the ledger

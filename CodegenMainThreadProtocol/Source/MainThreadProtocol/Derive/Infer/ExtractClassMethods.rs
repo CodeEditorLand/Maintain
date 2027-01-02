@@ -2,11 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Body:&str) -> BBTreeSet<String>`: strip TypeScript member modifiers and collect every method name starting with `$` that is followed by `(` or `<`.
+//! - `Fn(Body:&str) -> BBTreeSet<String>`: strip TypeScript member modifiers
+//!   and collect every method name starting with `$` that is followed by `(` or
+//!   `<`.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Derive::Infer`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `CodegenMainThreadProtocol::MainThreadProtocol::Derive::Infer`; the parent
+//!   module owns the shared contract.
 
 /// Extract the `$` method names of one stock class body.
 pub fn Fn(Body: &str) -> BBTreeSet<String> {

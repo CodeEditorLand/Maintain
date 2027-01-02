@@ -2,11 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path, Facts:&Store::Upstream::VSCodeProtocol::Fact, Upstream:&BBTreeMap<...>) -> Result<BBTreeMap<String,Vec<Struct>>, String>`: scan the pinned `Constants::StockRoot::Const` `mainThread*.ts` files for `class` declarations implementing `MainThread*Shape`, index their `$` methods per declared and inherited shape, and refuse a customer whose shape has a method it does not implement.
+//! - `Fn(LandRoot:&Path, Facts:&Store::Upstream::VSCodeProtocol::Fact,
+//!   Upstream:&BBTreeMap<...>) -> Result<BBTreeMap<String,Vec<Struct>>,
+//!   String>`: scan the pinned `Constants::StockRoot::Const` `mainThread*.ts`
+//!   files for `class` declarations implementing `MainThread*Shape`, index
+//!   their `$` methods per declared and inherited shape, and refuse a customer
+//!   whose shape has a method it does not implement.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Derive::Infer`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `CodegenMainThreadProtocol::MainThreadProtocol::Derive::Infer`; the parent
+//!   module owns the shared contract.
 
 /// Infer stock MainThread customers from the pinned upstream tree.
 pub fn Fn(
@@ -208,5 +215,9 @@ use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use crate::MainThreadProtocol::{
 	Constants::StockRoot::Const as StockRoot,
-	Derive::Infer::{Customer::Struct as Struct, ExtractClassMethods::Fn as ExtractClassMethods, MatchBrace::Fn as MatchBrace},
+	Derive::Infer::{
+		Customer::Struct,
+		ExtractClassMethods::Fn as ExtractClassMethods,
+		MatchBrace::Fn as MatchBrace,
+	},
 };

@@ -8,9 +8,10 @@
 //! - `Emits_The_Scenario_Schema_Artifact`: `Schema::JSON` emits the
 //!   `land.scenario-runner.schema/1` JSON Schema with the closed action
 //!   vocabulary.
-//! - `Runs_The_No_Launch_Selftest_Scenario`: `Runner::Entry::Run::Fn("runner-selftest")`
-//!   passes three steps, skips one and finalizes a `PASS` report with the
-//!   external `land.scenario-runner.report/1` schema.
+//! - `Runs_The_No_Launch_Selftest_Scenario`:
+//!   `Runner::Entry::Run::Fn("runner-selftest")` passes three steps, skips one
+//!   and finalizes a `PASS` report with the external
+//!   `land.scenario-runner.report/1` schema.
 //! - `Runs_The_Typed_Assertion_Negative_Control`: `Runner::Entry::Run::Fn(
 //!   "runner-negative-control")` passes every step (wrong assertions and broken
 //!   conformance fixtures invert through `Expect = "fail"`) and records one
@@ -170,9 +171,13 @@ fn Runs_The_No_Launch_Selftest_Scenario() {
 
 	let Overrides: BBTreeMap<String, String> = BBTreeMap::new();
 
-	let Result =
-		::Scenario::Runner::Entry::Run::Fn(&Root, "runner-selftest", false, &Overrides)
-			.expect("runner-selftest runs");
+	let Result = ::Scenario::Runner::Entry::Run::Fn(
+		&Root,
+		"runner-selftest",
+		false,
+		&Overrides,
+	)
+	.expect("runner-selftest runs");
 
 	assert_eq!(Result.Report.Verdict, ::Scenario::Report::Verdict::Pass);
 
@@ -1842,11 +1847,7 @@ fn Resolves_Versioned_Prettier_Manifest() {
 fn Resolves_Extension_Suite_Launch_Arguments() {
 	use std::path::{Path, PathBuf};
 
-	use ::Scenario::Runner::ExtensionSuite::{
-		Arguments,
-		Rows,
-		Target_Root,
-	};
+	use ::Scenario::Runner::ExtensionSuite::{Arguments, Rows, Target_Root};
 
 	let Manifest: serde_json::Value = serde_json::json!({
 		"extensions": {
@@ -1899,19 +1900,15 @@ fn Resolves_Extension_Suite_Launch_Arguments() {
 
 	assert_eq!(Selected.len(), 1);
 
-	assert!(
-		Rows::Fn(&Manifest, &[String::from("missing-suite")])
-			.is_err()
-	);
+	assert!(Rows::Fn(&Manifest, &[String::from("missing-suite")]).is_err());
 
 	assert!(
 		Rows::Fn(&serde_json::json!({}), &[]).is_err(),
 		"a manifest without extensions.suites is refused"
 	);
 
-	let Target_Root = Target_Root::Fn(Path::new(
-		"C:/Stage/out/vs/land-test/manifest.json",
-	));
+	let Target_Root =
+		Target_Root::Fn(Path::new("C:/Stage/out/vs/land-test/manifest.json"));
 
 	assert_eq!(Target_Root, PathBuf::from("C:/Stage"));
 
@@ -1949,9 +1946,8 @@ fn Resolves_Extension_Suite_Launch_Arguments() {
 		"a temporary workspace suite needs a workspace folder"
 	);
 
-	let Workspace_Arguments =
-		Arguments::Fn(&Rows[1], &Target_Root, None, None)
-			.expect("workspace suite arguments");
+	let Workspace_Arguments = Arguments::Fn(&Rows[1], &Target_Root, None, None)
+		.expect("workspace suite arguments");
 
 	assert_eq!(
 		Workspace_Arguments,

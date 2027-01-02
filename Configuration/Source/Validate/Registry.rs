@@ -6,8 +6,9 @@
 //!   pure function of the shared `Options::Struct` returning a
 //!   `Report::Report`.
 //! - `All`: the validators in execution order, projected from
-//!   `crate::Registry::Validators::Fn()`; the registry row owns name, description
-//!   and runner. The tool-owned wrappers below stay here as typed adapters.
+//!   `crate::Registry::Validators::Fn()`; the registry row owns name,
+//!   description and runner. The tool-owned wrappers below stay here as typed
+//!   adapters.
 //! - `Find`: look one validator up by its `--Only` name.
 //! - `MUST NOT` run a validator or read files at registry construction; `All`
 //!   only returns function pointers (mechanism: plain `fn` items).
@@ -17,8 +18,9 @@
 //!
 //! ## Limits
 //!
-//! - External entries (`Tools::*::Check`) are wired in `Registry::Validators::Fn`
-//!   through the wrappers below; a missing module is not referenced.
+//! - External entries (`Tools::*::Check`) are wired in
+//!   `Registry::Validators::Fn` through the wrappers below; a missing module is
+//!   not referenced.
 //! - Order is fixed by `Registry::Validators::Fn()`, not configurable; `--Only`
 //!   filters without reordering.
 

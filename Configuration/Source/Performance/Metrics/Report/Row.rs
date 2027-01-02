@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the unified `land.performance.metrics/1` report over stage, cache, fact-scan, selection, verification, pipeline, execution and fan-out rows.
+//! - `Struct`: the unified `land.performance.metrics/1` report over stage,
+//!   cache, fact-scan, selection, verification, pipeline, execution and fan-out
+//!   rows.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// The unified `land.performance.metrics/1` report.
 #[derive(
@@ -74,15 +77,17 @@ pub struct Struct {
 }
 
 use ::PerformanceDocumentation as Documentation;
-use crate::Performance::Metrics::Cache::Layout::Struct as Cache_Layout_Row;
-use crate::Performance::Metrics::Cache::Row::Struct as Cache_Row;
-use crate::Performance::Metrics::Execution::Row::Struct as Execution_Row;
-use crate::Performance::Metrics::Fact::Struct as Fact_Row;
-use crate::Performance::Metrics::Package;
-use crate::Performance::Metrics::Pipeline::Row::Struct as Pipeline_Row;
-use crate::Performance::Metrics::Report::Fanout::Struct as Fanout_Row;
-use crate::Performance::Metrics::Scan::Struct as Scan_Row;
-use crate::Performance::Metrics::Selection::Row::Struct as Selection_Row;
-use crate::Performance::Metrics::Side_Pass;
-use crate::Performance::Metrics::Stage::Row::Struct as Stage_Row;
-use crate::Performance::Metrics::Verification::Row::Struct as Verification_Row;
+
+use crate::Performance::Metrics::{
+	Cache::{Layout::Struct as Cache_Layout_Row, Row::Struct as Cache_Row},
+	Execution::Row::Struct as Execution_Row,
+	Fact::Struct as Fact_Row,
+	Package,
+	Pipeline::Row::Struct as Pipeline_Row,
+	Report::Fanout::Struct as Fanout_Row,
+	Scan::Struct as Scan_Row,
+	Selection::Row::Struct as Selection_Row,
+	Side_Pass,
+	Stage::Row::Struct as Stage_Row,
+	Verification::Row::Struct as Verification_Row,
+};

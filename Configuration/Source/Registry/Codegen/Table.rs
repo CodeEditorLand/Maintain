@@ -22,9 +22,9 @@
 /// declaration (enum + operations order + registry rows) and adds the
 /// Maintain-only parts Carrier cannot own — clap `ValueEnum`
 /// derives, `Operations::Const` (LazyLock sorted by `Operation_Order`), `Run`
-/// fn pointers and `Enum_Order` filled by `Registry::Codegen::Verbs::Fn()`. No parallel
-/// enum/operations/registry table exists; other triple-maintained tables use
-/// `Carrier::Define_Closed_Verb_Table!`.
+/// fn pointers and `Enum_Order` filled by `Registry::Codegen::Verbs::Fn()`. No
+/// parallel enum/operations/registry table exists; other triple-maintained
+/// tables use `Carrier::Define_Closed_Verb_Table!`.
 macro_rules! Define_Codegen_Verb_Table {
 
 	(

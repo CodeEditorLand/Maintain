@@ -1313,8 +1313,7 @@ pub fn InferWithIndex(
 ) -> Result<Inference, String> {
 	let mut Result = Inference::default();
 
-	let (Upstream, _) =
-		super::MainThreadProtocol::Derive::Collect::Fn(Facts);
+	let (Upstream, _) = super::MainThreadProtocol::Derive::Collect::Fn(Facts);
 
 	let Wire = &Policy.WireDerivation;
 

@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Row, Name) -> String`: the text value of the named column, or the empty string when absent or not text.
+//! - `Fn(Row, Name) -> String`: the text value of the named column, or the
+//!   empty string when absent or not text.
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project::SurfaceDescriptor::Cell`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Cell`; the parent
+//!   module owns the shared contract.
 
 /// Read one text column of a derived row, or the empty string.
 pub(in crate::Transport::Project::SurfaceDescriptor) fn Fn(

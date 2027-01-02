@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Render every generated artefact from the repository's current sources.
+//! - `Fn`: Render every generated artefact from the repository's current
+//!   sources.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Render every generated artefact from the repository's current sources.
 ///
@@ -119,28 +121,41 @@ pub fn Fn(Root: &std::path::Path) -> Result<Artifacts, String> {
 	})
 }
 
-use bbtree::unsync::BBTreeMap;
-use bbtree::unsync::BBTreeSet;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
-use crate::Tools::TauriSurface::Command::Resolve::Fn as ResolveRegisteredCommands;
-use crate::Tools::TauriSurface::Constant::Artifact::CapabilitiesDirectory::Const as CAPABILITIES_DIR;
-use crate::Tools::TauriSurface::Constant::Artifact::Certificate::Const as CERTIFICATE;
-use crate::Tools::TauriSurface::Constant::Artifact::GeneratedSecurity::Const as GENERATED_SECURITY;
-use crate::Tools::TauriSurface::Constant::Artifact::GeneratedSecurityProfiles::Const as GENERATED_SECURITY_PROFILES;
-use crate::Tools::TauriSurface::Constant::Artifact::Permissions::Const as PERMISSIONS;
-use crate::Tools::TauriSurface::Constant::Artifact::ProfilePermissionsDirectory::Const as PROFILE_PERMISSIONS_DIR;
-use crate::Tools::TauriSurface::Descriptor::PrimaryPolicy::Fn as PrimaryPolicy;
-use crate::Tools::TauriSurface::Descriptor::Read::Fn as ReadDescriptor;
-use crate::Tools::TauriSurface::Manifest::Certificate::Render::Fn as RenderCertificate;
-use crate::Tools::TauriSurface::Manifest::From::Fn as ManifestFrom;
-use crate::Tools::TauriSurface::Profile::Projection::Project::Fn as ProjectProfiles;
-use crate::Tools::TauriSurface::Profile::Render::SecurityRust::Fn as RenderSecurityProfilesRust;
-use crate::Tools::TauriSurface::Profile::Resolve::Features::Fn as ResolvedProfileFeatures;
-use crate::Tools::TauriSurface::Surface::Artifacts::Struct as Artifacts;
-use crate::Tools::TauriSurface::Surface::Build::Fn as BuildCapability;
-use crate::Tools::TauriSurface::Surface::Capability::Struct as Capability;
-use crate::Tools::TauriSurface::Surface::Csp::Pairs::Fn as CspPairs;
-use crate::Tools::TauriSurface::Surface::Render::CapabilityJSON::Fn as RenderCapabilityJSON;
-use crate::Tools::TauriSurface::Surface::Render::PermissionsTOML::Fn as RenderPermissionsTOML;
-use crate::Tools::TauriSurface::Surface::Render::SecurityRust::Fn as RenderTauriSecurityRust;
-use crate::Tools::TauriSurface::Webview::Derive::Fn as DeriveRequiredPermissions;
+use crate::Tools::TauriSurface::{
+	Command::Resolve::Fn as ResolveRegisteredCommands,
+	Constant::Artifact::{
+		CapabilitiesDirectory::Const as CAPABILITIES_DIR,
+		Certificate::Const as CERTIFICATE,
+		GeneratedSecurity::Const as GENERATED_SECURITY,
+		GeneratedSecurityProfiles::Const as GENERATED_SECURITY_PROFILES,
+		Permissions::Const as PERMISSIONS,
+		ProfilePermissionsDirectory::Const as PROFILE_PERMISSIONS_DIR,
+	},
+	Descriptor::{
+		PrimaryPolicy::Fn as PrimaryPolicy,
+		Read::Fn as ReadDescriptor,
+	},
+	Manifest::{
+		Certificate::Render::Fn as RenderCertificate,
+		From::Fn as ManifestFrom,
+	},
+	Profile::{
+		Projection::Project::Fn as ProjectProfiles,
+		Render::SecurityRust::Fn as RenderSecurityProfilesRust,
+		Resolve::Features::Fn as ResolvedProfileFeatures,
+	},
+	Surface::{
+		Artifacts::Struct as Artifacts,
+		Build::Fn as BuildCapability,
+		Capability::Struct as Capability,
+		Csp::Pairs::Fn as CspPairs,
+		Render::{
+			CapabilityJSON::Fn as RenderCapabilityJSON,
+			PermissionsTOML::Fn as RenderPermissionsTOML,
+			SecurityRust::Fn as RenderTauriSecurityRust,
+		},
+	},
+	Webview::Derive::Fn as DeriveRequiredPermissions,
+};

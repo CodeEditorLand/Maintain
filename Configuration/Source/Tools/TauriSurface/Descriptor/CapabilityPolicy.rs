@@ -3,11 +3,13 @@
 //! ## Contract
 //!
 //! - `Struct`: One capability policy row from `TauriSecurity.json`.
-//! - `Type`: the canonical `CapabilityPolicyKind` Container row; `As_Container` wraps the body.
+//! - `Type`: the canonical `CapabilityPolicyKind` Container row; `As_Container`
+//!   wraps the body.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// One capability policy row from `TauriSecurity.json`.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]

@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Scan one authored source file for Tauri webview API usage, calling `Add(Permission, Reason)` for every plugin command it requires.
+//! - `Fn`: Scan one authored source file for Tauri webview API usage, calling
+//!   `Add(Permission, Reason)` for every plugin command it requires.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Scan one authored source file for Tauri webview API usage, calling
 /// `Add(Permission, Reason)` for every plugin command it requires.

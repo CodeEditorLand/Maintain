@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Report::Row::Struct, Selection_JSON, Prefix) -> serde_json::Value`: combined selection/cache savings object for JSON report extras, with an additive `impact` object when the report carries Impact closure counts.
+//! - `Fn(Report::Row::Struct, Selection_JSON, Prefix) -> serde_json::Value`:
+//!   combined selection/cache savings object for JSON report extras, with an
+//!   additive `impact` object when the report carries Impact closure counts.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// Combined selection/cache savings object for JSON report extras; when the
 /// report carries Impact closure counts, an additive `impact` object is
@@ -40,6 +43,7 @@ pub fn Fn(
 	Out
 }
 
-use crate::Performance::Metrics::Report::Row::Struct as Report;
-use crate::Performance::Metrics::Savings::Cache::Fn as Cache_Savings;
-use crate::Performance::Metrics::Savings::Run::Fn as Run_Savings;
+use crate::Performance::Metrics::{
+	Report::Row::Struct as Report,
+	Savings::{Cache::Fn as Cache_Savings, Run::Fn as Run_Savings},
+};

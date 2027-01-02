@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Evaluate_JSON_And_JSONL_Project_Closure_Prune_Verdicts_Deterministically`, `Evaluate_JSON_Trace_Only_Rows_Stay_Incomparable_And_Deterministic`.
+//! - `Schema index`: declares
+//!   `Evaluate_JSON_And_JSONL_Project_Closure_Prune_Verdicts_Deterministically`,
+//!   `Evaluate_JSON_Trace_Only_Rows_Stay_Incomparable_And_Deterministic`.
 //!
 //! ## Limits
 //!

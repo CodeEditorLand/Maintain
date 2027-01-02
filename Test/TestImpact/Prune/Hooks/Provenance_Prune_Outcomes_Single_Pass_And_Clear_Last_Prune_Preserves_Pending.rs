@@ -1,6 +1,7 @@
 //! # Test::TestImpact::Prune::Hooks::Provenance_Prune_Outcomes_Single_Pass_And_Clear_Last_Prune_Preserves_Pending: Provenance prune outcomes single pass and clear last prune preserves pending.
 
-/// Provenance prune outcomes single pass and clear last prune preserves pending.
+/// Provenance prune outcomes single pass and clear last prune preserves
+/// pending.
 #[test]
 fn Provenance_Prune_Outcomes_Single_Pass_And_Clear_Last_Prune_Preserves_Pending()
  {
@@ -218,10 +219,13 @@ fn Provenance_Prune_Outcomes_Single_Pass_And_Clear_Last_Prune_Preserves_Pending(
 	Incremental::Reset_Prune_State();
 }
 
-use LibraryMaintain::Test::Impact::{self, Suite};
-use LibraryMaintain::Validate::Incremental;
-
+use LibraryMaintain::{
+	Test::Impact::{self, Suite},
+	Validate::Incremental,
+};
 use TestSupport::{Environment, Scratch, Serial};
 
-use crate::Support::Temp::Fn as Temp;
-use crate::Support::TypeScript_Suite::Fn as TypeScript_Suite;
+use crate::Support::{
+	Temp::Fn as Temp,
+	TypeScript_Suite::Fn as TypeScript_Suite,
+};

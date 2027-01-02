@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct`: the inputs shared by every step of one run: the Land root, the
-//!   neutral in-repo run root (`Target/scenario` unless `run_root` overrides it),
-//!   the dry-run flag and the `--Scenario-Argument` overrides.
+//!   neutral in-repo run root (`Target/scenario` unless `run_root` overrides
+//!   it), the dry-run flag and the `--Scenario-Argument` overrides.
 //! - `New`, `Package_Directory`, `Extension_Source`, `Runs_Directory`, `Host`
 //!   and `Port` read the run inputs and overrides; `As_Container` wraps the row
 //!   as the canonical `ScenarioContext` Container row (`Type`).

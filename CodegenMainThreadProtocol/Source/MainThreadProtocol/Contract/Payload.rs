@@ -2,11 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Key:&str, Mapping:&Policy::PayloadShape, Parameters:&[Value], Errors:&mut Vec<String>) -> Option<Value>`: validate the object field indices, chat buffer index and show-text-document parameter requirement against the upstream parameters and return the JSON payload mapping.
+//! - `Fn(Key:&str, Mapping:&Policy::PayloadShape, Parameters:&[Value],
+//!   Errors:&mut Vec<String>) -> Option<Value>`: validate the object field
+//!   indices, chat buffer index and show-text-document parameter requirement
+//!   against the upstream parameters and return the JSON payload mapping.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Contract`; the parent module owns the shared contract.
+//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Contract`; the
+//!   parent module owns the shared contract.
 
 /// Validate one authored payload mapping against the upstream parameters.
 pub fn Fn(

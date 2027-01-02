@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Pool:&Pool) -> String`: render the pooled string, payload and guard arrays and the pooled-string, payload, guard, provider-owner and refresh-route decoder helpers.
+//! - `Fn(Pool:&Pool) -> String`: render the pooled string, payload and guard
+//!   arrays and the pooled-string, payload, guard, provider-owner and
+//!   refresh-route decoder helpers.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Render::Pool`; the parent module owns the shared contract.
+//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Render::Pool`;
+//!   the parent module owns the shared contract.
 
 /// Render the shared pool and decoder lines.
 pub fn Fn(Pool: &Pool) -> String {
@@ -139,4 +142,7 @@ pub fn Fn(Pool: &Pool) -> String {
 
 use serde_json::Value;
 
-use crate::MainThreadProtocol::Render::Pool::{Field::JSONRow::Fn as JSON_Row, State::Struct as Pool};
+use crate::MainThreadProtocol::Render::Pool::{
+	Field::JSONRow::Fn as JSON_Row,
+	State::Struct as Pool,
+};

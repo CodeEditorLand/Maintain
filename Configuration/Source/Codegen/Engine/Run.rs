@@ -4,7 +4,8 @@
 //!
 //! - `Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool>`:
 //!   dispatch one codegen operation to the `Run` pointer of its
-//!   `Registry::Codegen::Verbs::Fn` row and return whether any artefact changed.
+//!   `Registry::Codegen::Verbs::Fn` row and return whether any artefact
+//!   changed.
 //! - Every registered generator operation is wrapped by the shared
 //!   content-addressed stage cache (`Hosted::Stage::Cache`): the key is the
 //!   generator's declared inputs digested through `Provenance::Digest`, the
@@ -28,12 +29,13 @@
 //!   lists are deleted through the one generation-effect interpreter
 //!   (`Emit::Apply::Fn` with `Delete`); a dry run reports them without
 //!   deleting. Cache outcomes are reported through `Hosted::Stage::Detail`.
-//! - `MUST` cover every `Verb::Enum` variant (mechanism: `Registry::Drift::Validate::Fn()`
-//!   reports `UnregisteredCodegenVariant` and `Test/Derivation/Registration.rs`
-//!   fails when the enum and registry sets differ).
+//! - `MUST` cover every `Verb::Enum` variant (mechanism:
+//!   `Registry::Drift::Validate::Fn()` reports `UnregisteredCodegenVariant` and
+//!   `Test/Derivation/Registration.rs` fails when the enum and registry sets
+//!   differ).
 //! - `MUST` forward `DryRun` to every generator that takes it; `Reconcile`
-//!   takes no flag (mechanism: the per-row `Codegen::Run::<Verb>::Fn` dispatch leaves in
-//!   `Registry/Codegen/Run.rs`).
+//!   takes no flag (mechanism: the per-row `Codegen::Run::<Verb>::Fn` dispatch
+//!   leaves in `Registry/Codegen/Run.rs`).
 //! - Refuses an operation with no registry row as `Enum::Refused`.
 //!
 //! ## Limits
@@ -72,7 +74,8 @@ pub fn Fn(
 ) -> ErrorResultType<bool> {
 	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
 		Hosted::Stage::Measure(|| {
-			let Some(Row) = crate::Registry::Codegen::Find::Fn(Operation) else {
+			let Some(Row) = crate::Registry::Codegen::Find::Fn(Operation)
+			else {
 				return (
 					Err(RuntimeErrorEnum::Refused(format!(
 						"codegen operation `{Operation:?}` is not registered \
@@ -85,9 +88,10 @@ pub fn Fn(
 				);
 			};
 
-			let Generator = ::GeneratorRegistry::Generators()
-				.iter()
-				.find(|Each| Each.ID == crate::Registry::Codegen::Ledger_ID::Fn(Row));
+			let Generator =
+				::GeneratorRegistry::Generators().iter().find(|Each| {
+					Each.ID == crate::Registry::Codegen::Ledger_ID::Fn(Row)
+				});
 
 			let Some(Generator) = Generator else {
 				let Outcome = (Row.Run)(LandRoot, DryRun);

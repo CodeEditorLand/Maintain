@@ -35,7 +35,7 @@ mod Generated;
 mod Says;
 
 /// Whether `At` declares itself generated, in its own head.
-pub fn Fn(At:&Path) -> bool {
+pub fn Fn(At: &Path) -> bool {
 	if !At.is_file() {
 		return false;
 	}

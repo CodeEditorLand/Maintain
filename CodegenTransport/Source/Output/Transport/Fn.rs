@@ -6,7 +6,8 @@
 //!   `DeriveTransport::Transport::Fn`, validate it with
 //!   `Common::Transport::Manifest::Validate::Manifest`, project the canonical
 //!   canonical `Common::Notice::SurfaceDescriptor` (`Container<SurfaceKind>`)
-//!   rows through `DeriveTransport::Transport::Project::SurfaceDescriptor::Derive::Fn`
+//!   rows through
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Derive::Fn`
 //!   (NoticeID + Body, including the SkyEvent, SwallowPolicy and DisablePolicy
 //!   policy rows formerly owned by DispatchGraph), emit the universal Graph
 //!   edges and type-shape catalog, and write each generated file through
@@ -18,10 +19,10 @@
 //!   `Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs`
 //!   and `Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts`; the
 //!   retired DispatchGraph projections are no longer emitted.
-//! - `MUST` refuse an unclassified route: `SurfaceDescriptor::Derive::Fn` errors on an
-//!   entry id outside the five classified families, so the build and the
-//!   `Codegen Transport --Check` gate fail instead of emitting a row without an
-//!   origin.
+//! - `MUST` refuse an unclassified route: `SurfaceDescriptor::Derive::Fn`
+//!   errors on an entry id outside the five classified families, so the build
+//!   and the `Codegen Transport --Check` gate fail instead of emitting a row
+//!   without an origin.
 //! - `MUST` gate the published derived Process rows: after the Process rows are
 //!   published, `DeriveTransport::Transport::Project::Process::Published_Gate`
 //!   reads them back from `Store::Derived::Process`, rebuilds the canonical

@@ -11,7 +11,11 @@
 //!   the shared contract.
 
 /// Fetch one HTTP URL and compare the status.
-pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -> Outcome {
+pub(in crate::Runner) fn Fn(
+	Step: &Step,
+	Context: &Context,
+	State: &mut State,
+) -> Outcome {
 	if Context.DryRun {
 		return Skip(String::from("dry run: HTTP fetch suppressed"));
 	}
@@ -24,9 +28,8 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 
 	let Timeout = Millis(Step, Context, "timeout_ms", 5000);
 
-	let Expected: u16 = Arg_Or(Step, Context, "expect_status", "200")
-		.parse()
-		.unwrap_or(200);
+	let Expected: u16 =
+		Arg_Or(Step, Context, "expect_status", "200").parse().unwrap_or(200);
 
 	let Sample = Arg(Step, Context, "sample_bytes")
 		.and_then(|Value| Value.parse::<usize>().ok())
@@ -49,9 +52,7 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 
 			let Name = Arg_Or(Step, Context, "name", &Step.ID);
 
-			State
-				.Observations
-				.insert(Name.clone(), Observation.clone());
+			State.Observations.insert(Name.clone(), Observation.clone());
 
 			Apply_Assertions(
 				Step,
@@ -68,15 +69,21 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 	}
 }
 
-use crate::Adapter;
-use crate::Model::Step;
-use crate::Runner::Context::Struct as Context;
-use crate::Runner::Outcome::Error::Fn as Error;
-use crate::Runner::Outcome::Skip::Fn as Skip;
-use crate::Runner::Outcome::Struct as Outcome;
-use crate::Runner::State::Struct as State;
-use crate::Runner::Step::Assertion::Apply::Fn as Apply_Assertions;
-use crate::Runner::Step::Input::Argument::Fn as Arg;
-use crate::Runner::Step::Input::Argument_Or::Fn as Arg_Or;
-use crate::Runner::Step::Input::Milliseconds::Fn as Millis;
-use crate::Runner::Step::Truncate_Text::Fn as Truncate_Text;
+use crate::{
+	Adapter,
+	Model::Step,
+	Runner::{
+		Context::Struct as Context,
+		Outcome::{Error::Fn as Error, Skip::Fn as Skip, Struct as Outcome},
+		State::Struct as State,
+		Step::{
+			Assertion::Apply::Fn as Apply_Assertions,
+			Input::{
+				Argument::Fn as Arg,
+				Argument_Or::Fn as Arg_Or,
+				Milliseconds::Fn as Millis,
+			},
+			Truncate_Text::Fn as Truncate_Text,
+		},
+	},
+};

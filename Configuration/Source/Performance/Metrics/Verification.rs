@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Certificate_Outcome`, `Outcome_Stage`, `Row`, `Shard_Provenance`, `Shard_Root`.
+//! - `Schema index`: declares `Certificate_Outcome`, `Outcome_Stage`, `Row`,
+//!   `Shard_Provenance`, `Shard_Root`.
 //!
 //! ## Limits
 //!

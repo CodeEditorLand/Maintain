@@ -12,7 +12,11 @@
 //!   contract.
 
 /// Read or reset the shared Hosted diagnostic registry.
-pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -> Outcome {
+pub(in crate::Runner) fn Fn(
+	Step: &Step,
+	Context: &Context,
+	State: &mut State,
+) -> Outcome {
 	if Arg_Or(Step, Context, "reset", "false") == "true" {
 		Hosted::Diagnostic::Reset();
 	}
@@ -22,10 +26,7 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 	let mut Counters = serde_json::Map::new();
 
 	for (Code, Count) in &Snapshot.Counters {
-		Counters.insert(
-			Code.As_Str().to_string(),
-			serde_json::json!(Count),
-		);
+		Counters.insert(Code.As_Str().to_string(), serde_json::json!(Count));
 	}
 
 	let mut Recent: Vec<Value> = Vec::new();
@@ -34,9 +35,7 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 		let Fields: serde_json::Map<String, Value> = Record
 			.Fields
 			.iter()
-			.map(|(Key, Value)| {
-				(Key.clone(), Value::String(Value.clone()))
-			})
+			.map(|(Key, Value)| (Key.clone(), Value::String(Value.clone())))
 			.collect();
 
 		Recent.push(serde_json::json!({
@@ -61,12 +60,9 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 		"total": Snapshot.Total,
 	});
 
-	let Observation_Name =
-		Arg_Or(Step, Context, "observation", "diagnostics");
+	let Observation_Name = Arg_Or(Step, Context, "observation", "diagnostics");
 
-	State
-		.Observations
-		.insert(Observation_Name.clone(), Observation.clone());
+	State.Observations.insert(Observation_Name.clone(), Observation.clone());
 
 	let Detail = Truncate_Text(&Observation.to_string(), 600);
 
@@ -83,10 +79,16 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 
 use serde_json::Value;
 
-use crate::Model::Step;
-use crate::Runner::Context::Struct as Context;
-use crate::Runner::Outcome::Struct as Outcome;
-use crate::Runner::State::Struct as State;
-use crate::Runner::Step::Assertion::Apply::Fn as Apply_Assertions;
-use crate::Runner::Step::Input::Argument_Or::Fn as Arg_Or;
-use crate::Runner::Step::Truncate_Text::Fn as Truncate_Text;
+use crate::{
+	Model::Step,
+	Runner::{
+		Context::Struct as Context,
+		Outcome::Struct as Outcome,
+		State::Struct as State,
+		Step::{
+			Assertion::Apply::Fn as Apply_Assertions,
+			Input::Argument_Or::Fn as Arg_Or,
+			Truncate_Text::Fn as Truncate_Text,
+		},
+	},
+};

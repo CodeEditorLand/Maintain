@@ -3,7 +3,6 @@
 /// Impact selection maps scenario definition to probes and negative control.
 #[test]
 fn impact_selection_maps_scenario_definition_to_probes_and_negative_control() {
-
 	let Plan = Impact(&[
 		"Element/Maintain/Scenario/Source/Definition/ConformanceStatusBar.toml",
 	]);
@@ -14,13 +13,11 @@ fn impact_selection_maps_scenario_definition_to_probes_and_negative_control() {
 
 	assert!(
 		Scenarios.iter().any(|Each| Each == "conformance-statusbar-prettier"),
-
 		"{Scenarios:?}"
 	);
 
 	assert!(
 		Scenarios.iter().any(|Each| Each == "runner-negative-control"),
-
 		"{Scenarios:?}"
 	);
 
@@ -30,7 +27,6 @@ fn impact_selection_maps_scenario_definition_to_probes_and_negative_control() {
 		Probes.iter().any(|Each| {
 			Each == "conformance-statusbar-prettier#status-item-once"
 		}),
-
 		"{Probes:?}"
 	);
 
@@ -38,7 +34,6 @@ fn impact_selection_maps_scenario_definition_to_probes_and_negative_control() {
 		Probes.iter().any(|Each| {
 			Each == "conformance-statusbar-prettier#statusbar-duplicates-absent"
 		}),
-
 		"{Probes:?}"
 	);
 
@@ -47,18 +42,14 @@ fn impact_selection_maps_scenario_definition_to_probes_and_negative_control() {
 			Each.Name == "conformance-statusbar-prettier"
 				&& Each.Reasons.iter().any(|Reason| {
 					Reason.contains("ConformanceStatusBar.toml")
-
 						&& Reason.contains("definition")
 				})
 		}),
-
 		"{:?}",
-
 		Plan.Scenarios
 	);
 }
 
 use LibraryMaintain::Validate::Select;
 
-use crate::Support::Selection::Impact::Fn as Impact;
-use crate::Support::Selection::Names::Fn as Names;
+use crate::Support::Selection::{Impact::Fn as Impact, Names::Fn as Names};

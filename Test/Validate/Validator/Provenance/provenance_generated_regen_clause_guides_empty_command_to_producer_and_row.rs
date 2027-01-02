@@ -2,8 +2,8 @@
 
 /// Provenance generated regen clause guides empty command to producer and row.
 #[test]
-fn provenance_generated_regen_clause_guides_empty_command_to_producer_and_row() {
-
+fn provenance_generated_regen_clause_guides_empty_command_to_producer_and_row()
+{
 	use Check::Provenance::Regen_Clause;
 
 	let Empty = Regen_Clause("Maintain Foo", "", "Maintain.Foo");
@@ -18,9 +18,7 @@ fn provenance_generated_regen_clause_guides_empty_command_to_producer_and_row() 
 
 	let Exact = Regen_Clause(
 		"Maintain Foo",
-
 		"cargo run -q -p Maintain -- Foo",
-
 		"Maintain.Foo",
 	);
 

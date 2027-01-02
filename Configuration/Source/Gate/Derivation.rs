@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Vec<Outcome::Struct>`: runs every `Registry::Derivation::Gates::Fn()`
-//!   row in registry order and returns one named outcome per check. Rows that
-//!   declare `Needs_Root` resolve the Land root once through
-//!   `Runtime::Root::Fn::Fn`; a root failure pushes `DerivationRoot` and stops.
-//!   The registry rows are:
+//! - `Fn() -> Vec<Outcome::Struct>`: runs every
+//!   `Registry::Derivation::Gates::Fn()` row in registry order and returns one
+//!   named outcome per check. Rows that declare `Needs_Root` resolve the Land
+//!   root once through `Runtime::Root::Fn::Fn`; a root failure pushes
+//!   `DerivationRoot` and stops. The registry rows are:
 //!   - `FeatureMatrixCheck`: `FeatureMatrix::Derive::Fn` succeeds and every
 //!     structural invariant holds (`Matrix::Ok`).
 //!   - `FeatureCoreCheck`: `FeatureCore::Validate::Check` reports no non-Ok
@@ -65,8 +65,8 @@
 //! - `ValidationHarnessCheck` does not pass `--Strict`.
 //!
 //! Because: a derivation with no gate is an orphan;
-//! `Registry::Derivation::Gates::Fn` is the one table connecting the registry, the
-//! typed domains and the gate harness.
+//! `Registry::Derivation::Gates::Fn` is the one table connecting the registry,
+//! the typed domains and the gate harness.
 
 /// Build the derivation-integration gate outcomes from
 /// `Registry::Derivation::Gates::Fn`.

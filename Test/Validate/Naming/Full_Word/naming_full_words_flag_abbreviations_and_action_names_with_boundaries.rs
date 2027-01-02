@@ -3,7 +3,6 @@
 /// Naming full words flag abbreviations and action names with boundaries.
 #[test]
 fn naming_full_words_flag_abbreviations_and_action_names_with_boundaries() {
-
 	use Check::Acronym_Naming::{
 		Find_Abbreviation,
 		Find_Action,
@@ -19,7 +18,6 @@ fn naming_full_words_flag_abbreviations_and_action_names_with_boundaries() {
 
 	assert_eq!(
 		Find_Abbreviation("BuildConfig"),
-
 		Some(("Config", "Configuration"))
 	);
 
@@ -33,31 +31,18 @@ fn naming_full_words_flag_abbreviations_and_action_names_with_boundaries() {
 
 	for Canonical in [
 		"Configuration",
-
 		"Environment",
-
 		"Directory",
-
 		"Argument",
-
 		"Source",
-
 		"Destination",
-
 		"Message",
-
 		"Request",
-
 		"Response",
-
 		"Error",
-
 		"Function",
-
 		"Err",
-
 		"Fn",
-
 		"FnOnce",
 	] {
 		assert_eq!(Find_Abbreviation(Canonical), None, "{Canonical}");
@@ -77,27 +62,16 @@ fn naming_full_words_flag_abbreviations_and_action_names_with_boundaries() {
 
 	for Canonical in [
 		"Parse",
-
 		"Validate",
-
 		"Render",
-
 		"Resolve",
-
 		"Build",
-
 		"Read",
-
 		"Write",
-
 		"Collect",
-
 		"Normalize",
-
 		"Convert",
-
 		"Err",
-
 		"Fn",
 	] {
 		assert_eq!(Find_Action(Canonical), None, "{Canonical}");

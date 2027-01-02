@@ -2,11 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Recursively list files under `Root` with one of `Extensions`, skipping `Skip` directory names and `.test.`/`.spec.` files, in deterministic order through the shared `Hosted::Scan::Files` walker (links followed, errors refused).
+//! - `Fn`: Recursively list files under `Root` with one of `Extensions`,
+//!   skipping `Skip` directory names and `.test.`/`.spec.` files, in
+//!   deterministic order through the shared `Hosted::Scan::Files` walker (links
+//!   followed, errors refused).
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Recursively list files under `Root` with one of `Extensions`, skipping
 /// `Skip` directory names and `.test.`/`.spec.` files, in deterministic order

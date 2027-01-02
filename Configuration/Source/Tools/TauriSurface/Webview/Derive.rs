@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Derive every webview plugin permission required by authored sources.
 ///
@@ -78,10 +79,12 @@ pub fn Fn(
 	Ok(Required)
 }
 
-use bbtree::unsync::BBTreeMap;
-use bbtree::unsync::BBTreeSet;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
-use crate::Tools::TauriSurface::Constant::Scan::SkipDirectories::Const as SKIP_DIRECTORIES;
-use crate::Tools::TauriSurface::Constant::Scan::SourceExtensions::Const as SOURCE_EXTENSIONS;
-use crate::Tools::TauriSurface::Webview::Scan::Fn as ScanWebviewSource;
-use crate::Tools::TauriSurface::Webview::WalkFiles::Fn as WalkFiles;
+use crate::Tools::TauriSurface::{
+	Constant::Scan::{
+		SkipDirectories::Const as SKIP_DIRECTORIES,
+		SourceExtensions::Const as SOURCE_EXTENSIONS,
+	},
+	Webview::{Scan::Fn as ScanWebviewSource, WalkFiles::Fn as WalkFiles},
+};

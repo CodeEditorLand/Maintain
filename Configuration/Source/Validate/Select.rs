@@ -24,12 +24,13 @@
 //!   `Gate` that names a registered validator selects that validator and a
 //!   named gate selects the gate.
 //! - Explicit validator/gate input declarations (`Registry::Validators::Fn`,
-//!   `Registry::Derivation::Gates::Fn`, `VerificationMatrix::Registry::Gate_Inputs`)
-//!   are `File` (path/directory/glob), `Owner` (`Registry::Owners` name) and
-//!   `Digest` (ledger input/output selector) declarations. A changed file or
-//!   explicit `--Owner` that matches a declared input selects that validator or
-//!   gate directly; a selected generator/ledger entry matches declarations by
-//!   its `Source`, `Inputs`, `Outputs`, owner and selectors. Broad generator
+//!   `Registry::Derivation::Gates::Fn`,
+//!   `VerificationMatrix::Registry::Gate_Inputs`) are `File`
+//!   (path/directory/glob), `Owner` (`Registry::Owners` name) and `Digest`
+//!   (ledger input/output selector) declarations. A changed file or explicit
+//!   `--Owner` that matches a declared input selects that validator or gate
+//!   directly; a selected generator/ledger entry matches declarations by its
+//!   `Source`, `Inputs`, `Outputs`, owner and selectors. Broad generator
 //!   changes therefore narrow to the validators and gates that declare their
 //!   inputs instead of falling back to the full matrix.
 //! - Shard-aware selection (`--Shard` / `Request.Shards`): every requested

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct`: one closed budget row (`ID`, `Title`, `Unit`,
-//!   `Regression_Basis_Points`, `Improvement_Basis_Points`); every threshold
-//!   is relative basis points, never an absolute time, byte or count ceiling.
+//!   `Regression_Basis_Points`, `Improvement_Basis_Points`); every threshold is
+//!   relative basis points, never an absolute time, byte or count ceiling.
 //!
 //! ## Limits
 //!

@@ -1,13 +1,18 @@
 //! # Performance::Metrics::Test::Process::Process_Sample_Reads_FactScan_Shared_Snapshot_With_Override: Sample::Process::Fn reads the shared FactScan snapshot with an explicit override.
 
-/// Sample::Process::Fn reads the shared FactScan snapshot with an explicit override.
+/// Sample::Process::Fn reads the shared FactScan snapshot with an explicit
+/// override.
 #[test]
 fn Process_Sample_Reads_FactScan_Shared_Snapshot_With_Override() {
 	let Metrics = Hosted::FactScan::Metrics::Shared();
 
 	Metrics.Clear();
 
-	assert!(crate::Performance::Metrics::Sample::Process::Fn(None, None).Fact_Scan.is_none());
+	assert!(
+		crate::Performance::Metrics::Sample::Process::Fn(None, None)
+			.Fact_Scan
+			.is_none()
+	);
 
 	Metrics.Record(&Hosted::FactScan::Stats::FactScanStatsRow {
 		Files: 5,
@@ -48,9 +53,15 @@ fn Process_Sample_Reads_FactScan_Shared_Snapshot_With_Override() {
 
 	Metrics.Clear();
 
-	assert!(crate::Performance::Metrics::Sample::Process::Fn(None, None).Fact_Scan.is_none());
+	assert!(
+		crate::Performance::Metrics::Sample::Process::Fn(None, None)
+			.Fact_Scan
+			.is_none()
+	);
 }
 
-use crate::Performance::Metrics::Build::Fn as Build;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
-use crate::Performance::Metrics::Test::Record::Fn as Record;
+use crate::Performance::Metrics::{
+	Build::Fn as Build,
+	Sample::Input::Struct as Sample,
+	Test::Record::Fn as Record,
+};

@@ -3,9 +3,8 @@
 /// Shard selection validates names and full and unchanged plans.
 #[test]
 fn shard_selection_validates_names_and_full_and_unchanged_plans() {
-
 	let Unknown = Select::Request {
-		Shards:vec![String::from("Missing")],
+		Shards: vec![String::from("Missing")],
 		..Select::Request::default()
 	};
 
@@ -23,9 +22,7 @@ fn shard_selection_validates_names_and_full_and_unchanged_plans() {
 
 	let Unchanged = Select::Build_With_Changed(
 		&Root(),
-
-		&Select::Request { Changed:true, ..Select::Request::default() },
-
+		&Select::Request { Changed: true, ..Select::Request::default() },
 		Vec::new(),
 	)
 	.expect("unchanged plan");
@@ -37,5 +34,4 @@ fn shard_selection_validates_names_and_full_and_unchanged_plans() {
 
 use LibraryMaintain::Validate::Select;
 
-use crate::Support::Core::Root::Fn as Root;
-use crate::Support::Selection::Names::Fn as Names;
+use crate::Support::{Core::Root::Fn as Root, Selection::Names::Fn as Names};

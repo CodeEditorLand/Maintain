@@ -1,6 +1,7 @@
 //! # Test::TestImpact::Cache::Scenario_Cache_Outcomes_Integrate_With_Shared_Ledger_Metrics_And_Override_Digests: Scenario cache outcomes integrate with the shared ledger, metrics and override digests.
 
-/// Scenario cache outcomes integrate with the shared ledger, metrics and override digests.
+/// Scenario cache outcomes integrate with the shared ledger, metrics and
+/// override digests.
 #[test]
 fn Scenario_Cache_Outcomes_Integrate_With_Shared_Ledger_Metrics_And_Override_Digests()
  {
@@ -34,13 +35,15 @@ fn Scenario_Cache_Outcomes_Integrate_With_Shared_Ledger_Metrics_And_Override_Dig
 
 	Hosted::Stage::Reset();
 
-	let First = ::Scenario::Runner::Entry::Run::Fn(Root, Path_Str, false, &Overrides)
-		.expect("first scenario run");
+	let First =
+		::Scenario::Runner::Entry::Run::Fn(Root, Path_Str, false, &Overrides)
+			.expect("first scenario run");
 
 	assert_eq!(First.Report.Verdict, ::Scenario::Report::Verdict::Pass);
 
-	let Second = ::Scenario::Runner::Entry::Run::Fn(Root, Path_Str, false, &Overrides)
-		.expect("second scenario run");
+	let Second =
+		::Scenario::Runner::Entry::Run::Fn(Root, Path_Str, false, &Overrides)
+			.expect("second scenario run");
 
 	assert_eq!(Second.Report.Verdict, ::Scenario::Report::Verdict::Pass);
 
@@ -77,20 +80,23 @@ fn Scenario_Cache_Outcomes_Integrate_With_Shared_Ledger_Metrics_And_Override_Dig
 
 	Keyed.insert(String::from("input"), String::from("Override.txt"));
 
-	let Third = ::Scenario::Runner::Entry::Run::Fn(Root, Path_Str, false, &Keyed)
-		.expect("override scenario run");
+	let Third =
+		::Scenario::Runner::Entry::Run::Fn(Root, Path_Str, false, &Keyed)
+			.expect("override scenario run");
 
 	assert_eq!(Third.Report.Verdict, ::Scenario::Report::Verdict::Pass);
 
-	let Fourth = ::Scenario::Runner::Entry::Run::Fn(Root, Path_Str, false, &Keyed)
-		.expect("override scenario hit");
+	let Fourth =
+		::Scenario::Runner::Entry::Run::Fn(Root, Path_Str, false, &Keyed)
+			.expect("override scenario hit");
 
 	assert_eq!(Fourth.Report.Verdict, ::Scenario::Report::Verdict::Pass);
 
 	Scratch::Write::Fn(&Temp.Root, "Override.txt", "two\n");
 
-	let Fifth = ::Scenario::Runner::Entry::Run::Fn(Root, Path_Str, false, &Keyed)
-		.expect("override changed scenario run");
+	let Fifth =
+		::Scenario::Runner::Entry::Run::Fn(Root, Path_Str, false, &Keyed)
+			.expect("override changed scenario run");
 
 	assert_eq!(Fifth.Report.Verdict, ::Scenario::Report::Verdict::Pass);
 
@@ -126,15 +132,17 @@ fn Scenario_Cache_Outcomes_Integrate_With_Shared_Ledger_Metrics_And_Override_Dig
 		Each.Namespace == "maintain-test" && Each.Name == "scenario:cache-probe"
 	}));
 
-	let Sixth = ::Scenario::Runner::Entry::Run::Fn(Root, Path_Str, false, &Overrides)
-		.expect("post-prune scenario run");
+	let Sixth =
+		::Scenario::Runner::Entry::Run::Fn(Root, Path_Str, false, &Overrides)
+			.expect("post-prune scenario run");
 
 	assert_eq!(Sixth.Report.Verdict, ::Scenario::Report::Verdict::Pass);
 
-	let Rehydrated = LibraryMaintain::Performance::Metrics::Emit::Verification::Fn(
-		Root, None, None, None,
-	)
-	.expect("emit metrics after post-prune re-record");
+	let Rehydrated =
+		LibraryMaintain::Performance::Metrics::Emit::Verification::Fn(
+			Root, None, None, None,
+		)
+		.expect("emit metrics after post-prune re-record");
 
 	let Verification =
 		Rehydrated.Verification.as_ref().expect("verification row");
@@ -151,7 +159,6 @@ fn Scenario_Cache_Outcomes_Integrate_With_Shared_Ledger_Metrics_And_Override_Dig
 }
 
 use LibraryMaintain::Validate::Incremental;
-
 use TestSupport::{Environment, Scratch, Serial};
 
 use crate::Support::Temp::Fn as Temp;

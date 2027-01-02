@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Resolve every registered handler entry to its wire command name.
 ///
@@ -73,7 +74,11 @@ pub fn Fn(
 
 use bbtree::unsync::BBTreeSet;
 
-use crate::Tools::TauriSurface::Command::Index::Fn as IndexTauriCommands;
-use crate::Tools::TauriSurface::Command::Parse::Handler::Fn as ParseGenerateHandler;
-use crate::Tools::TauriSurface::Command::Row::RegisteredCommand::Struct as RegisteredCommand;
-use crate::Tools::TauriSurface::Constant::Source::MountainSource::Const as MOUNTAIN_SOURCE;
+use crate::Tools::TauriSurface::{
+	Command::{
+		Index::Fn as IndexTauriCommands,
+		Parse::Handler::Fn as ParseGenerateHandler,
+		Row::RegisteredCommand::Struct as RegisteredCommand,
+	},
+	Constant::Source::MountainSource::Const as MOUNTAIN_SOURCE,
+};

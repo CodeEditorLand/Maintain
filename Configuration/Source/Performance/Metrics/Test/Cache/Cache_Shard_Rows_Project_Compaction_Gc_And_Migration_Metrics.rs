@@ -86,7 +86,8 @@ fn Cache_Shard_Rows_Project_Compaction_Gc_And_Migration_Metrics() {
 	}));
 }
 
-use crate::Performance::Metrics::Build::Fn as Build;
-use crate::Performance::Metrics::Render::JSON::Fn as Render_JSON;
-use crate::Performance::Metrics::Render::JSONL::Fn as Render_JSONL;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
+use crate::Performance::Metrics::{
+	Build::Fn as Build,
+	Render::{JSON::Fn as Render_JSON, JSONL::Fn as Render_JSONL},
+	Sample::Input::Struct as Sample,
+};

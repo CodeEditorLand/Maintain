@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: shared scanner cache decision counters from `Hosted::Scan::Metrics::Snapshot`; `From<&Snapshot>` projects one snapshot.
+//! - `Struct`: shared scanner cache decision counters from
+//!   `Hosted::Scan::Metrics::Snapshot`; `From<&Snapshot>` projects one
+//!   snapshot.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// Shared scanner cache decision counters from
 /// `Hosted::Scan::Metrics::Snapshot`.

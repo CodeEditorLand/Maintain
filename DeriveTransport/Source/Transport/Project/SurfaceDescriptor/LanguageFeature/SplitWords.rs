@@ -8,10 +8,14 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project::SurfaceDescriptor::LanguageFeature`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::LanguageFeature`;
+//!   the parent module owns the shared contract.
 
 /// Split a CamelCase identifier into lowercase words.
-pub(in crate::Transport::Project::SurfaceDescriptor) fn Fn(Text: &str) -> Vec<String> {
+pub(in crate::Transport::Project::SurfaceDescriptor) fn Fn(
+	Text: &str,
+) -> Vec<String> {
 	let mut Words: Vec<String> = Vec::new();
 
 	let mut Current = String::new();

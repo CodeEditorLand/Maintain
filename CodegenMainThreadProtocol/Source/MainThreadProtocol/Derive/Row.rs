@@ -2,11 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Key, Shape, Method, Fact, Wire, Owner, Reason, Parameters, Payload, Contract, Source_Digest) -> Store::Derived::Row::DerivedRowType`: build one typed `Store::Derived::Kind::MainThreadProtocol` row with every storable column, the derived-row provenance and the source digest.
+//! - `Fn(Key, Shape, Method, Fact, Wire, Owner, Reason, Parameters, Payload,
+//!   Contract, Source_Digest) -> Store::Derived::Row::DerivedRowType`: build
+//!   one typed `Store::Derived::Kind::MainThreadProtocol` row with every
+//!   storable column, the derived-row provenance and the source digest.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Derive`; the parent module owns the shared contract.
+//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Derive`; the
+//!   parent module owns the shared contract.
 
 /// Build one typed `Derived::MainThreadProtocol` row for a derived method.
 pub fn Fn(
@@ -247,7 +251,19 @@ pub fn Fn(
 use serde_json::Value;
 
 use crate::MainThreadProtocol::{
-	Constants::{Direction::Const as Direction, Provenance::Const as Provenance},
-	Derive::Field::{Column::Fn as Column, Str::Fn as Str},
-	Derive::Text::{Async::Fn as Is_Async, Guard::Fn as Guard_Text, Parameter::Fn as Parameter_Text, Payload::Fn as Payload_Text, Provider::Fn as Provider_Text, Refresh::Fn as Refresh_Text},
+	Constants::{
+		Direction::Const as Direction,
+		Provenance::Const as Provenance,
+	},
+	Derive::{
+		Field::{Column::Fn as Column, Str::Fn as Str},
+		Text::{
+			Async::Fn as Is_Async,
+			Guard::Fn as Guard_Text,
+			Parameter::Fn as Parameter_Text,
+			Payload::Fn as Payload_Text,
+			Provider::Fn as Provider_Text,
+			Refresh::Fn as Refresh_Text,
+		},
+	},
 };

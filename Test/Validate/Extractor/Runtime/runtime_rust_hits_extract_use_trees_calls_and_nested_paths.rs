@@ -3,7 +3,6 @@
 /// Runtime Rust hits extract use trees calls and nested paths.
 #[test]
 fn runtime_rust_hits_extract_use_trees_calls_and_nested_paths() {
-
 	let Hits = Parse::Extract_Runtime_Rust_Hits(
 		r#"use Rest::Transpile::Helper;
 use Syntactic::Parse;
@@ -19,25 +18,18 @@ fn Sample() {
 	)
 	.expect("syn parses runtime rust source");
 
-	let Observed:Vec<(String, usize)> =
+	let Observed: Vec<(String, usize)> =
 		Hits.into_iter().map(|Each| (Each.ID, Each.Line)).collect();
 
 	assert_eq!(
 		Observed,
-
 		vec![
 			(String::from("Rest::Transpile call"), 1),
-
 			(String::from("Syntactic/Style/Eliminate/oxc/tsrs call"), 2),
-
 			(String::from("Script::Bind call"), 6),
-
 			(String::from("Rest::Transpile call"), 7),
-
 			(String::from("Syntactic/Style/Eliminate/oxc/tsrs call"), 8),
-
 			(String::from("Script::Bind call"), 9),
-
 			(String::from("Syntactic/Style/Eliminate/oxc/tsrs call"), 10),
 		]
 	);

@@ -1,6 +1,7 @@
 //! # CodegenMainThreadProtocol::MainThreadProtocol::Tests::Contract::RejectsImplicitBothPaths: a contract declaring both raw relay and Mountain forward without an explicit non-overlapping split is refused, and an implicit Split is refused
 
-/// A contract declaring both raw relay and Mountain forward without an explicit non-overlapping split is refused, and an implicit Split is refused
+/// A contract declaring both raw relay and Mountain forward without an explicit
+/// non-overlapping split is refused, and an implicit Split is refused
 #[test]
 fn Contract_Rejects_Implicit_Both_Paths_And_Implicit_Split() {
 	let mut Errors = Vec::new();

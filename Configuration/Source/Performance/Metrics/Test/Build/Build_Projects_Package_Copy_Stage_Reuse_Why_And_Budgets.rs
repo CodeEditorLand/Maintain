@@ -55,42 +55,61 @@ fn Build_Projects_Package_Copy_Stage_Reuse_Why_And_Budgets() {
 
 	let JSONL = Render_JSONL(&Report);
 
-	assert!(
-		JSONL.lines().any(|Each| Each.contains("\"kind\":\"package\""))
-	);
+	assert!(JSONL.lines().any(|Each| Each.contains("\"kind\":\"package\"")));
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value::Fn(&Report, "package.copy-misses"),
+		crate::Performance::Metrics::Budget::Value::Fn(
+			&Report,
+			"package.copy-misses"
+		),
 		Some(1)
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value::Fn(&Report, "package.stage-misses"),
+		crate::Performance::Metrics::Budget::Value::Fn(
+			&Report,
+			"package.stage-misses"
+		),
 		Some(1)
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value::Fn(&Report, "package.copied-files"),
+		crate::Performance::Metrics::Budget::Value::Fn(
+			&Report,
+			"package.copied-files"
+		),
 		Some(2)
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value::Fn(&Report, "package.copied-bytes"),
+		crate::Performance::Metrics::Budget::Value::Fn(
+			&Report,
+			"package.copied-bytes"
+		),
 		Some(20)
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value::Fn(&Report, "package.copy-wall-millis"),
+		crate::Performance::Metrics::Budget::Value::Fn(
+			&Report,
+			"package.copy-wall-millis"
+		),
 		Some(5)
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value::Fn(&Report, "package.stage-wall-millis"),
+		crate::Performance::Metrics::Budget::Value::Fn(
+			&Report,
+			"package.stage-wall-millis"
+		),
 		Some(9)
 	);
 
 	assert_eq!(
-		crate::Performance::Metrics::Budget::Value::Fn(&Report, "reuse.package-misses"),
+		crate::Performance::Metrics::Budget::Value::Fn(
+			&Report,
+			"reuse.package-misses"
+		),
 		Some(2)
 	);
 
@@ -160,12 +179,26 @@ fn Build_Projects_Package_Copy_Stage_Reuse_Why_And_Budgets() {
 
 	assert!(Empty.Package.is_none());
 
-	assert_eq!(crate::Performance::Metrics::Budget::Value::Fn(&Empty, "package.copy-misses"), None);
+	assert_eq!(
+		crate::Performance::Metrics::Budget::Value::Fn(
+			&Empty,
+			"package.copy-misses"
+		),
+		None
+	);
 
-	assert_eq!(crate::Performance::Metrics::Budget::Value::Fn(&Empty, "reuse.package-misses"), None);
+	assert_eq!(
+		crate::Performance::Metrics::Budget::Value::Fn(
+			&Empty,
+			"reuse.package-misses"
+		),
+		None
+	);
 }
 
-use crate::Performance::Metrics::Build::Fn as Build;
-use crate::Performance::Metrics::Render::JSONL::Fn as Render_JSONL;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
-use crate::Performance::Metrics::Test::Record::Fn as Record;
+use crate::Performance::Metrics::{
+	Build::Fn as Build,
+	Render::JSONL::Fn as Render_JSONL,
+	Sample::Input::Struct as Sample,
+	Test::Record::Fn as Record,
+};

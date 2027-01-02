@@ -1,6 +1,7 @@
 //! # Performance::Metrics::Test::Render::Render_JSON_And_JSONL_Are_Deterministic: Render::JSON::Fn and Render::JSONL::Fn are deterministic and carry canonical keys.
 
-/// Render::JSON::Fn and Render::JSONL::Fn are deterministic and carry canonical keys.
+/// Render::JSON::Fn and Render::JSONL::Fn are deterministic and carry canonical
+/// keys.
 #[test]
 fn Render_JSON_And_JSONL_Are_Deterministic() {
 	let Report = Build(&Sample {
@@ -34,9 +35,10 @@ fn Render_JSON_And_JSONL_Are_Deterministic() {
 	assert_eq!(Render_JSONL(&Report), Render_JSONL(&Report));
 }
 
-use crate::Performance::Metrics::Build::Fn as Build;
-use crate::Performance::Metrics::Render::JSON::Fn as Render_JSON;
-use crate::Performance::Metrics::Render::JSONL::Fn as Render_JSONL;
-use crate::Performance::Metrics::Report::Schema::Const as Schema;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
-use crate::Performance::Metrics::Test::Record::Fn as Record;
+use crate::Performance::Metrics::{
+	Build::Fn as Build,
+	Render::{JSON::Fn as Render_JSON, JSONL::Fn as Render_JSONL},
+	Report::Schema::Const as Schema,
+	Sample::Input::Struct as Sample,
+	Test::Record::Fn as Record,
+};

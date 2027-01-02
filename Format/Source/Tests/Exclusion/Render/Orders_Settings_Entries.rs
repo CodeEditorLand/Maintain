@@ -37,9 +37,7 @@ fn Orders_Settings_Entries() {
 	let Folders: Vec<String> = crate::Exclusion::Source::Rules()
 		.iter()
 		.flat_map(|Each| {
-			Each.Excluded_Folder
-				.iter()
-				.map(|Folder| (*Folder).to_string())
+			Each.Excluded_Folder.iter().map(|Folder| (*Folder).to_string())
 		})
 		.collect();
 
@@ -48,10 +46,7 @@ fn Orders_Settings_Entries() {
 		.nth(1)
 		.expect("the settings carry the excluded folders array");
 
-	let Body = Rest
-		.split("    ],\n")
-		.next()
-		.expect("the folder array closes");
+	let Body = Rest.split("    ],\n").next().expect("the folder array closes");
 
 	let Rendered: Vec<String> = Body
 		.lines()

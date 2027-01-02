@@ -6,10 +6,13 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Render one capability as tab-indented JSON with a trailing newline.
-pub(in crate::Tools::TauriSurface) fn Fn(Capability: &Capability) -> Result<String, String> {
+pub(in crate::Tools::TauriSurface) fn Fn(
+	Capability: &Capability,
+) -> Result<String, String> {
 	use serde::Serialize;
 
 	let mut Buffer: Vec<u8> = Vec::new();

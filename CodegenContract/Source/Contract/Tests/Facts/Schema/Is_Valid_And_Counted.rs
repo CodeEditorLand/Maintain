@@ -9,11 +9,14 @@ fn Schema_Is_Valid_And_Counted() {
 
 	assert!(Facts::Validate_Schema(&Types).is_empty());
 
-	let Pins:usize = Types.iter().map(|Each| Each.Pins.len()).sum();
+	let Pins: usize = Types.iter().map(|Each| Each.Pins.len()).sum();
 
 	assert!(Pins > 0, "contract types carry source pins");
 
-	let Names = Types.iter().map(|Each| Each.Name.as_str()).collect::<bbtree::unsync::BBTreeSet<_>>();
+	let Names = Types
+		.iter()
+		.map(|Each| Each.Name.as_str())
+		.collect::<bbtree::unsync::BBTreeSet<_>>();
 
 	assert_eq!(Names.len(), Types.len(), "type names are unique");
 

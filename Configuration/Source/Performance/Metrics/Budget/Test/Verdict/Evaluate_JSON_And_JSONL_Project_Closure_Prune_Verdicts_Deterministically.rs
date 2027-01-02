@@ -1,9 +1,9 @@
 //! # Performance::Metrics::Budget::Test::Verdict::Evaluate_JSON_And_JSONL_Project_Closure_Prune_Verdicts_Deterministically: Evaluate JSON and JSONL project closure and prune verdicts deterministically.
 
-/// Evaluate JSON and JSONL project closure and prune verdicts deterministically.
+/// Evaluate JSON and JSONL project closure and prune verdicts
+/// deterministically.
 #[test]
-fn Evaluate_JSON_And_JSONL_Project_Closure_Prune_Verdicts_Deterministically()
- {
+fn Evaluate_JSON_And_JSONL_Project_Closure_Prune_Verdicts_Deterministically() {
 	let Baseline = Build(&Sample {
 		Stages: vec![Gate(100, Hosted::Stage::Cache_Status::Miss)],
 
@@ -17,43 +17,45 @@ fn Evaluate_JSON_And_JSONL_Project_Closure_Prune_Verdicts_Deterministically()
 			..Default::default()
 		}),
 
-		Selection: Some(crate::Performance::Metrics::Selection::Counts::Struct {
-			Selected_Total: 4,
+		Selection: Some(
+			crate::Performance::Metrics::Selection::Counts::Struct {
+				Selected_Total: 4,
 
-			Impact: Some(crate::Performance::Metrics::Selection::Impact::Struct {
-				Mode: String::from("selected"),
+				Impact: Some(
+					crate::Performance::Metrics::Selection::Impact::Struct {
+						Mode: String::from("selected"),
 
-				Owners: Common::Notice::ContainerCount::New(1),
+						Owners: Common::Notice::ContainerCount::New(1),
 
-				Producers: Common::Notice::ContainerCount::New(2),
+						Producers: Common::Notice::ContainerCount::New(2),
 
-				Total: Common::Notice::ContainerCount::New(5),
+						Total: Common::Notice::ContainerCount::New(5),
 
-				..Default::default()
-			}),
-
-			..Default::default()
-		}),
-
-		Verification_Prune: Some(
-			crate::Validate::Incremental::Prune_Report {
-				Scanned: 10,
-
-				Kept: 6,
-
-				Pruned: 2,
-
-				Corrupt: 1,
-
-				Failed: 0,
-
-				Reclaimed_Bytes: 100,
-
-				Invalidated: 1,
+						..Default::default()
+					},
+				),
 
 				..Default::default()
 			},
 		),
+
+		Verification_Prune: Some(crate::Validate::Incremental::Prune_Report {
+			Scanned: 10,
+
+			Kept: 6,
+
+			Pruned: 2,
+
+			Corrupt: 1,
+
+			Failed: 0,
+
+			Reclaimed_Bytes: 100,
+
+			Invalidated: 1,
+
+			..Default::default()
+		}),
 
 		..Default::default()
 	});
@@ -71,43 +73,45 @@ fn Evaluate_JSON_And_JSONL_Project_Closure_Prune_Verdicts_Deterministically()
 			..Default::default()
 		}),
 
-		Selection: Some(crate::Performance::Metrics::Selection::Counts::Struct {
-			Selected_Total: 4,
+		Selection: Some(
+			crate::Performance::Metrics::Selection::Counts::Struct {
+				Selected_Total: 4,
 
-			Impact: Some(crate::Performance::Metrics::Selection::Impact::Struct {
-				Mode: String::from("selected"),
+				Impact: Some(
+					crate::Performance::Metrics::Selection::Impact::Struct {
+						Mode: String::from("selected"),
 
-				Owners: Common::Notice::ContainerCount::New(1),
+						Owners: Common::Notice::ContainerCount::New(1),
 
-				Producers: Common::Notice::ContainerCount::New(4),
+						Producers: Common::Notice::ContainerCount::New(4),
 
-				Total: Common::Notice::ContainerCount::New(5),
+						Total: Common::Notice::ContainerCount::New(5),
 
-				..Default::default()
-			}),
-
-			..Default::default()
-		}),
-
-		Verification_Prune: Some(
-			crate::Validate::Incremental::Prune_Report {
-				Scanned: 10,
-
-				Kept: 5,
-
-				Pruned: 4,
-
-				Corrupt: 1,
-
-				Failed: 0,
-
-				Reclaimed_Bytes: 50,
-
-				Invalidated: 2,
+						..Default::default()
+					},
+				),
 
 				..Default::default()
 			},
 		),
+
+		Verification_Prune: Some(crate::Validate::Incremental::Prune_Report {
+			Scanned: 10,
+
+			Kept: 5,
+
+			Pruned: 4,
+
+			Corrupt: 1,
+
+			Failed: 0,
+
+			Reclaimed_Bytes: 50,
+
+			Invalidated: 2,
+
+			..Default::default()
+		}),
 
 		..Default::default()
 	});
@@ -207,8 +211,7 @@ fn Evaluate_JSON_And_JSONL_Project_Closure_Prune_Verdicts_Deterministically()
 	assert!(Missing["evaluation"].is_null());
 
 	let Evaluated =
-		Results.iter().filter(|Each| Each.Evaluation.is_some()).count()
-			as u64;
+		Results.iter().filter(|Each| Each.Evaluation.is_some()).count() as u64;
 
 	let Comparable = Results
 		.iter()
@@ -268,10 +271,7 @@ fn Evaluate_JSON_And_JSONL_Project_Closure_Prune_Verdicts_Deterministically()
 
 		assert_eq!(Parsed[Index]["measured"], Rows_JSON[Index]["measured"]);
 
-		assert_eq!(
-			Parsed[Index]["evaluation"],
-			Rows_JSON[Index]["evaluation"]
-		);
+		assert_eq!(Parsed[Index]["evaluation"], Rows_JSON[Index]["evaluation"]);
 	}
 
 	assert!(
@@ -281,13 +281,16 @@ fn Evaluate_JSON_And_JSONL_Project_Closure_Prune_Verdicts_Deterministically()
 	);
 }
 
-use crate::Performance::Metrics::Budget::Check::Fn as Check;
-use crate::Performance::Metrics::Budget::Evaluate::Fn as Evaluate;
-use crate::Performance::Metrics::Budget::Evaluate_JSON::Fn as Evaluate_JSON;
-use crate::Performance::Metrics::Budget::Evaluate_JSONL::Fn as Evaluate_JSONL;
-use crate::Performance::Metrics::Budget::Rows::Fn as Rows;
-use crate::Performance::Metrics::Budget::Verdicts_Schema::Const as Verdicts_Schema;
-use crate::Performance::Metrics::Budget::Test::Gate::Fn as Gate;
-use crate::Performance::Metrics::Budget::Test::Row_Of::Fn as Row_Of;
-use crate::Performance::Metrics::Build::Fn as Build;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
+use crate::Performance::Metrics::{
+	Budget::{
+		Check::Fn as Check,
+		Evaluate::Fn as Evaluate,
+		Evaluate_JSON::Fn as Evaluate_JSON,
+		Evaluate_JSONL::Fn as Evaluate_JSONL,
+		Rows::Fn as Rows,
+		Test::{Gate::Fn as Gate, Row_Of::Fn as Row_Of},
+		Verdicts_Schema::Const as Verdicts_Schema,
+	},
+	Build::Fn as Build,
+	Sample::Input::Struct as Sample,
+};

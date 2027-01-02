@@ -55,12 +55,20 @@ pub(in crate::Runner) fn Fn(
 
 use serde_json::Value;
 
-use crate::Model::Step;
-use crate::Runner::Context::Struct as Context;
-use crate::Runner::Outcome::Error::Fn as Error;
-use crate::Runner::Outcome::Fail::Fn as Fail;
-use crate::Runner::Outcome::Pass::Fn as Pass;
-use crate::Runner::Outcome::Struct as Outcome;
-use crate::Runner::State::Struct as State;
-use crate::Runner::Step::Assertion::Argument::Fn as Assertions_Argument;
-use crate::Runner::Step::Assertion::Evaluate::Fn as Evaluate_Assertions;
+use crate::{
+	Model::Step,
+	Runner::{
+		Context::Struct as Context,
+		Outcome::{
+			Error::Fn as Error,
+			Fail::Fn as Fail,
+			Pass::Fn as Pass,
+			Struct as Outcome,
+		},
+		State::Struct as State,
+		Step::Assertion::{
+			Argument::Fn as Assertions_Argument,
+			Evaluate::Fn as Evaluate_Assertions,
+		},
+	},
+};

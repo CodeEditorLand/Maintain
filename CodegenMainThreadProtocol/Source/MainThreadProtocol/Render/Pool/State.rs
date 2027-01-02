@@ -2,13 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the deduplicated `Strings`, `Payloads` and `Guards` with their index maps used to emit compact positional values.
+//! - `Struct`: the deduplicated `Strings`, `Payloads` and `Guards` with their
+//!   index maps used to emit compact positional values.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Render::Pool`; the parent module owns the shared contract.
+//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Render::Pool`;
+//!   the parent module owns the shared contract.
 
-/// The deduplicated string, payload and guard pools shared by the positional rows.
+/// The deduplicated string, payload and guard pools shared by the positional
+/// rows.
 pub struct Struct {
 	pub Strings: Vec<String>,
 

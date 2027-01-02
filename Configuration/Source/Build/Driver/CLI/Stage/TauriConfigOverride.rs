@@ -133,6 +133,7 @@ fn Apply_Profile_Capability(
 		)
 		.map(|Value| Flag(Value.as_str()))
 		.unwrap_or(false))
+
 	{
 		return Ok(());
 	}

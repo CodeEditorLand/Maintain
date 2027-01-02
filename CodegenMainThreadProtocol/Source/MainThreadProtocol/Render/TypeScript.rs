@@ -2,11 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Derived:&Derived) -> String`: format the derived rows into the emitted TypeScript module: provenance, method table, shape rows, positional row arrays, shared string/payload/guard pools, decoders, parameter-shape and payload derivations, and the protocol digest.
+//! - `Fn(Derived:&Derived) -> String`: format the derived rows into the emitted
+//!   TypeScript module: provenance, method table, shape rows, positional row
+//!   arrays, shared string/payload/guard pools, decoders, parameter-shape and
+//!   payload derivations, and the protocol digest.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Render`; the parent module owns the shared contract.
+//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Render`; the
+//!   parent module owns the shared contract.
 
 /// Render the generated MainThread protocol TypeScript module.
 pub fn Fn(Derived: &Derived) -> String {
@@ -657,5 +661,15 @@ use serde_json::{Value, json};
 
 use crate::MainThreadProtocol::{
 	Derive::Output::Struct as Derived,
-	Render::{JSON::Fn as JSON, Pool::{Build::Fn as Build_Pool, Line::Fn as Pool_Line, Row::{Method::Fn as Method_Row_Positional, RawContract::Fn as Raw_Contract_Positional}}},
+	Render::{
+		JSON::Fn as JSON,
+		Pool::{
+			Build::Fn as Build_Pool,
+			Line::Fn as Pool_Line,
+			Row::{
+				Method::Fn as Method_Row_Positional,
+				RawContract::Fn as Raw_Contract_Positional,
+			},
+		},
+	},
 };

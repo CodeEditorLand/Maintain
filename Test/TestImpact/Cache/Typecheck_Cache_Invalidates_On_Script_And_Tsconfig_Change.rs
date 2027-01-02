@@ -126,8 +126,9 @@ fn Typecheck_Cache_Invalidates_On_Script_And_Tsconfig_Change() {
 }
 
 use LibraryMaintain::Test::Impact::{self, Suite};
-
 use TestSupport::{Environment, Scratch, Serial};
 
-use crate::Support::Temp::Fn as Temp;
-use crate::Support::TypeScript_Suite::Fn as TypeScript_Suite;
+use crate::Support::{
+	Temp::Fn as Temp,
+	TypeScript_Suite::Fn as TypeScript_Suite,
+};

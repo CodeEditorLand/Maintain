@@ -6,10 +6,9 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Derive::Shape`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `CodegenMainThreadProtocol::MainThreadProtocol::Derive::Shape`; the parent
+//!   module owns the shared contract.
 
 /// Strip the leading `$` from a protocol method name.
-pub fn Fn(Method: &str) -> &str {
-	Method.strip_prefix('$').unwrap_or(Method)
-}
-
+pub fn Fn(Method: &str) -> &str { Method.strip_prefix('$').unwrap_or(Method) }

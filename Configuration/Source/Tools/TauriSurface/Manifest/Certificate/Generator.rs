@@ -2,17 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Render the canonical `Land.Certificate/1` provenance for one rendered surface: Deriver key, one input row per fingerprint source file, one output row per rendered artefact and the typed surface facts in `Metadata.Surface`.
+//! - `Fn`: Render the canonical `Land.Certificate/1` provenance for one
+//!   rendered surface: Deriver key, one input row per fingerprint source file,
+//!   one output row per rendered artefact and the typed surface facts in
+//!   `Metadata.Surface`.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Render the canonical `Land.Certificate/1` provenance for one rendered
 /// surface: Deriver key, one input row per fingerprint source file, one
 /// output row per rendered artefact and the typed surface facts in
 /// `Metadata.Surface`.
-pub(in crate::Tools::TauriSurface) fn Fn() -> Hosted::Provenance::Emit::Generator {
+pub(in crate::Tools::TauriSurface) fn Fn() -> Hosted::Provenance::Emit::Generator
+{
 	Hosted::Provenance::Emit::Generator::New(
 		"Maintain Tools TauriSurface",
 

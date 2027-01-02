@@ -3,7 +3,6 @@
 /// Incremental owner digest resolves registered roots and refuses unknown.
 #[test]
 fn incremental_owner_digest_resolves_registered_roots_and_refuses_unknown() {
-
 	let Owner = [::GeneratorRegistry::Declare_Owner("Exchange")];
 
 	let Digest =
@@ -20,13 +19,9 @@ fn incremental_owner_digest_resolves_registered_roots_and_refuses_unknown() {
 	assert!(
 		Incremental::Identity(
 			&Root(),
-
 			Incremental::Stage_Gate,
-
 			"SymbolicCheck",
-
 			&Symbolic,
-
 			CACHE_CONFIG,
 		)
 		.is_err()
@@ -35,5 +30,7 @@ fn incremental_owner_digest_resolves_registered_roots_and_refuses_unknown() {
 
 use LibraryMaintain::Validate::Incremental;
 
-use crate::Support::Core::Root::Fn as Root;
-use crate::Support::Incremental::Cache_Configuration::Const as CACHE_CONFIG;
+use crate::Support::{
+	Core::Root::Fn as Root,
+	Incremental::Cache_Configuration::Const as CACHE_CONFIG,
+};

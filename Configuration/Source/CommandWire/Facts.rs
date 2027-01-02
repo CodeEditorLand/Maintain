@@ -2,13 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Inputs` lists every direct input in fingerprint order: the five
-//!   command table files `Derivation::ReactorDescriptors::Derive_All` reads for
-//!   its ReactorCommands/ReactorDomainCommands tables (Common channel table,
+//! - `Inputs` lists every direct input in fingerprint order: the five command
+//!   table files `Derivation::ReactorDescriptors::Derive_All` reads for its
+//!   ReactorCommands/ReactorDomainCommands tables (Common channel table,
 //!   priority table, Store vocabulary module tree, both descriptor row tables)
-//!   and the two
-//!   typed command enum declarations (`CommandRuntime/Command/File.rs` and
-//!   `CommandRuntime/Command/Domain.rs`).
+//!   and the two typed command enum declarations
+//!   (`CommandRuntime/Command/File.rs` and `CommandRuntime/Command/Domain.rs`).
 //! - `Read_Input` reads one file input relative to the Land root; a missing or
 //!   unreadable file is a refusal naming the path.
 //! - `Parse_Variants` parses the `pub enum Enum` declaration of one command

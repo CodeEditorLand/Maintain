@@ -13,7 +13,11 @@
 //!   the shared contract.
 
 /// Evaluate conformance invariants over captured observations.
-pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -> Outcome {
+pub(in crate::Runner) fn Fn(
+	Step: &Step,
+	Context: &Context,
+	State: &mut State,
+) -> Outcome {
 	let Invariants = match Arg(Step, Context, "invariants") {
 		Some(Text) if !Text.trim().is_empty() => {
 			match Conformance::Parse_List(&Text) {
@@ -63,9 +67,7 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 	if let Some(Output) =
 		Arg(Step, Context, "output").filter(|Value| !Value.is_empty())
 	{
-		if let Err(Error_Text) =
-			Write_Outcome(&Outcome, Path::new(&Output))
-		{
+		if let Err(Error_Text) = Write_Outcome(&Outcome, Path::new(&Output)) {
 			return Error(Error_Text);
 		}
 	}
@@ -77,13 +79,21 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use crate::Conformance;
-use crate::Model::Step;
-use crate::Runner::Context::Struct as Context;
-use crate::Runner::Outcome::Error::Fn as Error;
-use crate::Runner::Outcome::Fail::Fn as Fail;
-use crate::Runner::Outcome::Pass::Fn as Pass;
-use crate::Runner::Outcome::Struct as Outcome;
-use crate::Runner::State::Struct as State;
-use crate::Runner::Step::Assertion::Write_Outcome::Fn as Write_Outcome;
-use crate::Runner::Step::Input::Argument::Fn as Arg;
+use crate::{
+	Conformance,
+	Model::Step,
+	Runner::{
+		Context::Struct as Context,
+		Outcome::{
+			Error::Fn as Error,
+			Fail::Fn as Fail,
+			Pass::Fn as Pass,
+			Struct as Outcome,
+		},
+		State::Struct as State,
+		Step::{
+			Assertion::Write_Outcome::Fn as Write_Outcome,
+			Input::Argument::Fn as Arg,
+		},
+	},
+};

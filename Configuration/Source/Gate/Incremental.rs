@@ -8,21 +8,21 @@
 //!   `VerificationMatrix::Registry::Gate_Inputs`, `Gate::Checks` and generation
 //!   ledger metadata and runs only the selected checks:
 //!   - `Mode::Selected`: selected `Gate::Checks` rows and selected
-//!     `Registry::Derivation::Gates::Fn` rows run through `Incremental::Session`;
-//!     selected validators run through `Validate::Run_Gated` with `--Only` set
-//!     to the selected validator names and collapse into one
-//!     `ValidationHarnessCheck` outcome (unless that derivation gate itself is
-//!     selected, in which case it runs the whole registry through its own
-//!     cached validators).
+//!     `Registry::Derivation::Gates::Fn` rows run through
+//!     `Incremental::Session`; selected validators run through
+//!     `Validate::Run_Gated` with `--Only` set to the selected validator names
+//!     and collapse into one `ValidationHarnessCheck` outcome (unless that
+//!     derivation gate itself is selected, in which case it runs the whole
+//!     registry through its own cached validators).
 //!   - `Mode::Unchanged`: no check is impacted; zero outcomes are returned.
 //!   - `Mode::Full` / `Mode::Full_Fallback`: the complete check set runs
 //!     uncached so an unmapped changed file can never be hidden by a stale
 //!     pass.
 //! - `Run_All(Root, Cached)`: every `Gate::Checks` row in order followed by
-//!   every `Registry::Derivation::Gates::Fn` row in registry order; `Gate::Fn` uses
-//!   this on a stage-cache miss and the incremental fallback uses it uncached.
-//!   The outcome names and order are identical to the former monolithic
-//!   `Gate_Inner` plus `Gate::Derivation::Fn`.
+//!   every `Registry::Derivation::Gates::Fn` row in registry order; `Gate::Fn`
+//!   uses this on a stage-cache miss and the incremental fallback uses it
+//!   uncached. The outcome names and order are identical to the former
+//!   monolithic `Gate_Inner` plus `Gate::Derivation::Fn`.
 //! - `Run_Selected_Names(Root, Gate_Names, Validator_Names, Cached)`: the one
 //!   selected-check execution loop; registry order is preserved regardless of
 //!   selection order, every selected name yields one outcome (an unknown

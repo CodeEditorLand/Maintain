@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Derive the typed manifest from an already rendered [`Artifacts`] value.
+//! - `Fn`: Derive the typed manifest from an already rendered [`Artifacts`]
+//!   value.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Derive the typed manifest from an already rendered [`Artifacts`] value.
 ///
@@ -128,12 +130,22 @@ pub fn Fn(
 
 use bbtree::unsync::BBTreeSet;
 
-use crate::Tools::TauriSurface::Constant::Artifact::Certificate::Const as CERTIFICATE;
-use crate::Tools::TauriSurface::Constant::Source::DefaultMimeTable::Const as DEFAULT_MIME_TABLE;
-use crate::Tools::TauriSurface::Constant::Source::Descriptor::Const as DESCRIPTOR;
-use crate::Tools::TauriSurface::Manifest::Row::ManifestArtifact::Struct as ManifestArtifact;
-use crate::Tools::TauriSurface::Manifest::Row::SurfaceManifest::Struct as SurfaceManifest;
-use crate::Tools::TauriSurface::Mime::Parse::Fn as ParseMIMERows;
-use crate::Tools::TauriSurface::Profile::Resolve::Surfaces::Fn as DedupeProfileSurfaces;
-use crate::Tools::TauriSurface::Profile::Row::ProfileManifestRow::Struct as ProfileManifestRow;
-use crate::Tools::TauriSurface::Surface::Artifacts::Struct as Artifacts;
+use crate::Tools::TauriSurface::{
+	Constant::{
+		Artifact::Certificate::Const as CERTIFICATE,
+		Source::{
+			DefaultMimeTable::Const as DEFAULT_MIME_TABLE,
+			Descriptor::Const as DESCRIPTOR,
+		},
+	},
+	Manifest::Row::{
+		ManifestArtifact::Struct as ManifestArtifact,
+		SurfaceManifest::Struct as SurfaceManifest,
+	},
+	Mime::Parse::Fn as ParseMIMERows,
+	Profile::{
+		Resolve::Surfaces::Fn as DedupeProfileSurfaces,
+		Row::ProfileManifestRow::Struct as ProfileManifestRow,
+	},
+	Surface::Artifacts::Struct as Artifacts,
+};

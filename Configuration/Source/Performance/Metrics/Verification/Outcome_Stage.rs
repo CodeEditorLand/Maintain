@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one stage's shared verification outcome counts for cache savings projections.
+//! - `Struct`: one stage's shared verification outcome counts for cache savings
+//!   projections.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// One stage's shared verification outcome counts for cache savings
 /// projections.

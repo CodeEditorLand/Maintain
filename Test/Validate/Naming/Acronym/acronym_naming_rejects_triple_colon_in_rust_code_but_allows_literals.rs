@@ -3,16 +3,13 @@
 /// Acronym naming rejects triple colon in Rust code but allows literals.
 #[test]
 fn acronym_naming_rejects_triple_colon_in_rust_code_but_allows_literals() {
-
 	use Check::Acronym_Naming::{Baseline_Relative, Counts, Run, Scan_Text};
 
 	let mut Counts = Counts::default();
 
 	Scan_Text(
 		"Element/Example/Source/Library.rs",
-
 		"struct Row { Field:::Crate::Path }\nconst Regex:&str = r\"(?:::Fn)?\";\nconst Text:&str = \"Field:::Crate\";\n// Field:::Crate in comment\n",
-
 		&mut Counts,
 	);
 
@@ -23,7 +20,6 @@ fn acronym_naming_rejects_triple_colon_in_rust_code_but_allows_literals() {
 
 	assert_eq!(
 		Sites,
-
 		&vec![String::from("Element/Example/Source/Library.rs:1")]
 	);
 
@@ -31,22 +27,20 @@ fn acronym_naming_rejects_triple_colon_in_rust_code_but_allows_literals() {
 
 	Write_Fixture(
 		&Fixture,
-
 		"Element/Example/Source/Library.rs",
-
 		"struct Row { Field:::Crate::Path }\nconst Regex:&str = r\"(?:::Fn)?\";\nconst Text:&str = \"Field:::Crate\";\n// Field:::Crate in comment\n",
 	);
 
 	Write_Fixture(&Fixture, Baseline_Relative, r#"{"Schema":2,"Words":[]}"#);
 
 	let Options = Options::ValidateModelOptionsRow {
-		Root:Some(Fixture.clone()),
+		Root: Some(Fixture.clone()),
 		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let Outcome = Run(&Options);
 
-	let Errors:Vec<String> = Outcome
+	let Errors: Vec<String> = Outcome
 		.Results
 		.iter()
 		.filter(|Each| Each.Level == Report::Level::Error)
@@ -56,10 +50,8 @@ fn acronym_naming_rejects_triple_colon_in_rust_code_but_allows_literals() {
 	assert!(
 		Errors.iter().any(|Each| {
 			Each.contains("invalid triple-colon token")
-
 				&& Each.contains("Element/Example/Source/Library.rs:1")
 		}),
-
 		"{Errors:?}"
 	);
 
@@ -69,16 +61,14 @@ fn acronym_naming_rejects_triple_colon_in_rust_code_but_allows_literals() {
 
 	Write_Fixture(
 		&Clean,
-
 		"Element/Example/Source/Literals.rs",
-
 		"const Regex:&str = r\"(?:::Fn)?\";\nconst Text:&str = \"Field:::Crate\";\n// Field:::Crate in comment\n",
 	);
 
 	Write_Fixture(&Clean, Baseline_Relative, r#"{"Schema":2,"Words":[]}"#);
 
 	let Clean_Outcome = Run(&Options::ValidateModelOptionsRow {
-		Root:Some(Clean.clone()),
+		Root: Some(Clean.clone()),
 		..Options::ValidateModelOptionsRow::default()
 	});
 
@@ -89,11 +79,10 @@ fn acronym_naming_rejects_triple_colon_in_rust_code_but_allows_literals() {
 	let _ = std::fs::remove_dir_all(&Clean);
 }
 
-use ::ValidateModel::{
-	Options,
-	Report,
-};
+use ::ValidateModel::{Options, Report};
 use LibraryMaintain::Validate::Check;
 
-use crate::Support::Fixture::Scratch::Fn as Scratch;
-use crate::Support::Fixture::Write_Fixture::Fn as Write_Fixture;
+use crate::Support::Fixture::{
+	Scratch::Fn as Scratch,
+	Write_Fixture::Fn as Write_Fixture,
+};

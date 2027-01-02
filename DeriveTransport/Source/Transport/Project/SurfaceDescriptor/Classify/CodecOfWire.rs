@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Wire) -> &'static str`: `Contract::CrossLanguage` for gRPC native/web, `Hosted::Boundary` otherwise.
+//! - `Fn(Wire) -> &'static str`: `Contract::CrossLanguage` for gRPC native/web,
+//!   `Hosted::Boundary` otherwise.
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project::SurfaceDescriptor::Classify`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Classify`; the
+//!   parent module owns the shared contract.
 
 /// The codec identity of one transport wire.
 pub(in crate::Transport::Project::SurfaceDescriptor) fn Fn(

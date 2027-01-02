@@ -1,6 +1,7 @@
 //! # CodegenMainThreadProtocol::MainThreadProtocol::Tests::Fn::PreRenderSkip: the pre-render skip wraps only the TypeScript render; rows derive before the probe and publish after a hit or miss
 
-/// The pre-render skip wraps only the TypeScript render; rows derive before the probe and publish after a hit or miss
+/// The pre-render skip wraps only the TypeScript render; rows derive before the
+/// probe and publish after a hit or miss
 #[test]
 fn Pre_Render_Skip_Wraps_Only_The_TypeScript_Render() {
 	let Fn_Source = include_str!("../../Fn.rs");
@@ -17,10 +18,10 @@ fn Pre_Render_Skip_Wraps_Only_The_TypeScript_Render() {
 
 	assert!(Rows_Source.contains(concat!("pub fn ", "Fn(")));
 
-	assert!(Render_Source.contains(concat!(
-		"pub fn Fn(Derived: &Derived) -> ",
-		"String {"
-	)));
+	assert!(
+		Render_Source
+			.contains(concat!("pub fn Fn(Derived: &Derived) -> ", "String {"))
+	);
 
 	assert!(Fn_Source.contains(concat!(
 		"Derived_Rows(LandRoot, &Facts, ",
@@ -78,4 +79,3 @@ fn Pre_Render_Skip_Wraps_Only_The_TypeScript_Render() {
 		"real runs publish derived rows after a hit or miss"
 	);
 }
-

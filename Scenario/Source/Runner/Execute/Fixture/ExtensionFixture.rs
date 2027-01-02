@@ -13,7 +13,11 @@
 //!   the shared contract.
 
 /// Snapshot and optionally stage one extension fixture.
-pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -> Outcome {
+pub(in crate::Runner) fn Fn(
+	Step: &Step,
+	Context: &Context,
+	State: &mut State,
+) -> Outcome {
 	if Context.DryRun {
 		return Skip(String::from(
 			"dry run: extension fixture creation suppressed",
@@ -32,12 +36,11 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 		.map(PathBuf::from)
 		.unwrap_or(Default_Destination);
 
-	let Snapshot =
-		match Fixture::Extension::Snapshot(&Source, &Destination) {
-			Ok(Snapshot) => Snapshot,
+	let Snapshot = match Fixture::Extension::Snapshot(&Source, &Destination) {
+		Ok(Snapshot) => Snapshot,
 
-			Err(Text) => return Error(Text),
-		};
+		Err(Text) => return Error(Text),
+	};
 
 	State.Extension_Snapshots.push(Snapshot);
 
@@ -75,9 +78,7 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 	let Observation_Name =
 		Arg_Or(Step, Context, "observation", "extension-fixture");
 
-	State
-		.Observations
-		.insert(Observation_Name.clone(), Observation.clone());
+	State.Observations.insert(Observation_Name.clone(), Observation.clone());
 
 	let Detail = Truncate_Text(&Observation.to_string(), 600);
 
@@ -94,15 +95,18 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 
 use std::path::PathBuf;
 
-use crate::Fixture;
-use crate::Model::Step;
-use crate::Runner::Context::Struct as Context;
-use crate::Runner::Outcome::Error::Fn as Error;
-use crate::Runner::Outcome::Skip::Fn as Skip;
-use crate::Runner::Outcome::Struct as Outcome;
-use crate::Runner::State::Struct as State;
-use crate::Runner::Step::Assertion::Apply::Fn as Apply_Assertions;
-use crate::Runner::Step::Input::Argument::Fn as Arg;
-use crate::Runner::Step::Input::Argument_Or::Fn as Arg_Or;
-use crate::Runner::Step::Path::Run_Directory::Fn as Run_Directory;
-use crate::Runner::Step::Truncate_Text::Fn as Truncate_Text;
+use crate::{
+	Fixture,
+	Model::Step,
+	Runner::{
+		Context::Struct as Context,
+		Outcome::{Error::Fn as Error, Skip::Fn as Skip, Struct as Outcome},
+		State::Struct as State,
+		Step::{
+			Assertion::Apply::Fn as Apply_Assertions,
+			Input::{Argument::Fn as Arg, Argument_Or::Fn as Arg_Or},
+			Path::Run_Directory::Fn as Run_Directory,
+			Truncate_Text::Fn as Truncate_Text,
+		},
+	},
+};

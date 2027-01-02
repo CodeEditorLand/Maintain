@@ -32,7 +32,9 @@ fn Release_Test_Selection_Clears_Process_Last_Prune_Context() {
 		..Default::default()
 	};
 
-	crate::Performance::Metrics::Emit::Support::Clear_Release_Prune(&mut Release);
+	crate::Performance::Metrics::Emit::Support::Clear_Release_Prune(
+		&mut Release,
+	);
 
 	assert!(Release.Verification_Prune.is_none());
 
@@ -76,12 +78,16 @@ fn Release_Test_Selection_Clears_Process_Last_Prune_Context() {
 			..Default::default()
 		}),
 
-		Test: Some(crate::Performance::Metrics::Selection::Test::Struct::default()),
+		Test: Some(
+			crate::Performance::Metrics::Selection::Test::Struct::default(),
+		),
 
 		..Default::default()
 	};
 
-	crate::Performance::Metrics::Emit::Support::Clear_Release_Prune(&mut Selected);
+	crate::Performance::Metrics::Emit::Support::Clear_Release_Prune(
+		&mut Selected,
+	);
 
 	assert_eq!(Selected.Verification_Prune.as_ref(), Some(&Prune));
 
@@ -107,6 +113,8 @@ fn Release_Test_Selection_Clears_Process_Last_Prune_Context() {
 	assert!(Trace.Package_Prune.is_some());
 }
 
-use crate::Performance::Metrics::Build::Fn as Build;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
-use crate::Performance::Metrics::Selection::Counts::Struct as Selection;
+use crate::Performance::Metrics::{
+	Build::Fn as Build,
+	Sample::Input::Struct as Sample,
+	Selection::Counts::Struct as Selection,
+};

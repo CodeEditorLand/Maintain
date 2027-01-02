@@ -16,21 +16,20 @@ fn Sorts_JSON_Map_In_Rust_File() {
 	std::fs::create_dir_all(At.parent().expect("the fixture parent"))
 		.expect("the fixture directory is created");
 
-	let Original = "fn F() {\n\tlet X = json!({\n\t\t\"b\": 1,\n\t\t\"a\": 2\n\t});\n}\n";
+	let Original =
+		"fn F() {\n\tlet X = json!({\n\t\t\"b\": 1,\n\t\t\"a\": 2\n\t});\n}\n";
 
 	std::fs::write(&At, Original).expect("the fixture file is written");
 
 	let Target = crate::Target::Struct {
 		Path: At.clone(),
+
 		Kind: crate::Kind::FormatKindEnum::Rust,
 	};
 
 	let Expected = crate::Rule::Keys::Transform::Fn(Original, &At);
 
-	assert_ne!(
-		Expected, Original,
-		"the fixture json! keys are out of order"
-	);
+	assert_ne!(Expected, Original, "the fixture json! keys are out of order");
 
 	let Changed = crate::Rule::Keys::Rust::Fn(&Target)
 		.expect("the Rust key rule reads the file");

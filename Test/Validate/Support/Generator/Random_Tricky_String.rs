@@ -1,7 +1,7 @@
 //! # Test::Validate::Support::Generator::Random_Tricky_String: Random string assembled from tricky literal pieces.
 
 /// Random string assembled from tricky literal pieces.
-pub(crate) fn Fn(Random:&mut dyn FnMut() -> f64) -> String {
+pub(crate) fn Fn(Random: &mut dyn FnMut() -> f64) -> String {
 	let Pieces = [
 		"plain",
 		"with space",

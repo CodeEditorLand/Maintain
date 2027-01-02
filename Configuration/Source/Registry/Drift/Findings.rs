@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(Root)`: reads the `DerivedGenerationRegistry` rows from
-//!   `Target/Knowledge.redb` and runs `Findings_From::Fn`; missing or empty rows
-//!   name the build/provenance command that publishes them.
+//!   `Target/Knowledge.redb` and runs `Findings_From::Fn`; missing or empty
+//!   rows name the build/provenance command that publishes them.
 //!
 //! ## Limits
 //!
@@ -77,4 +77,5 @@ pub fn Fn(Root: &Path) -> Vec<Finding> {
 use std::path::Path;
 
 use Hosted::Derivation::Finding;
+
 use super::{Findings_From, Push};

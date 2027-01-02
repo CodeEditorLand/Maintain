@@ -64,5 +64,7 @@ pub fn Fn(
 	))
 }
 
-use crate::Performance::Metrics::Budget::Evaluate::Fn as Evaluate;
-use crate::Performance::Metrics::Budget::Result_Row::Struct as Result_Row;
+use crate::Performance::Metrics::Budget::{
+	Evaluate::Fn as Evaluate,
+	Result_Row::Struct as Result_Row,
+};

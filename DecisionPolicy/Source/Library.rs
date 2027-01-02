@@ -21,9 +21,8 @@
 //!   (`MainThreadMethodRows`, generated from the typed policy owner
 //!   `Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol/
 //!   Policy.rs` by `Element/Maintain/CodegenMainThreadProtocol/Source/
-//!   MainThreadProtocol/Fn.rs`).
-//!   Consumers of ownership read that artifact; do not add an ownership table
-//!   here.
+//!   MainThreadProtocol/Fn.rs`). Consumers of ownership read that artifact; do
+//!   not add an ownership table here.
 //! - `Derive` implements `Hosted::Derivation::Domain`
 //!   (`Maintain.DecisionPolicy`, `decision-policy/3`) and `Validate_Fn`, which
 //!   rejects empty provenance, map-key drift and summary drift.

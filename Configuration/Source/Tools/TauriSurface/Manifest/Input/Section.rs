@@ -2,18 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Canonical digest and byte length of the typed `Upstream.TauriConfig` fact rows, shared by the certificate input row and the derivation fingerprint so unrelated store writes never stale the Tauri surface certificate.
+//! - `Fn`: Canonical digest and byte length of the typed `Upstream.TauriConfig`
+//!   fact rows, shared by the certificate input row and the derivation
+//!   fingerprint so unrelated store writes never stale the Tauri surface
+//!   certificate.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Canonical digest and byte length of the typed `Upstream.TauriConfig` fact
 /// rows, shared by the certificate input row and the derivation fingerprint so
 /// unrelated store writes never stale the Tauri surface certificate.
-pub fn Fn(
-	Root: &std::path::Path,
-) -> Result<(String, u64), String> {
+pub fn Fn(Root: &std::path::Path) -> Result<(String, u64), String> {
 	let Store = Root.join(TAURI_CONFIG_FACT);
 
 	let Fact = Store::Upstream::TauriConfig::Read(&Store)

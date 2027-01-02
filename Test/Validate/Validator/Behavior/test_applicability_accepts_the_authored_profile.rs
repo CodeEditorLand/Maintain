@@ -3,7 +3,6 @@
 /// Test applicability accepts the authored profile.
 #[test]
 fn test_applicability_accepts_the_authored_profile() {
-
 	use Check::Test_Applicability::{Profile_Relative, Validate_File};
 
 	let Summary = Validate_File(&Root().join(Profile_Relative))

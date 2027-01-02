@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Process_Sample_Reads_FactScan_Shared_Snapshot_With_Override`.
+//! - `Schema index`: declares
+//!   `Process_Sample_Reads_FactScan_Shared_Snapshot_With_Override`.
 //!
 //! ## Limits
 //!

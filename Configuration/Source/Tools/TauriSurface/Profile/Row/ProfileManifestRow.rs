@@ -3,12 +3,15 @@
 //! ## Contract
 //!
 //! - `Struct`: One profile row recorded in the surface manifest.
-//! - `Fn`: validates one row body (wired through `Common::Define_Notice_Kind!`).
-//! - `Type`: the canonical `ProfileManifestRowKind` Container row; `As_Container` wraps the body.
+//! - `Fn`: validates one row body (wired through
+//!   `Common::Define_Notice_Kind!`).
+//! - `Type`: the canonical `ProfileManifestRowKind` Container row;
+//!   `As_Container` wraps the body.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// One profile row recorded in the surface manifest.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -36,9 +39,7 @@ pub struct Struct {
 }
 
 /// Validates one ProfileManifestRow row: Name is required.
-pub fn Fn(
-	Body: &Struct,
-) -> Result<(), String> {
+pub fn Fn(Body: &Struct) -> Result<(), String> {
 	if Body.Name.trim().is_empty() {
 		return Err(String::from(
 			"ConfigurationProfileManifestRow: Name is required",
@@ -67,8 +68,7 @@ Common::Define_Notice_Kind!(
 );
 
 /// Canonical Container row for one ProfileManifestRow.
-pub type Type =
-	Common::Notice::Row<ProfileManifestRowKind>;
+pub type Type = Common::Notice::Row<ProfileManifestRowKind>;
 
 impl Struct {
 	/// Wraps this ProfileManifestRow row as one canonical Container row.

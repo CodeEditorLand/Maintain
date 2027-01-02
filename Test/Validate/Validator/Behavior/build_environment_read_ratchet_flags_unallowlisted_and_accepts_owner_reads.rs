@@ -3,18 +3,14 @@
 /// Build environment read ratchet flags unallowlisted and accepts owner reads.
 #[test]
 fn build_environment_read_ratchet_flags_unallowlisted_and_accepts_owner_reads()
-
 {
-
 	use LibraryMaintain::Gate::Check::Surface::Build_Environment_Read_Check::Check;
 
 	let Fixture = Scratch("build-env-read-ratchet");
 
 	Write_Fixture(
 		&Fixture,
-
 		"Element/Sample/Source/Read.rs",
-
 		"pub fn Read() -> Option<String> {\n\tstd::env::var(\"ProductFlavor\").ok()\n}\n",
 	);
 
@@ -26,7 +22,6 @@ fn build_environment_read_ratchet_flags_unallowlisted_and_accepts_owner_reads()
 				"unallowlisted runtime read of build/profile env `ProductFlavor`",
 			) && Each.contains("Element/Sample/Source/Read.rs")
 		}),
-
 		"{Findings:?}"
 	);
 
@@ -34,9 +29,7 @@ fn build_environment_read_ratchet_flags_unallowlisted_and_accepts_owner_reads()
 
 	Write_Fixture(
 		&Routed,
-
 		"Element/Sample/Source/Read.rs",
-
 		"pub fn Read() -> Option<String> {\n\tHosted::Environment::Read::String(\"ProductFlavor\")\n}\n",
 	);
 
@@ -51,5 +44,7 @@ fn build_environment_read_ratchet_flags_unallowlisted_and_accepts_owner_reads()
 
 use LibraryMaintain::Validate::Check;
 
-use crate::Support::Fixture::Scratch::Fn as Scratch;
-use crate::Support::Fixture::Write_Fixture::Fn as Write_Fixture;
+use crate::Support::Fixture::{
+	Scratch::Fn as Scratch,
+	Write_Fixture::Fn as Write_Fixture,
+};

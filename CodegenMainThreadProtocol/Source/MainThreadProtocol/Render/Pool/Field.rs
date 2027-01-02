@@ -7,9 +7,11 @@
 //!
 //! ## Limits
 //!
-//! - Pure serialization only; the positional encoders own where the values are placed.
+//! - Pure serialization only; the positional encoders own where the values are
+//!   placed.
 //!
-//! Schema index: `Field` declares its children and owns no definition of its own.
+//! Schema index: `Field` declares its children and owns no definition of its
+//! own.
 
 pub mod JSONRow;
 

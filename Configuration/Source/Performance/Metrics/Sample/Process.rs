@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Selection::Counts::Struct, Fact_Scan) -> Sample::Input::Struct`: build a process-local sample from the stage ring, shared cache and execution counters.
+//! - `Fn(Selection::Counts::Struct, Fact_Scan) -> Sample::Input::Struct`: build
+//!   a process-local sample from the stage ring, shared cache and execution
+//!   counters.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// Build a process-local sample from the stage ring, shared cache and execution
 /// counters.
@@ -63,7 +66,10 @@ pub fn Fn(
 }
 
 use ::PerformanceDocumentation as Documentation;
-use crate::Performance::Metrics::Certificate;
-use crate::Performance::Metrics::Package;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
-use crate::Performance::Metrics::Selection::Counts::Struct as Selection;
+
+use crate::Performance::Metrics::{
+	Certificate,
+	Package,
+	Sample::Input::Struct as Sample,
+	Selection::Counts::Struct as Selection,
+};

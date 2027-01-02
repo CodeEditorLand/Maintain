@@ -67,8 +67,9 @@ fn ShardCacheOutcomesInvalidateWithTestAndOwnerChanges() {
 }
 
 use LibraryMaintain::Test::Impact::{self, Kind, Suite};
-
 use TestSupport::{Environment, Scratch, Serial};
 
-use crate::Support::Temp::Fn as Temp;
-use crate::Support::Write_Manifests::Fn as Write_Manifests;
+use crate::Support::{
+	Temp::Fn as Temp,
+	Write_Manifests::Fn as Write_Manifests,
+};

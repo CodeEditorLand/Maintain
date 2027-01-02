@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `AirServiceRPCs`: AirService RPCs parsed from the first-party proto.
-//! - `NativeHostMethodMap`: NATIVE_HOST_METHODS rows decoded from HandlerRegistry.rs.
+//! - `NativeHostMethodMap`: NATIVE_HOST_METHODS rows decoded from
+//!   HandlerRegistry.rs.
 //! - `WireOwnerMap`: WIRE_OWNERS rows decoded from HandlerRegistry.rs.
 //!
 //! ## Limits

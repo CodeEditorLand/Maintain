@@ -1,6 +1,7 @@
 //! # Test::TestImpact::Prune::Maintenance::Prune_Maintenance_Except_Retires_Regenerate_Shard_Scenario_And_Certificate_Rows: Prune maintenance except retires regenerate, shard, scenario and certificate rows.
 
-/// Prune maintenance except retires regenerate, shard, scenario and certificate rows.
+/// Prune maintenance except retires regenerate, shard, scenario and certificate
+/// rows.
 #[test]
 fn Prune_Maintenance_Except_Retires_Regenerate_Shard_Scenario_And_Certificate_Rows()
  {
@@ -170,10 +171,13 @@ fn Prune_Maintenance_Except_Retires_Regenerate_Shard_Scenario_And_Certificate_Ro
 	Incremental::Reset_Prune_State();
 }
 
-use LibraryMaintain::Test::Impact::{self, Suite};
-use LibraryMaintain::Validate::Incremental;
-
+use LibraryMaintain::{
+	Test::Impact::{self, Suite},
+	Validate::Incremental,
+};
 use TestSupport::{Environment, Scratch, Serial};
 
-use crate::Support::Temp::Fn as Temp;
-use crate::Support::TypeScript_Suite::Fn as TypeScript_Suite;
+use crate::Support::{
+	Temp::Fn as Temp,
+	TypeScript_Suite::Fn as TypeScript_Suite,
+};

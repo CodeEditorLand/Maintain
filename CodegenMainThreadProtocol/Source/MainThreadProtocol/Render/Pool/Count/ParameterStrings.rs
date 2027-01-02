@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Counts:&mut BBTreeMap<String,usize>, Row:&Value)`: count the `Name` and `Type` strings of every parameter in the row's `Parameters` array.
+//! - `Fn(Counts:&mut BBTreeMap<String,usize>, Row:&Value)`: count the `Name`
+//!   and `Type` strings of every parameter in the row's `Parameters` array.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Render::Pool::Count`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `CodegenMainThreadProtocol::MainThreadProtocol::Render::Pool::Count`; the
+//!   parent module owns the shared contract.
 
 /// Count the parameter `Name` and `Type` strings.
 pub fn Fn(Counts: &mut BBTreeMap<String, usize>, Row: &Value) {

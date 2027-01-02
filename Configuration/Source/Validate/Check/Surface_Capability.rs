@@ -4,8 +4,8 @@
 //!
 //! - Derives the canonical `Common::Notice::SurfaceDescriptor`
 //!   (`Notice<SurfaceKind>`) rows through `DeriveTransport::Transport::Fn` and
-//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Derive::Fn` and inspects
-//!   their `Body: Common::Surface::Descriptor::Struct` rows.
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Derive::Fn` and
+//!   inspects their `Body: Common::Surface::Descriptor::Struct` rows.
 //! - For every `Common::IPC::Channel::Route::Tier` prefix and its FeatureCore
 //!   capability: requires one capability `Service` row, at least one attributed
 //!   IPC wire row, and for every IPC/handler wire governed by that prefix:
@@ -20,8 +20,8 @@
 //!   Service row; no hand-maintained per-capability table exists here (the
 //!   capability/prefix source is `Common::IPC::Channel::Route::Tier` plus
 //!   `FeatureCore::Registry`/`FeatureCore::Service`).
-//! - Registered in `Validate/Check.rs` and `Registry::Validators::Fn`; covered by
-//!   VerificationMatrix row `contract.surface-capability` with the negative
+//! - Registered in `Validate/Check.rs` and `Registry::Validators::Fn`; covered
+//!   by VerificationMatrix row `contract.surface-capability` with the negative
 //!   control `NegativeControlRejectsMisattributedCapabilityRow`.
 //!
 //! ## Limits

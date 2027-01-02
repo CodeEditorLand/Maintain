@@ -6,10 +6,14 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// The permission identifier for one plugin command.
-pub(in crate::Tools::TauriSurface) fn Fn(Plugin: &str, Command: &str) -> String {
+pub(in crate::Tools::TauriSurface) fn Fn(
+	Plugin: &str,
+	Command: &str,
+) -> String {
 	let Kebab = Command.replace('_', "-");
 
 	match CORE_PLUGINS.contains(&Plugin) {

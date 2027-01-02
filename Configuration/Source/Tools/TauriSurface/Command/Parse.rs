@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Schema index: declares the children `Attribute`, `Fallback`, `Handler`, `Identifier`; holds no definition of its own.
+//! - Schema index: declares the children `Attribute`, `Fallback`, `Handler`,
+//!   `Identifier`; holds no definition of its own.
 //! - Each child owns its own contract; the nameless leaf items (`Fn`, `Struct`,
 //!   `Enum`, `Const`, `Type`) are reached by their full path.
 //!
@@ -13,6 +14,9 @@
 //! Because: `generate_handler!` parsing and its identifier/attribute helpers.
 
 pub mod Attribute;
+
 pub mod Fallback;
+
 pub mod Handler;
+
 pub mod Identifier;

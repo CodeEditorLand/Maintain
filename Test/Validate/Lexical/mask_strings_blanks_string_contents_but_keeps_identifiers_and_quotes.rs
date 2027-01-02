@@ -3,7 +3,6 @@
 /// Mask strings blanks string contents but keeps identifiers and quotes.
 #[test]
 fn mask_strings_blanks_string_contents_but_keeps_identifiers_and_quotes() {
-
 	let Source =
 		"globalThis.__LandTiers; const Message = \"globalThis.__LandTiers\";";
 

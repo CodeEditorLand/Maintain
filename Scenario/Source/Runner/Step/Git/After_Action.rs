@@ -99,19 +99,27 @@ pub(in crate::Runner) fn Fn(
 	)
 }
 
-use std::time::Duration;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
-use crate::Assertion;
-use crate::Model::Step;
-use crate::Runner::Context::Struct as Context;
-use crate::Runner::Outcome::Error::Fn as Error;
-use crate::Runner::Outcome::Struct as Outcome;
-use crate::Runner::State::Struct as State;
-use crate::Runner::Step::Assertion::Apply::Fn as Apply_Assertions;
-use crate::Runner::Step::Assertion::Argument::Fn as Assertions_Argument;
-use crate::Runner::Step::Git::Fixture::Fn as Git_Fixture;
-use crate::Runner::Step::Input::Argument::Fn as Arg;
-use crate::Runner::Step::Input::Argument_Or::Fn as Arg_Or;
-use crate::Runner::Step::Input::Milliseconds::Fn as Millis;
-use crate::Runner::Step::Truncate_Text::Fn as Truncate_Text;
+use crate::{
+	Assertion,
+	Model::Step,
+	Runner::{
+		Context::Struct as Context,
+		Outcome::{Error::Fn as Error, Struct as Outcome},
+		State::Struct as State,
+		Step::{
+			Assertion::{
+				Apply::Fn as Apply_Assertions,
+				Argument::Fn as Assertions_Argument,
+			},
+			Git::Fixture::Fn as Git_Fixture,
+			Input::{
+				Argument::Fn as Arg,
+				Argument_Or::Fn as Arg_Or,
+				Milliseconds::Fn as Millis,
+			},
+			Truncate_Text::Fn as Truncate_Text,
+		},
+	},
+};

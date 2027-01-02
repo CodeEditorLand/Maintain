@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Payload:&Value) -> String`: flatten `Object` fields (sorted by field), `ChatBuffers` argument index and other payload kinds into their canonical text.
+//! - `Fn(Payload:&Value) -> String`: flatten `Object` fields (sorted by field),
+//!   `ChatBuffers` argument index and other payload kinds into their canonical
+//!   text.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Derive::Text`; the parent module owns the shared contract.
+//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Derive::Text`;
+//!   the parent module owns the shared contract.
 
 /// Flatten one payload mapping to its canonical text.
 pub fn Fn(Payload: &Value) -> String {

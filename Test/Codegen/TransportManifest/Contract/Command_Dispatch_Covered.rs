@@ -11,10 +11,11 @@ fn Command_Dispatch_Covered() {
 
 	let Root = crate::Support::Root::Fn();
 
-	let Rows = ::DeriveTransport::Transport::Project::SurfaceDescriptor::Derive::Fn(
-		&Model, &Root,
-	)
-	.expect("surface descriptors derive");
+	let Rows =
+		::DeriveTransport::Transport::Project::SurfaceDescriptor::Derive::Fn(
+			&Model, &Root,
+		)
+		.expect("surface descriptors derive");
 
 	let Store_Path =
 		Root.join(Common::Profile::Layout::Build::StoreFile::Const);

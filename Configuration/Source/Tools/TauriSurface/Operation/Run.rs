@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Run one `TauriSurface` operation; returns the process exit code.
 ///
@@ -16,6 +17,7 @@
 /// or parsed.
 pub fn Fn(
 	Root: &std::path::Path,
+
 	Operation: Verb::Enum::Enum,
 ) -> Result<i32, String> {
 	match Operation {
@@ -23,14 +25,16 @@ pub fn Fn(
 
 		Verb::Enum::Enum::Verify => Ok(Verify(Root)),
 
-		Verb::Enum::Enum::Certificate { Out } => {
-			Certificate(Root, Out)
-		},
+		Verb::Enum::Enum::Certificate { Out } => Certificate(Root, Out),
 	}
 }
 
-use crate::Tools::TauriSurface::Operation::Certificate::Fn as Certificate;
-use crate::Tools::TauriSurface::Operation::Generate::Fn as Generate;
-use crate::Tools::TauriSurface::Operation::Verify::Fn as Verify;
-use crate::Tools::TauriSurface::Validation::Check::Fn as Check;
-use crate::Tools::TauriSurface::Verb;
+use crate::Tools::TauriSurface::{
+	Operation::{
+		Certificate::Fn as Certificate,
+		Generate::Fn as Generate,
+		Verify::Fn as Verify,
+	},
+	Validation::Check::Fn as Check,
+	Verb,
+};

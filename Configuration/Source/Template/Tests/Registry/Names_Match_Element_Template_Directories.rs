@@ -22,9 +22,7 @@ fn Names_Match_Element_Template_Directories() {
 				return None;
 			}
 
-			Directory
-				.file_name()
-				.map(|Each| Each.to_string_lossy().to_string())
+			Directory.file_name().map(|Each| Each.to_string_lossy().to_string())
 		})
 		.collect();
 

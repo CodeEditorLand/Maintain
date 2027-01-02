@@ -4,8 +4,8 @@
 //!
 //! - `Context`: `Dispatch` maps each claimed extension to its one pass,
 //!   `Generated` claims a generator stamp only inside the file head, and `Tree`
-//!   prunes the exclusion descriptor's names, suffixes and vendored forks
-//!   while pairing every remaining file with its passes by sorted path.
+//!   prunes the exclusion descriptor's names, suffixes and vendored forks while
+//!   pairing every remaining file with its passes by sorted path.
 //! - `Exclusion`: `Prune`, `Suffix` and `Vendored` are predicates over the one
 //!   descriptor, `Render` projects every descriptor entry and sorts the
 //!   settings map keys, and `Digest` names the versioned canonical source

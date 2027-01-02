@@ -2,17 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Rows, Measured, Source_Digest) -> Result<Vec<Store::Derived::Row::DerivedRowType>,
-//!   String>`: one `Container` row per descriptor row (through
-//!   `TextColumn::Fn`/`UnsignedColumn::Fn`), one `Summary` measurement row, the
-//!   universal Graph edge rows (`RowKind = "Edge"`) and one `GraphSummary` row
-//!   through `SurfaceGraph::Edges`/`SurfaceGraph::Derived_Rows`.
+//! - `Fn(Rows, Measured, Source_Digest) ->
+//!   Result<Vec<Store::Derived::Row::DerivedRowType>, String>`: one `Container`
+//!   row per descriptor row (through `TextColumn::Fn`/`UnsignedColumn::Fn`),
+//!   one `Summary` measurement row, the universal Graph edge rows (`RowKind =
+//!   "Edge"`) and one `GraphSummary` row through
+//!   `SurfaceGraph::Edges`/`SurfaceGraph::Derived_Rows`.
 //! - `MUST` project only the measured rows and `SurfaceGraph` edges; no values
 //!   are authored here.
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project::SurfaceDescriptor::Store`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Store`; the
+//!   parent module owns the shared contract.
 
 /// Project descriptor rows to `Store::Derived::Kind::SurfaceDescriptor` rows
 /// plus one `Summary` measurement row and the universal Graph edge rows
@@ -84,7 +87,10 @@ pub fn Fn(
 		Key: String::from("Summary"),
 		Values: vec![
 			UnsignedColumn::Fn("Disabled", Measured.Disabled.Value()),
-			UnsignedColumn::Fn("MissingOrStub", Measured.Missing_Or_Stub as u64),
+			UnsignedColumn::Fn(
+				"MissingOrStub",
+				Measured.Missing_Or_Stub as u64,
+			),
 			TextColumn::Fn("RowKind", "Summary"),
 			TextColumn::Fn(
 				"SupportScore",
@@ -106,6 +112,4 @@ pub fn Fn(
 
 use Common::Surface::Measurement;
 
-use super::{TextColumn, UnsignedColumn};
-
-use super::super::super::SurfaceGraph;
+use super::{super::super::SurfaceGraph, TextColumn, UnsignedColumn};

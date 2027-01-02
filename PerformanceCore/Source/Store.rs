@@ -14,8 +14,9 @@
 //!   `Hosted::Stage::Budget::Report` through the existing manager.
 //! - `Read_As<T>` / `Write_As<T>`: the same validated slot read/write for any
 //!   serde-typed payload stored in this namespace (for example the unified
-//!   `Performance::Metrics::Report::Row::Struct`); `Read`/`Write` delegate here, so every
-//!   performance payload shares one cache key, envelope and corruption rule.
+//!   `Performance::Metrics::Report::Row::Struct`); `Read`/`Write` delegate
+//!   here, so every performance payload shares one cache key, envelope and
+//!   corruption rule.
 //! - `MUST` keep structured reports in the existing cache owner instead of
 //!   creating an internal JSON file under `Target` or a new store.
 //!

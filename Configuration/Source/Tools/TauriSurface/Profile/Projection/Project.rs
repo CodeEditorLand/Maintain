@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Derive every profile projection from already-resolved surface inputs.
+//! - `Fn`: Derive every profile projection from already-resolved surface
+//!   inputs.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Derive every profile projection from already-resolved surface inputs.
 ///
@@ -66,14 +68,21 @@ pub fn Fn(
 	Ok(Projections)
 }
 
-use bbtree::unsync::BBTreeMap;
-use bbtree::unsync::BBTreeSet;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
-use crate::Tools::TauriSurface::Command::Features::Fn as CommandsForFeatures;
-use crate::Tools::TauriSurface::Command::Row::RegisteredCommand::Struct as RegisteredCommand;
-use crate::Tools::TauriSurface::Descriptor::CapabilityPolicy::Struct as CapabilityPolicy;
-use crate::Tools::TauriSurface::Profile::Identifier::Permission::Fn as ProfilePermissionIdentifier;
-use crate::Tools::TauriSurface::Profile::Render::BuildCapability::Fn as BuildProfileCapability;
-use crate::Tools::TauriSurface::Profile::Render::PermissionTOML::Fn as RenderProfilePermissionsTOML;
-use crate::Tools::TauriSurface::Profile::Row::ProfileProjection::Struct as ProfileProjection;
-use crate::Tools::TauriSurface::Surface::Render::CapabilityJSON::Fn as RenderCapabilityJSON;
+use crate::Tools::TauriSurface::{
+	Command::{
+		Features::Fn as CommandsForFeatures,
+		Row::RegisteredCommand::Struct as RegisteredCommand,
+	},
+	Descriptor::CapabilityPolicy::Struct as CapabilityPolicy,
+	Profile::{
+		Identifier::Permission::Fn as ProfilePermissionIdentifier,
+		Render::{
+			BuildCapability::Fn as BuildProfileCapability,
+			PermissionTOML::Fn as RenderProfilePermissionsTOML,
+		},
+		Row::ProfileProjection::Struct as ProfileProjection,
+	},
+	Surface::Render::CapabilityJSON::Fn as RenderCapabilityJSON,
+};

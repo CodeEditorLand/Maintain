@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Parse the static extension -> media-type table from `Hosted::MIME`.
 ///
@@ -53,5 +54,7 @@ pub fn Fn(Source: &str) -> Result<Vec<MIMERow>, String> {
 		.collect())
 }
 
-use crate::Tools::TauriSurface::Mime::Extract::Fn as ExtractMIMEExpr;
-use crate::Tools::TauriSurface::Mime::MIMERow::Struct as MIMERow;
+use crate::Tools::TauriSurface::Mime::{
+	Extract::Fn as ExtractMIMEExpr,
+	MIMERow::Struct as MIMERow,
+};

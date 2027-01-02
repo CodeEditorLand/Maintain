@@ -3,11 +3,13 @@
 //! ## Contract
 //!
 //! - `Struct`: The outcome of validating one capability permission list.
-//! - `Type`: the canonical `PermissionValidationKind` Container row; `As_Container` wraps the body.
+//! - `Type`: the canonical `PermissionValidationKind` Container row;
+//!   `As_Container` wraps the body.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// The outcome of validating one capability permission list.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -29,8 +31,7 @@ Common::Define_Notice_Kind!(
 );
 
 /// Canonical Container row for one PermissionValidation.
-pub type Type =
-	Common::Notice::Row<PermissionValidationKind>;
+pub type Type = Common::Notice::Row<PermissionValidationKind>;
 
 impl Struct {
 	/// Wraps this PermissionValidation row as one canonical Container row.

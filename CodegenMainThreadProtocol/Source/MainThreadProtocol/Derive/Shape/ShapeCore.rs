@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Shape:&str) -> String`: return the core shape name without the `MainThread` prefix, trailing digits or `Shape` suffix.
+//! - `Fn(Shape:&str) -> String`: return the core shape name without the
+//!   `MainThread` prefix, trailing digits or `Shape` suffix.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Derive::Shape`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `CodegenMainThreadProtocol::MainThreadProtocol::Derive::Shape`; the parent
+//!   module owns the shared contract.
 
 /// Strip the MainThread prefix, trailing digits and Shape suffix.
 pub fn Fn(Shape: &str) -> String {
@@ -17,4 +20,3 @@ pub fn Fn(Shape: &str) -> String {
 
 	Without_Digits.strip_suffix("Shape").unwrap_or(Without_Digits).to_string()
 }
-

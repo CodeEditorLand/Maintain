@@ -23,5 +23,4 @@ pub fn Fn(Manifest: &Path) -> PathBuf {
 		.to_path_buf()
 }
 
-use std::path::Path;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};

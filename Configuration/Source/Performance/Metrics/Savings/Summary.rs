@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Report::Row::Struct, Selection_JSON, Prefix) -> String`: one-line selection/cache savings summary for text reports, appending Impact closure counts when present.
+//! - `Fn(Report::Row::Struct, Selection_JSON, Prefix) -> String`: one-line
+//!   selection/cache savings summary for text reports, appending Impact closure
+//!   counts when present.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// One-line selection/cache savings summary for text reports; appends the
 /// Impact closure counts when the report carries them, leaving the existing
@@ -74,6 +77,7 @@ pub fn Fn(
 	)
 }
 
-use crate::Performance::Metrics::Report::Row::Struct as Report;
-use crate::Performance::Metrics::Savings::Cache::Fn as Cache_Savings;
-use crate::Performance::Metrics::Savings::Run::Fn as Run_Savings;
+use crate::Performance::Metrics::{
+	Report::Row::Struct as Report,
+	Savings::{Cache::Fn as Cache_Savings, Run::Fn as Run_Savings},
+};

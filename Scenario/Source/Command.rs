@@ -10,10 +10,9 @@
 //!   - `Scenario = Some(<built-in id | TOML path>)`: runs the scenario through
 //!     `Runner::Entry::Run::Fn`, prints the Markdown report and, when `Output`
 //!     is given, writes the `land.scenario-runner.report/1` JSON report there.
-//!     A scenario
-//!     that produced a `parity_report` artifact also writes that artifact to
-//!     the sibling `<Output stem>.parity.json` unless `parity_output` already
-//!     named its destination.
+//!     A scenario that produced a `parity_report` artifact also writes that
+//!     artifact to the sibling `<Output stem>.parity.json` unless
+//!     `parity_output` already named its destination.
 //!   - A scenario that evaluated typed assertions also writes the collected
 //!     `land.verification.outcome/1` documents to the sibling `<Output
 //!     stem>.outcomes.json`.

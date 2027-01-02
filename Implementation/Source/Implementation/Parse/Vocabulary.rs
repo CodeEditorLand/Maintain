@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn`: Read the Store vocabulary module tree rooted at `Root` (the
-//!   `Vocabulary.rs` module path or its companion `Vocabulary` directory) into a
-//!   map of module path below the root joined with `::` to its `Const` string
+//!   `Vocabulary.rs` module path or its companion `Vocabulary` directory) into
+//!   a map of module path below the root joined with `::` to its `Const` string
 //!   literal.
 //!
 //! ## Limits
@@ -20,8 +20,11 @@
 /// Returns a refusal naming the unreadable directory when the tree cannot be
 /// listed.
 pub fn Fn(Root: &Path) -> Result<BBTreeMap<String, String>, String> {
-	let Directory =
-		if Root.is_dir() { Root.to_path_buf() } else { Root.with_extension("") };
+	let Directory = if Root.is_dir() {
+		Root.to_path_buf()
+	} else {
+		Root.with_extension("")
+	};
 
 	let mut Out: BBTreeMap<String, String> = BBTreeMap::new();
 
@@ -66,7 +69,7 @@ fn Walk(
 
 		let Segments: Vec<String> = Stem
 			.components()
-			.filter_map(|Each| { Each.as_os_str().to_str().map(str::to_string) })
+			.filter_map(|Each| Each.as_os_str().to_str().map(str::to_string))
 			.collect();
 
 		if Segments.len() < 2 {

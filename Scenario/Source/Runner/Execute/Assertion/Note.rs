@@ -15,8 +15,11 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context) -> Outcome {
 	Pass(Arg_Or(Step, Context, "text", ""))
 }
 
-use crate::Model::Step;
-use crate::Runner::Context::Struct as Context;
-use crate::Runner::Outcome::Pass::Fn as Pass;
-use crate::Runner::Outcome::Struct as Outcome;
-use crate::Runner::Step::Input::Argument_Or::Fn as Arg_Or;
+use crate::{
+	Model::Step,
+	Runner::{
+		Context::Struct as Context,
+		Outcome::{Pass::Fn as Pass, Struct as Outcome},
+		Step::Input::Argument_Or::Fn as Arg_Or,
+	},
+};

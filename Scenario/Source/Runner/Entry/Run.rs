@@ -31,5 +31,7 @@ use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
 
-use crate::Runner::Entry::Run_With_Mode::Fn as Run_With_Mode;
-use crate::Runner::RunResult::Struct as Run_Result;
+use crate::Runner::{
+	Entry::Run_With_Mode::Fn as Run_With_Mode,
+	RunResult::Struct as Run_Result,
+};

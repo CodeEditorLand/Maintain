@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Name, Value) -> Store::Derived::Column::DerivedColumn`: one `Unsigned` value.
+//! - `Fn(Name, Value) -> Store::Derived::Column::DerivedColumn`: one `Unsigned`
+//!   value.
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project::SurfaceDescriptor::Store`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Store`; the
+//!   parent module owns the shared contract.
 
 /// Build one typed unsigned column for a derived row.
 pub(in crate::Transport::Project::SurfaceDescriptor) fn Fn(

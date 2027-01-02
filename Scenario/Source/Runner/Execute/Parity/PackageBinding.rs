@@ -13,7 +13,11 @@
 //!   the shared contract.
 
 /// Evaluate the package/extension/launch binding gate.
-pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -> Outcome {
+pub(in crate::Runner) fn Fn(
+	Step: &Step,
+	Context: &Context,
+	State: &mut State,
+) -> Outcome {
 	let Package_Directory = Arg(Step, Context, "package_directory")
 		.map(PathBuf::from)
 		.unwrap_or_else(|| Context.Package_Directory());
@@ -29,8 +33,7 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 		.or_else(|| State.Extension_Root.clone())
 		.unwrap_or_else(|| Context.Extension_Source());
 
-	let Package_Value =
-		ProductionParity::Inspect_Package(&Package_Directory);
+	let Package_Value = ProductionParity::Inspect_Package(&Package_Directory);
 
 	let Extension_Value =
 		ProductionParity::Read_Extension_Directory(&Extension_Root);
@@ -70,10 +73,7 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 
 		Object.insert(
 			String::from("processID"),
-			Launch_Evidence
-				.get("processID")
-				.cloned()
-				.unwrap_or(Value::Null),
+			Launch_Evidence.get("processID").cloned().unwrap_or(Value::Null),
 		);
 	}
 
@@ -113,24 +113,23 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 		None => State.Launched.as_ref().map(|Launched| Launched.PID),
 	};
 
-	let Expected_Extension_Root =
-		Arg(Step, Context, "expected_extension_root")
-			.filter(|Text| !Text.trim().is_empty())
-			.or_else(|| {
-				State.Launched.as_ref().and_then(|Launched| {
-					Launched
-						.Extension_Root
-						.as_ref()
-						.map(|Value| Value.display().to_string())
-				})
-			})
-			.or_else(|| {
-				State
+	let Expected_Extension_Root = Arg(Step, Context, "expected_extension_root")
+		.filter(|Text| !Text.trim().is_empty())
+		.or_else(|| {
+			State.Launched.as_ref().and_then(|Launched| {
+				Launched
 					.Extension_Root
 					.as_ref()
 					.map(|Value| Value.display().to_string())
 			})
-			.or_else(|| Some(Extension_Root.display().to_string()));
+		})
+		.or_else(|| {
+			State
+				.Extension_Root
+				.as_ref()
+				.map(|Value| Value.display().to_string())
+		})
+		.or_else(|| Some(Extension_Root.display().to_string()));
 
 	let Process_ID = match Arg(Step, Context, "process_id")
 		.filter(|Text| !Text.trim().is_empty())
@@ -188,9 +187,7 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 	let Observation_Name =
 		Arg_Or(Step, Context, "observation", "package-binding");
 
-	State
-		.Observations
-		.insert(Observation_Name.clone(), Observation.clone());
+	State.Observations.insert(Observation_Name.clone(), Observation.clone());
 
 	State.Package = Some(Package_With_Launch);
 
@@ -213,13 +210,17 @@ use std::path::PathBuf;
 
 use serde_json::Value;
 
-use crate::Model::Step;
-use crate::ProductionParity;
-use crate::Runner::Context::Struct as Context;
-use crate::Runner::Outcome::Error::Fn as Error;
-use crate::Runner::Outcome::Struct as Outcome;
-use crate::Runner::State::Struct as State;
-use crate::Runner::Step::Assertion::Apply::Fn as Apply_Assertions;
-use crate::Runner::Step::Input::Argument::Fn as Arg;
-use crate::Runner::Step::Input::Argument_Or::Fn as Arg_Or;
-use crate::Runner::Step::Truncate_Text::Fn as Truncate_Text;
+use crate::{
+	Model::Step,
+	ProductionParity,
+	Runner::{
+		Context::Struct as Context,
+		Outcome::{Error::Fn as Error, Struct as Outcome},
+		State::Struct as State,
+		Step::{
+			Assertion::Apply::Fn as Apply_Assertions,
+			Input::{Argument::Fn as Arg, Argument_Or::Fn as Arg_Or},
+			Truncate_Text::Fn as Truncate_Text,
+		},
+	},
+};

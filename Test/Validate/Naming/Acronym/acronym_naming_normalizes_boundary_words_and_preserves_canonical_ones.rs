@@ -3,7 +3,6 @@
 /// Acronym naming normalizes boundary words and preserves canonical ones.
 #[test]
 fn acronym_naming_normalizes_boundary_words_and_preserves_canonical_ones() {
-
 	use Check::Acronym_Naming::{Find_Improper, Normalize};
 
 	assert_eq!(Find_Improper("ParseJson"), Some(("Json", "JSON")));
@@ -34,35 +33,20 @@ fn acronym_naming_normalizes_boundary_words_and_preserves_canonical_ones() {
 
 	for Canonical in [
 		"Identity",
-
 		"JSONResponse",
-
 		"UserID",
-
 		"IDs",
-
 		"URLs",
-
 		"DTOs",
-
 		"Rest",
-
 		"Tauri",
-
 		"Vine",
-
 		"Sky",
-
 		"Wind",
-
 		"OTelExporter",
-
 		"gRPCChannel",
-
 		"VSCodeAPI",
-
 		"WebSocketClient",
-
 		"OAuthToken",
 	] {
 		assert_eq!(Find_Improper(Canonical), None, "{Canonical}");

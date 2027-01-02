@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn`: Every `Store::Foundation::Vocabulary::<Path>::Const` reference in a
-//!   source text, as the module path below the vocabulary root joined with `::`.
+//!   source text, as the module path below the vocabulary root joined with
+//!   `::`.
 //!
 //! ## Limits
 //!
@@ -26,7 +27,8 @@ pub fn Fn(Text: &str) -> BBTreeSet<String> {
 			let Start = Index;
 
 			while Index < Bytes.len()
-				&& (Bytes[Index].is_ascii_alphanumeric() || Bytes[Index] == b'_')
+				&& (Bytes[Index].is_ascii_alphanumeric()
+					|| Bytes[Index] == b'_')
 			{
 				Index += 1;
 			}

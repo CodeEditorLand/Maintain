@@ -10,8 +10,7 @@
 //! - Derived from `Codegen::Verbs::Fn`; no second operation list.
 
 /// Codegen operations in build order as `(name, operation)` pairs.
-pub fn Fn()
--> Vec<(&'static str, crate::Codegen::Engine::Verb::Enum)> {
+pub fn Fn() -> Vec<(&'static str, crate::Codegen::Engine::Verb::Enum)> {
 	let mut Rows: Vec<&'static Verb::Struct> = Verbs::Fn()
 		.iter()
 		.filter(|Each| Each.Operation_Order.is_some())
@@ -22,5 +21,4 @@ pub fn Fn()
 	Rows.into_iter().map(|Each| (Each.Name, Each.Enum)).collect()
 }
 
-use super::Verb;
-use super::Verbs;
+use super::{Verb, Verbs};

@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Value:&Value, Key:&str) -> String`: return the string field value, or the empty string when it is absent or not a string.
+//! - `Fn(Value:&Value, Key:&str) -> String`: return the string field value, or
+//!   the empty string when it is absent or not a string.
 //!
 //! ## Limits
 //!
-//! - One leaf of `CodegenMainThreadProtocol::MainThreadProtocol::Derive::Field`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `CodegenMainThreadProtocol::MainThreadProtocol::Derive::Field`; the parent
+//!   module owns the shared contract.
 
 /// Read one string field from a JSON value.
 pub fn Fn(Value: &Value, Key: &str) -> String {

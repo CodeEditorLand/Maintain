@@ -30,8 +30,8 @@
 //!   reports pass, malformed reports fail and recorded regressions fail.
 //! - `Metrics_Process_Sample_Reads_SidePass_Shared_Summary`: the Rest-owned
 //!   side-pass cache summary (hits/misses/derived/published/pruned) is read
-//!   through `Sample::Process::Fn`, projected into the report's `Side_Pass` row and
-//!   emitted as a `side-pass` JSONL line.
+//!   through `Sample::Process::Fn`, projected into the report's `Side_Pass` row
+//!   and emitted as a `side-pass` JSONL line.
 //! - `MUST` write only temporary directories, never `Target` or the repository.
 
 #![allow(
@@ -736,23 +736,24 @@ fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
 
 	let _Cache = TestSupport::Environment::Cache::Fn(&Root, true);
 
-	let Has_Prune = |Report: &Metrics::Report::Row::Struct, Kind: &str| -> bool {
-		let Jsonl = Metrics::Render::JSONL::Fn(Report);
+	let Has_Prune =
+		|Report: &Metrics::Report::Row::Struct, Kind: &str| -> bool {
+			let Jsonl = Metrics::Render::JSONL::Fn(Report);
 
-		let Text = Command::Report_Text(Report);
+			let Text = Command::Report_Text(Report);
 
-		let Kind_Field = format!("\"kind\":\"{Kind}\"");
+			let Kind_Field = format!("\"kind\":\"{Kind}\"");
 
-		let Text_Line = format!("  {Kind}: ");
+			let Text_Line = format!("  {Kind}: ");
 
-		assert_eq!(
-			Jsonl.contains(&Kind_Field),
-			Text.contains(&Text_Line),
-			"{Kind} JSONL/text parity"
-		);
+			assert_eq!(
+				Jsonl.contains(&Kind_Field),
+				Text.contains(&Text_Line),
+				"{Kind} JSONL/text parity"
+			);
 
-		Jsonl.contains(&Kind_Field)
-	};
+			Jsonl.contains(&Kind_Field)
+		};
 
 	let Stale = Incremental::Prune_Except(
 		&Root,
@@ -791,7 +792,8 @@ fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
 		Certificate_Outcomes: Some(Certificate.clone()),
 	};
 
-	Metrics::Emit::Pipeline::Fn(&Root, &Pipeline_Report).expect("emit pipeline");
+	Metrics::Emit::Pipeline::Fn(&Root, &Pipeline_Report)
+		.expect("emit pipeline");
 
 	let Stored = Metrics::Store::Report::Read(&Root)
 		.expect("read stored report")
@@ -872,7 +874,10 @@ fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
 	let Full_Plan = Metrics::Emit::Verification::Fn(
 		&Root,
 		None,
-		Some(Metrics::Selection::Test::Struct { Full: true, ..Default::default() }),
+		Some(Metrics::Selection::Test::Struct {
+			Full: true,
+			..Default::default()
+		}),
 		None,
 	)
 	.expect("emit full-plan verification");
@@ -1105,9 +1110,11 @@ fn Metrics_Report_JSONL_Store_And_Gate_Regression() {
 
 	assert!(JSONL.lines().any(|Each| Each.contains("\"kind\":\"fanout\"")));
 
-	Metrics::Store::Report::Write(&Root, &Within).expect("write metrics report");
+	Metrics::Store::Report::Write(&Root, &Within)
+		.expect("write metrics report");
 
-	Metrics::Store::Baseline::Write(&Root, &Baseline).expect("write metrics baseline");
+	Metrics::Store::Baseline::Write(&Root, &Baseline)
+		.expect("write metrics baseline");
 
 	assert!(Metrics::Store::Report::Read(&Root).unwrap().is_some());
 
@@ -1119,7 +1126,9 @@ fn Metrics_Report_JSONL_Store_And_Gate_Regression() {
 	);
 
 	assert_eq!(
-		Metrics::Store::Baseline::Read(&Root).unwrap().expect("stored baseline"),
+		Metrics::Store::Baseline::Read(&Root)
+			.unwrap()
+			.expect("stored baseline"),
 		Baseline
 	);
 
@@ -1181,8 +1190,8 @@ fn Metrics_Trace_File_Sample_And_JSON_Export_Round_Trip() {
 
 	Hosted::Stage::Write_Trace(&Trace, &Records).expect("write trace");
 
-	let Sample =
-		Metrics::Sample::Traces::From_Traces(&[Trace]).expect("sample from trace");
+	let Sample = Metrics::Sample::Traces::From_Traces(&[Trace])
+		.expect("sample from trace");
 
 	assert_eq!(Sample.Stages.len(), 1);
 
@@ -1641,7 +1650,10 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 
 	assert!(Budget_Row(Rows, "fact.index-misses")["evaluation"].is_null());
 
-	assert_eq!(Json["summary"]["rows"], Metrics::Budget::Rows::Fn().len() as u64);
+	assert_eq!(
+		Json["summary"]["rows"],
+		Metrics::Budget::Rows::Fn().len() as u64
+	);
 
 	assert_eq!(Json["summary"]["regressed"], 4);
 
@@ -1655,7 +1667,10 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 
 	let Lines = Metrics::Budget::Evaluate_JSONL::Fn(&Measured, &Baseline);
 
-	assert_eq!(Lines, Metrics::Budget::Evaluate_JSONL::Fn(&Measured, &Baseline));
+	assert_eq!(
+		Lines,
+		Metrics::Budget::Evaluate_JSONL::Fn(&Measured, &Baseline)
+	);
 
 	let Parsed: Vec<serde_json::Value> = Lines
 		.lines()
@@ -1729,7 +1744,10 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 
 	let Trace_Lines = Metrics::Budget::Evaluate_JSONL::Fn(&Trace, &Trace);
 
-	assert_eq!(Trace_Lines, Metrics::Budget::Evaluate_JSONL::Fn(&Trace, &Trace));
+	assert_eq!(
+		Trace_Lines,
+		Metrics::Budget::Evaluate_JSONL::Fn(&Trace, &Trace)
+	);
 
 	let Trace_Parsed: Vec<serde_json::Value> = Trace_Lines
 		.lines()
@@ -2473,7 +2491,10 @@ fn Metrics_Schema_Text_And_JSON_Schema_Are_Exposed_While_JSONL_Stays_Kind_SelfDe
 
 	assert_eq!(Json["Schema"], "land.performance.metrics/1");
 
-	assert_eq!(Metrics::Render::JSON::Fn(&Report), Metrics::Render::JSON::Fn(&Report));
+	assert_eq!(
+		Metrics::Render::JSON::Fn(&Report),
+		Metrics::Render::JSON::Fn(&Report)
+	);
 
 	let Round: Metrics::Report::Row::Struct =
 		serde_json::from_str(&Metrics::Render::JSON::Fn(&Report))
@@ -2496,7 +2517,8 @@ fn Metrics_Schema_Text_And_JSON_Schema_Are_Exposed_While_JSONL_Stays_Kind_SelfDe
 fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 	use LibraryMaintain::Performance::{Command, Metrics};
 
-	let mut Report = Metrics::Build::Fn(&Metrics::Sample::Input::Struct::default());
+	let mut Report =
+		Metrics::Build::Fn(&Metrics::Sample::Input::Struct::default());
 
 	Report.Stages = vec![Metrics::Stage::Row::Struct {
 		Stage: String::from("Maintain.Gate"),
@@ -2521,7 +2543,10 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 		Rebuild_Wall_Millis: 10,
 
-		Why: vec![::PerformanceDocumentation::Why_Row { Reason: String::from("cold"), Count: 1 }],
+		Why: vec![::PerformanceDocumentation::Why_Row {
+			Reason: String::from("cold"),
+			Count: 1,
+		}],
 
 		..Default::default()
 	}];
@@ -2689,7 +2714,10 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 	Report.Documentation = Some(::PerformanceDocumentation::Row {
 		Template_Card_Hits: 1,
 
-		Why: vec![::PerformanceDocumentation::Why_Row { Reason: String::from("cold"), Count: 2 }],
+		Why: vec![::PerformanceDocumentation::Why_Row {
+			Reason: String::from("cold"),
+			Count: 2,
+		}],
 
 		..Default::default()
 	});
@@ -2801,19 +2829,21 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 		Shard_Root_All: String::from("root-all"),
 
-		Certificate_Outcomes: vec![Metrics::Verification::Certificate_Outcome::Struct {
-			Name: String::from("c"),
+		Certificate_Outcomes: vec![
+			Metrics::Verification::Certificate_Outcome::Struct {
+				Name: String::from("c"),
 
-			Cache: String::from("hit"),
+				Cache: String::from("hit"),
 
-			Why: String::from("current"),
+				Why: String::from("current"),
 
-			Passed: true,
+				Passed: true,
 
-			Input_Digest: String::from("in"),
+				Input_Digest: String::from("in"),
 
-			Output_Digest: String::from("out"),
-		}],
+				Output_Digest: String::from("out"),
+			},
+		],
 
 		Certificate_Outcome_Hits: 1,
 
@@ -2857,15 +2887,17 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 			..Default::default()
 		}),
 
-		Shard_Provenance: vec![Metrics::Verification::Shard_Provenance::Struct {
-			Shard: String::from("Contract"),
+		Shard_Provenance: vec![
+			Metrics::Verification::Shard_Provenance::Struct {
+				Shard: String::from("Contract"),
 
-			Root: String::from("root-abc"),
+				Root: String::from("root-abc"),
 
-			Runs: 0,
+				Runs: 0,
 
-			..Default::default()
-		}],
+				..Default::default()
+			},
+		],
 
 		..Default::default()
 	});
@@ -3903,8 +3935,8 @@ fn Metrics_Emit_Pipeline_Bypass_Clears_Caller_Supplied_Prune_Snapshots() {
 		Certificate_Outcomes: None,
 	};
 
-	let Emitted =
-		Metrics::Emit::Pipeline::Fn(&Root, &Bypass).expect("emit bypass pipeline");
+	let Emitted = Metrics::Emit::Pipeline::Fn(&Root, &Bypass)
+		.expect("emit bypass pipeline");
 
 	assert!(Emitted.Verification_Prune.is_none());
 
@@ -3979,8 +4011,8 @@ fn Metrics_Emit_Pipeline_Bypass_Clears_Caller_Supplied_Prune_Snapshots() {
 		Certificate_Outcomes: None,
 	};
 
-	let Normal_Emitted =
-		Metrics::Emit::Pipeline::Fn(&Root, &Normal).expect("emit normal pipeline");
+	let Normal_Emitted = Metrics::Emit::Pipeline::Fn(&Root, &Normal)
+		.expect("emit normal pipeline");
 
 	assert_eq!(
 		Normal_Emitted.Verification_Prune.as_ref().map(|Each| Each.Pruned),
@@ -4094,11 +4126,13 @@ fn Metrics_Pipeline_Row_Detail_Text_Keeps_Compact_Shard_Outcome_Without_Digests(
 
 	assert!(Context[2].starts_with("  pipeline-certificate-outcomes: "));
 
-	let Jsonl = Metrics::Render::JSONL::Fn(&Metrics::Build::Fn(&Metrics::Sample::Input::Struct {
-		Pipeline: Some(Row),
+	let Jsonl = Metrics::Render::JSONL::Fn(&Metrics::Build::Fn(
+		&Metrics::Sample::Input::Struct {
+			Pipeline: Some(Row),
 
-		..Default::default()
-	}));
+			..Default::default()
+		},
+	));
 
 	assert!(Jsonl.lines().any(|Each| {
 		Each.contains("\"kind\":\"pipeline-shard-outcome\"")
@@ -4113,10 +4147,15 @@ fn Metrics_Report_Text_Covers_CacheLayout_SidePass_SelectionImpact_ActiveShard_P
  {
 	use LibraryMaintain::Performance::{Command, Metrics};
 
-	let mut Report = Metrics::Build::Fn(&Metrics::Sample::Input::Struct::default());
+	let mut Report =
+		Metrics::Build::Fn(&Metrics::Sample::Input::Struct::default());
 
-	Report.Fanout =
-		Metrics::Report::Fanout::Struct { Stages: 1, Owners: 1, Runs: 1, Failed: 0 };
+	Report.Fanout = Metrics::Report::Fanout::Struct {
+		Stages: 1,
+		Owners: 1,
+		Runs: 1,
+		Failed: 0,
+	};
 
 	Report.Cache_Layout = vec![Metrics::Cache::Layout::Struct {
 		Kind: String::from("stage-cache"),
@@ -4210,25 +4249,27 @@ fn Metrics_Report_Text_Covers_CacheLayout_SidePass_SelectionImpact_ActiveShard_P
 	});
 
 	Report.Verification = Some(Metrics::Verification::Row::Struct {
-		Shard_Provenance: vec![Metrics::Verification::Shard_Provenance::Struct {
-			Shard: String::from("Contract"),
+		Shard_Provenance: vec![
+			Metrics::Verification::Shard_Provenance::Struct {
+				Shard: String::from("Contract"),
 
-			Root: String::from("root-abc"),
+				Root: String::from("root-abc"),
 
-			Runs: 2,
+				Runs: 2,
 
-			Hits: 1,
+				Hits: 1,
 
-			Misses: 1,
+				Misses: 1,
 
-			Uncached: 0,
+				Uncached: 0,
 
-			Recomputed: 1,
+				Recomputed: 1,
 
-			Failed: 0,
+				Failed: 0,
 
-			Wall_Millis: 10,
-		}],
+				Wall_Millis: 10,
+			},
+		],
 
 		Shard_Provenance_Runs: 2,
 
@@ -4381,7 +4422,10 @@ fn Metrics_Report_Text_Covers_CacheLayout_SidePass_SelectionImpact_ActiveShard_P
 		serde_json::from_str(&Metrics::Render::JSON::Fn(&Report))
 			.expect("branch json");
 
-	assert_eq!(Metrics::Render::JSON::Fn(&Report), Metrics::Render::JSON::Fn(&Report));
+	assert_eq!(
+		Metrics::Render::JSON::Fn(&Report),
+		Metrics::Render::JSON::Fn(&Report)
+	);
 
 	let Round: Metrics::Report::Row::Struct =
 		serde_json::from_str(&Metrics::Render::JSON::Fn(&Report))

@@ -1,6 +1,7 @@
 //! # Test::TestImpact::Prune::TestCache::Test_Cache_Prune_Heals_Corrupt_Removes_Stale_Suites_And_Invalidates_Cross_Owner: Test cache prune heals corrupt entries, removes stale suites and invalidates cross-owner.
 
-/// Test cache prune heals corrupt entries, removes stale suites and invalidates cross-owner.
+/// Test cache prune heals corrupt entries, removes stale suites and invalidates
+/// cross-owner.
 #[test]
 fn Test_Cache_Prune_Heals_Corrupt_Removes_Stale_Suites_And_Invalidates_Cross_Owner()
  {
@@ -133,10 +134,10 @@ fn Test_Cache_Prune_Heals_Corrupt_Removes_Stale_Suites_And_Invalidates_Cross_Own
 	Incremental::Reset_Prune_State();
 }
 
-use LibraryMaintain::Test::Impact;
-use LibraryMaintain::Validate::Incremental;
-
+use LibraryMaintain::{Test::Impact, Validate::Incremental};
 use TestSupport::{Environment, Scratch, Serial};
 
-use crate::Support::Temp::Fn as Temp;
-use crate::Support::TypeScript_Suite::Fn as TypeScript_Suite;
+use crate::Support::{
+	Temp::Fn as Temp,
+	TypeScript_Suite::Fn as TypeScript_Suite,
+};

@@ -3,7 +3,6 @@
 /// Impact closure flows into validate savings JSON and summary.
 #[test]
 fn impact_closure_flows_into_validate_savings_json_and_summary() {
-
 	let Root = Root();
 
 	let Changed = vec![String::from(
@@ -11,7 +10,7 @@ fn impact_closure_flows_into_validate_savings_json_and_summary() {
 	)];
 
 	let Request = Select::Request {
-		Affected:Changed.clone(),
+		Affected: Changed.clone(),
 		..Select::Request::default()
 	};
 
@@ -23,11 +22,8 @@ fn impact_closure_flows_into_validate_savings_json_and_summary() {
 
 	let Savings = LibraryMaintain::Validate::Incremental::Savings_JSON(
 		&Root,
-
 		Some(&Plan),
-
 		&[],
-
 		"Maintain.Validate",
 	);
 
@@ -43,7 +39,6 @@ fn impact_closure_flows_into_validate_savings_json_and_summary() {
 
 	assert_eq!(
 		Impact["Fact_Families"],
-
 		serde_json::json!(Closure.Fact_Families.len())
 	);
 
@@ -57,41 +52,29 @@ fn impact_closure_flows_into_validate_savings_json_and_summary() {
 
 	assert_eq!(
 		Impact["Cross_Owner"],
-
 		serde_json::json!(Closure.Cross_Owner.len())
 	);
 
 	assert_eq!(
 		Impact["Cross_Shard"],
-
 		serde_json::json!(Closure.Cross_Shard.len())
 	);
 
 	let Total = Closure.Owners.len()
-
 		+ Closure.Fact_Families.len()
-
 		+ Closure.Producers.len()
-
 		+ Closure.Artifacts.len()
-
 		+ Closure.Stages.len()
-
 		+ Closure.Shards.len()
-
 		+ Closure.Cross_Owner.len()
-
 		+ Closure.Cross_Shard.len();
 
 	assert_eq!(Impact["Total"], serde_json::json!(Total));
 
 	let Again = LibraryMaintain::Validate::Incremental::Savings_JSON(
 		&Root,
-
 		Some(&Plan),
-
 		&[],
-
 		"Maintain.Validate",
 	);
 
@@ -99,11 +82,8 @@ fn impact_closure_flows_into_validate_savings_json_and_summary() {
 
 	let Text = LibraryMaintain::Validate::Incremental::Savings_Summary(
 		&Root,
-
 		Some(&Plan),
-
 		&[],
-
 		"Maintain.Validate",
 	);
 
@@ -113,25 +93,18 @@ fn impact_closure_flows_into_validate_savings_json_and_summary() {
 
 	assert_eq!(
 		Text,
-
 		LibraryMaintain::Validate::Incremental::Savings_Summary(
 			&Root,
-
 			Some(&Plan),
-
 			&[],
-
 			"Maintain.Validate"
 		)
 	);
 
 	let Full = LibraryMaintain::Validate::Incremental::Savings_JSON(
 		&Root,
-
 		None,
-
 		&[],
-
 		"Maintain.Validate",
 	);
 
@@ -141,11 +114,8 @@ fn impact_closure_flows_into_validate_savings_json_and_summary() {
 
 	let Full_Text = LibraryMaintain::Validate::Incremental::Savings_Summary(
 		&Root,
-
 		None,
-
 		&[],
-
 		"Maintain.Validate",
 	);
 
@@ -158,9 +128,6 @@ fn impact_closure_flows_into_validate_savings_json_and_summary() {
 	assert!(Selection.get("validators").is_some());
 }
 
-use LibraryMaintain::Validate::{
-	Incremental,
-	Select,
-};
+use LibraryMaintain::Validate::{Incremental, Select};
 
 use crate::Support::Core::Root::Fn as Root;

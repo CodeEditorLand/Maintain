@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Const: &str`: schema tag `Land.PerformanceBudgetVerdicts/1` of the additive
-//!   budget-verdict JSON/JSONL export.
+//! - `Const: &str`: schema tag `Land.PerformanceBudgetVerdicts/1` of the
+//!   additive budget-verdict JSON/JSONL export.
 //!
 //! ## Limits
 //!

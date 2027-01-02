@@ -1,6 +1,7 @@
 //! # Test::TestImpact::Cache::Shared_Outcome_Cache_Ledger_Spans_Validate_Gate_Test_And_Invalidates: The shared outcome cache ledger spans Validate, Gate and Test and invalidates.
 
-/// The shared outcome cache ledger spans Validate, Gate and Test and invalidates.
+/// The shared outcome cache ledger spans Validate, Gate and Test and
+/// invalidates.
 #[test]
 fn Shared_Outcome_Cache_Ledger_Spans_Validate_Gate_Test_And_Invalidates() {
 	let _Serial = Serial::Fn();
@@ -347,10 +348,13 @@ fn Shared_Outcome_Cache_Ledger_Spans_Validate_Gate_Test_And_Invalidates() {
 	);
 }
 
-use LibraryMaintain::Test::Impact::{self, Kind, Suite};
-use LibraryMaintain::Validate::Incremental;
-
+use LibraryMaintain::{
+	Test::Impact::{self, Kind, Suite},
+	Validate::Incremental,
+};
 use TestSupport::{Environment, Scratch, Serial};
 
-use crate::Support::Temp::Fn as Temp;
-use crate::Support::TypeScript_Suite::Fn as TypeScript_Suite;
+use crate::Support::{
+	Temp::Fn as Temp,
+	TypeScript_Suite::Fn as TypeScript_Suite,
+};

@@ -338,7 +338,8 @@ pub fn Fn(_LandRoot: &Path) -> Result<(), String> {
 		}
 	}
 
-	let Registry_Validators_Source = include_str!("../../Registry/Validators.rs");
+	let Registry_Validators_Source =
+		include_str!("../../Registry/Validators.rs");
 
 	for (Needle, Missing) in [
 		(

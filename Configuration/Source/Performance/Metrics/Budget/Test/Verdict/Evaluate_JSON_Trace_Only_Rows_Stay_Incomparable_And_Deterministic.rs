@@ -49,9 +49,13 @@ fn Evaluate_JSON_Trace_Only_Rows_Stay_Incomparable_And_Deterministic() {
 	assert!(Check(&Trace, &Trace).is_ok());
 }
 
-use crate::Performance::Metrics::Budget::Check::Fn as Check;
-use crate::Performance::Metrics::Budget::Evaluate_JSON::Fn as Evaluate_JSON;
-use crate::Performance::Metrics::Budget::Evaluate_JSONL::Fn as Evaluate_JSONL;
-use crate::Performance::Metrics::Budget::Rows::Fn as Rows;
-use crate::Performance::Metrics::Build::Fn as Build;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
+use crate::Performance::Metrics::{
+	Budget::{
+		Check::Fn as Check,
+		Evaluate_JSON::Fn as Evaluate_JSON,
+		Evaluate_JSONL::Fn as Evaluate_JSONL,
+		Rows::Fn as Rows,
+	},
+	Build::Fn as Build,
+	Sample::Input::Struct as Sample,
+};

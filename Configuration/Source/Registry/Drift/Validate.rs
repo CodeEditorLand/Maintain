@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn()`: checks duplicates, empty columns, policy vs outputs, certificate in
-//!   outputs, codegen verb links, operation/enum order, gate resolution and
+//! - `Fn()`: checks duplicates, empty columns, policy vs outputs, certificate
+//!   in outputs, codegen verb links, operation/enum order, gate resolution and
 //!   behavior domain id/version across `Generators()`, `Derivations()` and
 //!   `Other_Artifacts()`.
 //!
@@ -112,7 +112,8 @@ pub fn Fn() -> Vec<Finding> {
 		}
 
 		if !Row.Verb.is_empty() {
-			match Codegen::Verbs::Fn().iter().find(|Each| Each.Name == Row.Verb) {
+			match Codegen::Verbs::Fn().iter().find(|Each| Each.Name == Row.Verb)
+			{
 				None => {
 					Push::Fn(
 						&mut Findings,
@@ -621,8 +622,8 @@ pub fn Fn() -> Vec<Finding> {
 		}
 	}
 
-	// `Verb::Enum`, `Operations::Const` and `Codegen::Verbs::Fn()` all derive from
-	// the one `VerbTable` declaration, so enum spelling/order and
+	// `Verb::Enum`, `Operations::Const` and `Codegen::Verbs::Fn()` all derive
+	// from the one `VerbTable` declaration, so enum spelling/order and
 	// operation-order drift checks are tautological and pruned; the authored
 	// `Operation_Order` uniqueness and non-operation classification checks
 	// remain below.
@@ -799,7 +800,6 @@ use ::GeneratorRegistry::{
 	Other_Artifacts,
 	Section,
 };
-use crate::Registry::Codegen;
-use crate::Registry::Derivation;
-use crate::Registry::Validators;
+
+use crate::Registry::{Codegen, Derivation, Validators};
 use super::Push;

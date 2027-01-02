@@ -54,16 +54,8 @@ fn Build_Projects_Scan_Cache_Metrics_And_Savings_Projection() {
 		}),
 
 		Outcomes: vec![
-			Outcome(
-				"Maintain.Gate",
-				Hosted::Stage::Cache_Status::Hit,
-				true,
-			),
-			Outcome(
-				"Maintain.Gate",
-				Hosted::Stage::Cache_Status::Miss,
-				false,
-			),
+			Outcome("Maintain.Gate", Hosted::Stage::Cache_Status::Hit, true),
+			Outcome("Maintain.Gate", Hosted::Stage::Cache_Status::Miss, false),
 		],
 
 		..Default::default()
@@ -111,7 +103,8 @@ fn Build_Projects_Scan_Cache_Metrics_And_Savings_Projection() {
 
 	assert_eq!(Cache["reused"], 1);
 
-	let Run = crate::Performance::Metrics::Savings::Run::Fn(&Report, "Maintain.Gate");
+	let Run =
+		crate::Performance::Metrics::Savings::Run::Fn(&Report, "Maintain.Gate");
 
 	assert_eq!(Run["runs"], 2);
 
@@ -119,16 +112,26 @@ fn Build_Projects_Scan_Cache_Metrics_And_Savings_Projection() {
 
 	assert_eq!(Run["rebuild_wall_millis"], 11);
 
-	let Savings = crate::Performance::Metrics::Savings::JSON::Fn(&Report, None, "Maintain.Gate");
+	let Savings = crate::Performance::Metrics::Savings::JSON::Fn(
+		&Report,
+		None,
+		"Maintain.Gate",
+	);
 
 	assert_eq!(Savings["cache"]["total"], 2);
 
 	assert!(
-		crate::Performance::Metrics::Savings::Summary::Fn(&Report, None, "Maintain.Gate")
-			.contains("selection=full")
+		crate::Performance::Metrics::Savings::Summary::Fn(
+			&Report,
+			None,
+			"Maintain.Gate"
+		)
+		.contains("selection=full")
 	);
 }
 
-use crate::Performance::Metrics::Build::Fn as Build;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
-use crate::Performance::Metrics::Test::Record::Fn as Record;
+use crate::Performance::Metrics::{
+	Build::Fn as Build,
+	Sample::Input::Struct as Sample,
+	Test::Record::Fn as Record,
+};

@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Render a JSON value the way JavaScript's `String(value)` would for the values used in diagnostics.
+//! - `Fn`: Render a JSON value the way JavaScript's `String(value)` would for
+//!   the values used in diagnostics.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Render a JSON value the way JavaScript's `String(value)` would for the
 /// values used in diagnostics.

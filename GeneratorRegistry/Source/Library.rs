@@ -197,8 +197,8 @@ pub struct Generator {
 
 	/// Codegen verb spelling when this generator is a `Codegen` operation;
 	/// empty otherwise. This is the single authored verb/ledger link:
-	/// `Maintain::Registry::Codegen::Ledger_ID::Fn` derives the `Codegen::Verb::Struct` ledger id
-	/// from it.
+	/// `Maintain::Registry::Codegen::Ledger_ID::Fn` derives the
+	/// `Codegen::Verb::Struct` ledger id from it.
 	pub Verb: &'static str,
 
 	/// Every renderer or helper source file this generator owns.

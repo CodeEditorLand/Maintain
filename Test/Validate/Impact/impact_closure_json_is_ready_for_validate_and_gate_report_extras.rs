@@ -3,9 +3,8 @@
 /// Impact closure JSON is ready for validate and gate report extras.
 #[test]
 fn impact_closure_json_is_ready_for_validate_and_gate_report_extras() {
-
 	let Request = Select::Request {
-		Affected:vec![String::from(
+		Affected: vec![String::from(
 			"Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs",
 		)],
 		..Select::Request::default()
@@ -13,8 +12,9 @@ fn impact_closure_json_is_ready_for_validate_and_gate_report_extras() {
 
 	let Plan = Select::Build(&Root(), &Request).expect("plan");
 
-	let Closure = LibraryMaintain::Validate::Impact::Closure_From_Plan(&Root(), &Plan)
-		.expect("impact closure from plan");
+	let Closure =
+		LibraryMaintain::Validate::Impact::Closure_From_Plan(&Root(), &Plan)
+			.expect("impact closure from plan");
 
 	assert_eq!(Closure["schema"], "Land.ImpactClosure/1");
 
@@ -24,7 +24,6 @@ fn impact_closure_json_is_ready_for_validate_and_gate_report_extras() {
 
 	let Full = LibraryMaintain::Validate::Impact::Closure_JSON(
 		&Root(),
-
 		&Select::Request::default(),
 	)
 	.expect("full impact closure");

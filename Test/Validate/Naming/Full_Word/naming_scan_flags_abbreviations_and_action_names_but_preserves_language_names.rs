@@ -1,18 +1,16 @@
 //! # Test::Validate::Naming::Full_Word::naming_scan_flags_abbreviations_and_action_names_but_preserves_language_names: Naming scan flags abbreviations and action names but preserves language names.
 
-/// Naming scan flags abbreviations and action names but preserves language names.
+/// Naming scan flags abbreviations and action names but preserves language
+/// names.
 #[test]
 fn naming_scan_flags_abbreviations_and_action_names_but_preserves_language_names()
-
  {
-
 	use Check::Acronym_Naming::{Counts, Scan_Text};
 
 	let mut Counts = Counts::default();
 
 	Scan_Text(
 		"Element/Example/Source/Library.rs",
-
 		r##"
 // Out_Dir in a line comment
 const Text:&str = "Parser Out_Dir";

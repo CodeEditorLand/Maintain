@@ -59,7 +59,8 @@ pub(in crate::Runner) struct Struct {
 
 	pub(in crate::Runner) Extension_Fixtures: Vec<Fixture::Extension::Staged>,
 
-	pub(in crate::Runner) Extension_Snapshots: Vec<Fixture::Extension::Snapshot_Guard>,
+	pub(in crate::Runner) Extension_Snapshots:
+		Vec<Fixture::Extension::Snapshot_Guard>,
 
 	pub(in crate::Runner) Observations: BBTreeMap<String, Value>,
 
@@ -75,8 +76,4 @@ use std::path::PathBuf;
 use bbtree::unsync::BBTreeMap;
 use serde_json::Value;
 
-use crate::Adapter;
-use crate::Assertion;
-use crate::Fixture;
-use crate::Log;
-use crate::ProductionParity;
+use crate::{Adapter, Assertion, Fixture, Log, ProductionParity};

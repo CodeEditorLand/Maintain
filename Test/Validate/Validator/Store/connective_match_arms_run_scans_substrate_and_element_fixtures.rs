@@ -3,7 +3,6 @@
 /// Connective match arms run scans substrate and element fixtures.
 #[test]
 fn connective_match_arms_run_scans_substrate_and_element_fixtures() {
-
 	use Check::Connective_Match_Arms::Run;
 
 	let Fixture = Scratch("connective-match-arms");
@@ -27,12 +26,16 @@ fn Hand(k: &str) -> i32 {
 
 	Write_Fixture(&Fixture, "Substrate/Probe/Source/Duplicate.rs", Duplicated);
 
-	Write_Fixture(&Fixture, "Element/Probe/Source/Clean.rs", "fn Hand(k: &str) -> i32 {\n    match k {\n        \"z\" => 1,\n        _ => 0,\n    }\n}\n");
+	Write_Fixture(
+		&Fixture,
+		"Element/Probe/Source/Clean.rs",
+		"fn Hand(k: &str) -> i32 {\n    match k {\n        \"z\" => 1,\n        _ => 0,\n    }\n}\n",
+	);
 
 	Write_Fixture(&Fixture, "Substrate/Documentation/Duplicate.rs", Duplicated);
 
 	let Validate_Options = Options::ValidateModelOptionsRow {
-		Root:Some(Fixture.clone()),
+		Root: Some(Fixture.clone()),
 
 		..Options::ValidateModelOptionsRow::default()
 	};
@@ -45,9 +48,7 @@ fn Hand(k: &str) -> i32 {
 				&& Each.Check == "match-arm-duplicate"
 				&& Each.Detail.contains("Substrate/Probe/Source/Duplicate.rs")
 		}),
-
 		"{:?}",
-
 		Outcome.Results
 	);
 
@@ -57,20 +58,17 @@ fn Hand(k: &str) -> i32 {
 				&& (Each.Detail.contains("Element/Probe/Source/Clean.rs")
 					|| Each.Detail.contains("Documentation/Duplicate.rs"))
 		}),
-
 		"{:?}",
-
 		Outcome.Results
 	);
 
 	let _ = std::fs::remove_dir_all(&Fixture);
 }
 
-use ::ValidateModel::{
-	Options,
-	Report,
-};
+use ::ValidateModel::{Options, Report};
 use LibraryMaintain::Validate::Check;
 
-use crate::Support::Fixture::Scratch::Fn as Scratch;
-use crate::Support::Fixture::Write_Fixture::Fn as Write_Fixture;
+use crate::Support::Fixture::{
+	Scratch::Fn as Scratch,
+	Write_Fixture::Fn as Write_Fixture,
+};

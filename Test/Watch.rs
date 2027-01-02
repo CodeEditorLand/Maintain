@@ -1143,9 +1143,10 @@ fn FailedCachedCycleClearsStalePruneSnapshotsAndReportsNull() {
 
 	assert!(LibraryMaintain::Build::Package::Cache::Last_Prune().is_none());
 
-	let Stored = LibraryMaintain::Performance::Metrics::Store::Report::Read(&Temp)
-		.expect("read metrics")
-		.expect("stored failed metrics");
+	let Stored =
+		LibraryMaintain::Performance::Metrics::Store::Report::Read(&Temp)
+			.expect("read metrics")
+			.expect("stored failed metrics");
 
 	assert!(Stored.Verification_Prune.is_none());
 
@@ -1373,9 +1374,10 @@ fn SuccessfulChangedCyclePopulatesImpactPruneAndSnapshots() {
 		Prune
 	);
 
-	let Stored = LibraryMaintain::Performance::Metrics::Store::Report::Read(&Temp)
-		.expect("read metrics")
-		.expect("stored cycle metrics");
+	let Stored =
+		LibraryMaintain::Performance::Metrics::Store::Report::Read(&Temp)
+			.expect("read metrics")
+			.expect("stored cycle metrics");
 
 	assert_eq!(Stored.Verification_Prune.as_ref(), Some(&Prune));
 
@@ -1497,9 +1499,10 @@ fn BypassCycleRunClearsSnapshotsAndReportsNullPrune() {
 
 	assert!(LibraryMaintain::Build::Package::Cache::Last_Prune().is_none());
 
-	let Stored = LibraryMaintain::Performance::Metrics::Store::Report::Read(&Temp)
-		.expect("read metrics")
-		.expect("stored bypass metrics");
+	let Stored =
+		LibraryMaintain::Performance::Metrics::Store::Report::Read(&Temp)
+			.expect("read metrics")
+			.expect("stored bypass metrics");
 
 	assert!(Stored.Verification_Prune.is_none());
 
@@ -1699,9 +1702,10 @@ fn SuccessfulBypassCycleReportsImpactWithoutPrune() {
 			&& Each["certificate_outcomes"].is_object()
 	}));
 
-	let Stored = LibraryMaintain::Performance::Metrics::Store::Report::Read(&Temp)
-		.expect("read metrics")
-		.expect("stored bypass metrics");
+	let Stored =
+		LibraryMaintain::Performance::Metrics::Store::Report::Read(&Temp)
+			.expect("read metrics")
+			.expect("stored bypass metrics");
 
 	assert!(Stored.Verification_Prune.is_none());
 

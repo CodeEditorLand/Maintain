@@ -3,32 +3,23 @@
 /// Validate CLI accepts impact selection flags.
 #[test]
 fn validate_cli_accepts_impact_selection_flags() {
-
 	use clap::Parser;
-
-	use LibraryMaintain::CLI::{Root::CLIRootRow as CLIRoot, Verb::CLIVerbEnumType as Verb};
+	use LibraryMaintain::CLI::{
+		Root::CLIRootRow as CLIRoot,
+		Verb::CLIVerbEnumType as Verb,
+	};
 
 	let Parsed = CLIRoot::try_parse_from([
 		"Maintain",
-
 		"Validate",
-
 		"--Changed",
-
 		"--Affected",
-
 		"a.rs,b.rs",
-
 		"--Owner",
-
 		"Maintain",
-
 		"--Generator",
-
 		"Maintain.Codegen.Endpoint",
-
 		"--Plan",
-
 		"--JSON",
 	])
 	.expect("Validate selection flags parse");

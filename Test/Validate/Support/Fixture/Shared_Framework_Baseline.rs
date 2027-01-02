@@ -1,8 +1,7 @@
 //! # Test::Validate::Support::Fixture::Shared_Framework_Baseline: Build the removal-only shared-framework ratchet baseline JSON.
 
 /// Build the removal-only shared-framework ratchet baseline JSON.
-pub(crate) fn Fn(Overrides:&[(&str, usize)]) -> String {
-
+pub(crate) fn Fn(Overrides: &[(&str, usize)]) -> String {
 	use Check::Shared_Framework::Ratchet_Rules;
 
 	let mut Rules = serde_json::Map::new();

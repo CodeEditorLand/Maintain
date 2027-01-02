@@ -48,10 +48,7 @@ fn Matches_Declared_Trailing_Segments() {
 		"a path below the suffix is not pruned by it"
 	);
 
-	assert!(!crate::Exclusion::Suffix::Fn(&Parts(&[
-		"Documentation",
-		"Rust"
-	])));
+	assert!(!crate::Exclusion::Suffix::Fn(&Parts(&["Documentation", "Rust"])));
 
 	assert!(!crate::Exclusion::Suffix::Fn(&[]));
 }

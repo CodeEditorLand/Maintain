@@ -8,9 +8,11 @@
 //!
 //! ## Limits
 //!
-//! - Pure field accessors only; `Rows::Fn` owns the derivation order and validation.
+//! - Pure field accessors only; `Rows::Fn` owns the derivation order and
+//!   validation.
 //!
-//! Schema index: `Field` declares its children and owns no definition of its own.
+//! Schema index: `Field` declares its children and owns no definition of its
+//! own.
 
 pub mod Column;
 

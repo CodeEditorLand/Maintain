@@ -3,8 +3,7 @@
 /// Icon variant derivation follows of environment precedence.
 #[test]
 fn icon_variant_derivation_follows_of_environment_precedence() {
-
-	let mut Keys:Vec<String> = ::Icon::Variant::IconVariant::All
+	let mut Keys: Vec<String> = ::Icon::Variant::IconVariant::All
 		.iter()
 		.map(|Each| Each.Key().to_string())
 		.collect();
@@ -13,20 +12,13 @@ fn icon_variant_derivation_follows_of_environment_precedence() {
 
 	assert_eq!(
 		Keys,
-
 		vec![
 			"bundled",
-
 			"default",
-
 			"embedded",
-
 			"full",
-
 			"nodefirst",
-
 			"reactor",
-
 			"rustonly"
 		]
 	);
@@ -34,24 +26,23 @@ fn icon_variant_derivation_follows_of_environment_precedence() {
 	for Variant in ::Icon::Variant::IconVariant::All {
 		assert_eq!(
 			::Icon::Variant::IconVariant::From_Key(Variant.Key()),
-
 			Some(*Variant)
 		);
 	}
 
-	let Base:BBTreeMap<String, String> =
+	let Base: BBTreeMap<String, String> =
 		[("LandPreset", "Sidecar"), ("Pack", ""), ("Variant", "Mountain")]
 			.into_iter()
 			.map(|(Key, Value)| (Key.to_string(), Value.to_string()))
 			.collect();
 
-	let Derive = |Environment:&BBTreeMap<String, String>| {
+	let Derive = |Environment: &BBTreeMap<String, String>| {
 		::Icon::Variant::IconVariant::Of_Environment(Environment).Key()
 	};
 
 	assert_eq!(Derive(&Base), "rustonly");
 
-	let Mutate = |Key:&str, Value:&str| {
+	let Mutate = |Key: &str, Value: &str| {
 		let mut Environment = Base.clone();
 
 		Environment.insert(Key.to_string(), Value.to_string());
@@ -63,7 +54,6 @@ fn icon_variant_derivation_follows_of_environment_precedence() {
 
 	assert_eq!(
 		Derive(&Mutate("CargoFeatures", "ReactorBackend,RouteWindow")),
-
 		"reactor"
 	);
 

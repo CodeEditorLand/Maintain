@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Load the vendored core/plugin permission references plus Mountain's app permissions.
+//! - `Fn`: Load the vendored core/plugin permission references plus Mountain's
+//!   app permissions.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Load the vendored core/plugin permission references plus Mountain's app
 /// permissions.
@@ -99,11 +101,21 @@ pub fn Fn(Root: &std::path::Path) -> PermissionCatalog {
 	Catalog
 }
 
-use crate::Tools::TauriSurface::Constant::Source::CorePermissions::Const as CORE_PERMISSIONS;
-use crate::Tools::TauriSurface::Constant::Source::PluginPermissions::Const as PLUGIN_PERMISSIONS;
-use crate::Tools::TauriSurface::Permission::Parse::PermissionReference::Fn as ParsePermissionReference;
-use crate::Tools::TauriSurface::Permission::Parse::PermissionsTOML::Fn as ParsePermissionsTOML;
-use crate::Tools::TauriSurface::Permission::Row::ParsedPermissions::Struct as ParsedPermissions;
-use crate::Tools::TauriSurface::Permission::Row::PermissionCatalog::Struct as PermissionCatalog;
-use crate::Tools::TauriSurface::Permission::Row::PermissionReference::Struct as PermissionReference;
-use crate::Tools::TauriSurface::Permission::TOMLFiles::Fn as PermissionTOMLFiles;
+use crate::Tools::TauriSurface::{
+	Constant::Source::{
+		CorePermissions::Const as CORE_PERMISSIONS,
+		PluginPermissions::Const as PLUGIN_PERMISSIONS,
+	},
+	Permission::{
+		Parse::{
+			PermissionReference::Fn as ParsePermissionReference,
+			PermissionsTOML::Fn as ParsePermissionsTOML,
+		},
+		Row::{
+			ParsedPermissions::Struct as ParsedPermissions,
+			PermissionCatalog::Struct as PermissionCatalog,
+			PermissionReference::Struct as PermissionReference,
+		},
+		TOMLFiles::Fn as PermissionTOMLFiles,
+	},
+};

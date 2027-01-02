@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Report::Row::Struct) -> serde_json::Value`: cache reuse counts over the shared verification ledger rows of one report.
+//! - `Fn(&Report::Row::Struct) -> serde_json::Value`: cache reuse counts over
+//!   the shared verification ledger rows of one report.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// Cache reuse counts over the shared verification ledger rows of one report.
 pub fn Fn(Report: &Report) -> serde_json::Value {

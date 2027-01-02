@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: Gate/Validate selection savings and outcome-cache reuse (`Selection`, `Outcome_Runs`, `Outcome_Hits`, `Outcome_Executed`).
+//! - `Struct`: Gate/Validate selection savings and outcome-cache reuse
+//!   (`Selection`, `Outcome_Runs`, `Outcome_Hits`, `Outcome_Executed`).
 //!
 //! ## Limits
 //!
-//! - One leaf of `Performance::Metrics`; the parent module owns the shared contract.
+//! - One leaf of `Performance::Metrics`; the parent module owns the shared
+//!   contract.
 
 /// Gate/Validate selection savings and outcome-cache reuse.
 #[derive(

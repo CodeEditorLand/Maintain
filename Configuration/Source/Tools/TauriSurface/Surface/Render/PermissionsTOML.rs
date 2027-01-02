@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Render the generated app-permission TOML from the registered commands.
+//! - `Fn`: Render the generated app-permission TOML from the registered
+//!   commands.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Render the generated app-permission TOML from the registered commands.
 pub fn Fn(Commands: &[RegisteredCommand]) -> String {
@@ -68,5 +70,7 @@ pub fn Fn(Commands: &[RegisteredCommand]) -> String {
 
 use bbtree::unsync::BBTreeSet;
 
-use crate::Tools::TauriSurface::Command::Row::RegisteredCommand::Struct as RegisteredCommand;
-use crate::Tools::TauriSurface::Constant::Artifact::RegenerateCommand::Const as REGENERATE_COMMAND;
+use crate::Tools::TauriSurface::{
+	Command::Row::RegisteredCommand::Struct as RegisteredCommand,
+	Constant::Artifact::RegenerateCommand::Const as REGENERATE_COMMAND,
+};

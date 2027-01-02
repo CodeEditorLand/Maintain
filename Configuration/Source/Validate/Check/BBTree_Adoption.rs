@@ -40,9 +40,9 @@
 //!   keeps the baseline at zero.
 //! - `MUST` report every hit in sorted path and line order, not stop at the
 //!   first.
-//! - `MUST` be registered in `Registry::Validators::Fn` (name `bbtree-adoption`)
-//!   and mapped by a `VerificationMatrix` row, so `Maintain Validate` and
-//!   `Maintain Gate` both enforce it.
+//! - `MUST` be registered in `Registry::Validators::Fn` (name
+//!   `bbtree-adoption`) and mapped by a `VerificationMatrix` row, so `Maintain
+//!   Validate` and `Maintain Gate` both enforce it.
 //! - Read-only: the policy is a typed Rust table, not a generated baseline, so
 //!   no `--UpdateBaseline` path can silently ratchet new debt.
 //!

@@ -4,10 +4,10 @@
 //!
 //! - Derives the canonical `Common::Surface::Descriptor::Struct` rows through
 //!   `DeriveTransport::Transport::Fn` and
-//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Derive::Fn`, then checks
-//!   every canonical VS Code shape family has a descriptor row (fail closed):
-//!   `Store::Derived::MainThreadProtocol` shape members, transport manifest
-//!   entries and channels, generated `EffectClaims` rows,
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Derive::Fn`, then
+//!   checks every canonical VS Code shape family has a descriptor row (fail
+//!   closed): `Store::Derived::MainThreadProtocol` shape members, transport
+//!   manifest entries and channels, generated `EffectClaims` rows,
 //!   `ProviderRegistration` families, `ObjectOwnership` families, `ContextKey`
 //!   rows, `FeatureGraph` build/profile/feature/capability rows,
 //!   `VSCodeDTSSurface` declaration rows, `Store::Derived::Surface` rows,
@@ -24,8 +24,7 @@
 //!   `Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs`
 //!   and `Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts` must
 //!   equal `Render::Rust::Fn`/`Render::TypeScript::Fn` of the derived rows when
-//!   present; missing
-//!   files are an `Info` pending generation. Published
+//!   present; missing files are an `Info` pending generation. Published
 //!   `Store::Derived::Container` rows must match the derived row ids and carry
 //!   the `Summary` measurement row when present.
 //! - `MUST` be read-only; the validator never writes or regenerates.

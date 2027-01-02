@@ -2,16 +2,19 @@
 //!
 //! ## Contract
 //!
-//! - `Build::Fn` and `Count`: count the repeated strings, payloads and guards and build the pool state.
+//! - `Build::Fn` and `Count`: count the repeated strings, payloads and guards
+//!   and build the pool state.
 //! - `State::Struct`: the deduplicated pools and their index maps.
 //! - `Line::Fn`: render the pool arrays and decoder helpers.
-//! - `String`, `Row` and `Field`: encode strings, rows and fields as compact positional values.
+//! - `String`, `Row` and `Field`: encode strings, rows and fields as compact
+//!   positional values.
 //!
 //! ## Limits
 //!
 //! - Pure encoding only; `TypeScript::Fn` owns assembling the emitted module.
 //!
-//! Schema index: `Pool` declares its children and owns no definition of its own.
+//! Schema index: `Pool` declares its children and owns no definition of its
+//! own.
 
 pub mod Build;
 

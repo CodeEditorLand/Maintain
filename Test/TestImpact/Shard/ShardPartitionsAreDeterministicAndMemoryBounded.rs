@@ -124,5 +124,4 @@ fn ShardPartitionsAreDeterministicAndMemoryBounded() {
 }
 
 use LibraryMaintain::Test::Impact::{Kind, Mode, Plan, Suite};
-
 use TestSupport::Serial;

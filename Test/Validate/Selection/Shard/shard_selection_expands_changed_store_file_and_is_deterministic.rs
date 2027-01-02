@@ -3,15 +3,12 @@
 /// Shard selection expands changed store file and is deterministic.
 #[test]
 fn shard_selection_expands_changed_store_file_and_is_deterministic() {
-
 	let Request =
-		Select::Request { Changed:true, ..Select::Request::default() };
+		Select::Request { Changed: true, ..Select::Request::default() };
 
 	let Plan = Select::Build_With_Changed(
 		&Root(),
-
 		&Request,
-
 		vec![String::from(
 			"Substrate/Store/Source/Contract/Service/Service.rs",
 		)],
@@ -26,9 +23,7 @@ fn shard_selection_expands_changed_store_file_and_is_deterministic() {
 
 	assert!(
 		Names(&Plan.Validators).iter().any(|Each| Each == "service-graph"),
-
 		"{:?}",
-
 		Plan.Validators
 	);
 
@@ -38,19 +33,17 @@ fn shard_selection_expands_changed_store_file_and_is_deterministic() {
 				Reason.contains("affects knowledge shard Contract")
 			})
 		}),
-
 		"{:?}",
-
 		Plan.Shards
 	);
 
 	let Forward = Select::Request {
-		Shards:vec![String::from("Contract"), String::from("Upstream")],
+		Shards: vec![String::from("Contract"), String::from("Upstream")],
 		..Select::Request::default()
 	};
 
 	let Reverse = Select::Request {
-		Shards:vec![String::from("Upstream"), String::from("Contract")],
+		Shards: vec![String::from("Upstream"), String::from("Contract")],
 		..Select::Request::default()
 	};
 
@@ -60,9 +53,7 @@ fn shard_selection_expands_changed_store_file_and_is_deterministic() {
 
 	assert_eq!(
 		First.To_JSON(),
-
 		Second.To_JSON(),
-
 		"shard selection must be order independent"
 	);
 
@@ -70,7 +61,7 @@ fn shard_selection_expands_changed_store_file_and_is_deterministic() {
 
 	let Selected = Names(&First.Validators);
 
-	let Order:Vec<String> = LibraryMaintain::Registry::Validators::Fn()
+	let Order: Vec<String> = LibraryMaintain::Registry::Validators::Fn()
 		.iter()
 		.map(|Each| Each.Name.to_string())
 		.filter(|Each| Selected.contains(Each))
@@ -78,12 +69,10 @@ fn shard_selection_expands_changed_store_file_and_is_deterministic() {
 
 	assert_eq!(
 		Selected, Order,
-
 		"validators stay in registry order regardless of shard request order"
 	);
 }
 
 use LibraryMaintain::Validate::Select;
 
-use crate::Support::Core::Root::Fn as Root;
-use crate::Support::Selection::Names::Fn as Names;
+use crate::Support::{Core::Root::Fn as Root, Selection::Names::Fn as Names};

@@ -8,10 +8,16 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `DeriveTransport::Transport::Project::SurfaceDescriptor::LanguageFeature`; the parent module owns the shared contract.
+//! - One leaf of
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::LanguageFeature`;
+//!   the parent module owns the shared contract.
 
-/// Whether every variant word matches a method word, tolerating a missing `document` token.
-pub(in crate::Transport::Project::SurfaceDescriptor) fn Fn(Variant: &[String], Method: &[String]) -> bool {
+/// Whether every variant word matches a method word, tolerating a missing
+/// `document` token.
+pub(in crate::Transport::Project::SurfaceDescriptor) fn Fn(
+	Variant: &[String],
+	Method: &[String],
+) -> bool {
 	if Method.is_empty() {
 		return false;
 	}

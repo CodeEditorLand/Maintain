@@ -2,17 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Collapse profile projections onto deduplicated surfaces, in first-profile order; returns the surface table and the surface index of every profile.
+//! - `Fn`: Collapse profile projections onto deduplicated surfaces, in
+//!   first-profile order; returns the surface table and the surface index of
+//!   every profile.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// Collapse profile projections onto deduplicated surfaces, in first-profile
 /// order; returns the surface table and the surface index of every profile.
-pub fn Fn(
-	Profiles: &[ProfileProjection],
-) -> (Vec<ProfileSurface>, Vec<usize>) {
+pub fn Fn(Profiles: &[ProfileProjection]) -> (Vec<ProfileSurface>, Vec<usize>) {
 	let mut Surfaces: Vec<ProfileSurface> = Vec::new();
 
 	let mut Indices: Vec<usize> = Vec::with_capacity(Profiles.len());
@@ -47,5 +48,7 @@ pub fn Fn(
 	(Surfaces, Indices)
 }
 
-use crate::Tools::TauriSurface::Profile::Row::ProfileProjection::Struct as ProfileProjection;
-use crate::Tools::TauriSurface::Profile::Row::ProfileSurface::Struct as ProfileSurface;
+use crate::Tools::TauriSurface::Profile::Row::{
+	ProfileProjection::Struct as ProfileProjection,
+	ProfileSurface::Struct as ProfileSurface,
+};

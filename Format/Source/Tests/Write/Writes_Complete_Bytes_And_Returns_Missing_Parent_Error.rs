@@ -4,14 +4,13 @@
 /// returns the error unchanged when the parent directory is missing.
 #[test]
 fn Writes_Complete_Bytes_And_Returns_Missing_Parent_Error() {
-	let Root = std::env::temp_dir().join(format!(
-		"Maintain-Format-Tests-Write-{}",
-		std::process::id()
-	));
+	let Root = std::env::temp_dir()
+		.join(format!("Maintain-Format-Tests-Write-{}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&Root);
 
-	std::fs::create_dir_all(&Root).expect("the temporary fixture directory is created");
+	std::fs::create_dir_all(&Root)
+		.expect("the temporary fixture directory is created");
 
 	let At = Root.join("Note.txt");
 

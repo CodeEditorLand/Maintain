@@ -3,7 +3,6 @@
 /// Incremental bypass scope forces cache disabled misses and skips records.
 #[test]
 fn incremental_bypass_scope_forces_cache_disabled_misses_and_skips_records() {
-
 	assert!(!Incremental::Bypass_Active());
 
 	let Fixture = Scratch("bypass-scope");
@@ -12,37 +11,29 @@ fn incremental_bypass_scope_forces_cache_disabled_misses_and_skips_records() {
 
 	let Identity = Incremental::Identity(
 		&Fixture,
-
 		Incremental::Stage_Gate,
-
 		"BypassCheck",
-
 		CACHE_INPUTS,
-
 		CACHE_CONFIG,
 	)
 	.expect("identity");
 
 	assert!(Incremental::Record(
 		&Fixture,
-
 		&Identity,
-
 		Incremental::Stage_Gate,
-
 		"BypassCheck",
 	));
 
-	assert!(Incremental::Probe(
-		&Fixture,
-
-		&Identity,
-
-		Incremental::Stage_Gate,
-
-		"BypassCheck",
-	)
-	.Is_Hit());
+	assert!(
+		Incremental::Probe(
+			&Fixture,
+			&Identity,
+			Incremental::Stage_Gate,
+			"BypassCheck",
+		)
+		.Is_Hit()
+	);
 
 	{
 		let _Outer = Incremental::Bypass_Scope::Enter();
@@ -51,11 +42,8 @@ fn incremental_bypass_scope_forces_cache_disabled_misses_and_skips_records() {
 
 		let Miss = Incremental::Probe(
 			&Fixture,
-
 			&Identity,
-
 			Incremental::Stage_Gate,
-
 			"BypassCheck",
 		);
 
@@ -67,11 +55,8 @@ fn incremental_bypass_scope_forces_cache_disabled_misses_and_skips_records() {
 
 		assert!(!Incremental::Record(
 			&Fixture,
-
 			&Identity,
-
 			Incremental::Stage_Gate,
-
 			"BypassCheck",
 		));
 
@@ -86,23 +71,25 @@ fn incremental_bypass_scope_forces_cache_disabled_misses_and_skips_records() {
 
 	assert!(!Incremental::Bypass_Active());
 
-	assert!(Incremental::Probe(
-		&Fixture,
-
-		&Identity,
-
-		Incremental::Stage_Gate,
-
-		"BypassCheck",
-	)
-	.Is_Hit());
+	assert!(
+		Incremental::Probe(
+			&Fixture,
+			&Identity,
+			Incremental::Stage_Gate,
+			"BypassCheck",
+		)
+		.Is_Hit()
+	);
 
 	let _ = std::fs::remove_dir_all(&Fixture);
 }
 
 use LibraryMaintain::Validate::Incremental;
 
-use crate::Support::Fixture::Scratch::Fn as Scratch;
-use crate::Support::Fixture::Write_Fixture::Fn as Write_Fixture;
-use crate::Support::Incremental::Cache_Inputs::Const as CACHE_INPUTS;
-use crate::Support::Incremental::Cache_Configuration::Const as CACHE_CONFIG;
+use crate::Support::{
+	Fixture::{Scratch::Fn as Scratch, Write_Fixture::Fn as Write_Fixture},
+	Incremental::{
+		Cache_Configuration::Const as CACHE_CONFIG,
+		Cache_Inputs::Const as CACHE_INPUTS,
+	},
+};

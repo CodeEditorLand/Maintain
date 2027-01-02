@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: The primary capability policy every profile capability inherits windows/remote/schema from: `default` when present, otherwise the first descriptor capability in key order.
+//! - `Fn`: The primary capability policy every profile capability inherits
+//!   windows/remote/schema from: `default` when present, otherwise the first
+//!   descriptor capability in key order.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared contract.
+//! - One leaf of `Tools::TauriSurface`; the parent module owns the shared
+//!   contract.
 
 /// The primary capability policy every profile capability inherits
 /// windows/remote/schema from: `default` when present, otherwise the first
@@ -20,5 +23,7 @@ pub fn Fn(Descriptor: &Descriptor) -> CapabilityPolicy {
 		.unwrap_or_default()
 }
 
-use crate::Tools::TauriSurface::Descriptor::CapabilityPolicy::Struct as CapabilityPolicy;
-use crate::Tools::TauriSurface::Descriptor::Descriptor::Struct as Descriptor;
+use crate::Tools::TauriSurface::Descriptor::{
+	CapabilityPolicy::Struct as CapabilityPolicy,
+	Descriptor::Struct as Descriptor,
+};

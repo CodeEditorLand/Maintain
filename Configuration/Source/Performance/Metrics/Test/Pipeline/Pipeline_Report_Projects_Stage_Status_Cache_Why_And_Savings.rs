@@ -86,7 +86,9 @@ fn Pipeline_Report_Projects_Stage_Status_Cache_Why_And_Savings() {
 		],
 	};
 
-	let Row = crate::Performance::Metrics::Pipeline::Row::Struct::From_Report(&Report);
+	let Row = crate::Performance::Metrics::Pipeline::Row::Struct::From_Report(
+		&Report,
+	);
 
 	assert_eq!(Row.Selection.as_deref(), Some("regenerate"));
 
@@ -104,15 +106,9 @@ fn Pipeline_Report_Projects_Stage_Status_Cache_Why_And_Savings() {
 		Some("full")
 	);
 
-	assert_eq!(
-		Row.Impact.as_ref().map(|Each| Each.Stages.Value()),
-		Some(1)
-	);
+	assert_eq!(Row.Impact.as_ref().map(|Each| Each.Stages.Value()), Some(1));
 
-	assert_eq!(
-		Row.Impact.as_ref().map(|Each| Each.Owners.Value()),
-		Some(1)
-	);
+	assert_eq!(Row.Impact.as_ref().map(|Each| Each.Owners.Value()), Some(1));
 
 	assert_eq!(Row.Shard_Provenance.as_ref(), Some(&Shard));
 
@@ -126,7 +122,8 @@ fn Pipeline_Report_Projects_Stage_Status_Cache_Why_And_Savings() {
 		..Report.clone()
 	};
 
-	let Null_Row = crate::Performance::Metrics::Pipeline::Row::Struct::From_Report(&Null);
+	let Null_Row =
+		crate::Performance::Metrics::Pipeline::Row::Struct::From_Report(&Null);
 
 	assert!(Null_Row.Shard_Provenance.is_none());
 
@@ -183,30 +180,21 @@ fn Pipeline_Report_Projects_Stage_Status_Cache_Why_And_Savings() {
 
 	assert_eq!(Report.Cache_Savings(), Savings);
 
-	let Metrics = Build(&Sample {
-		Pipeline: Some(Row.clone()),
-
-		..Default::default()
-	});
+	let Metrics =
+		Build(&Sample { Pipeline: Some(Row.clone()), ..Default::default() });
 
 	assert_eq!(Metrics.Pipeline.as_ref(), Some(&Row));
 
 	let Lines = Render_JSONL(&Metrics);
 
+	assert!(Lines.lines().any(|Each| Each.contains("\"kind\":\"pipeline\"")));
+
 	assert!(
-		Lines.lines().any(|Each| Each.contains("\"kind\":\"pipeline\""))
+		Lines.lines().any(|Each| Each.contains("\"kind\":\"pipeline-stage\""))
 	);
 
 	assert!(
-		Lines
-			.lines()
-			.any(|Each| Each.contains("\"kind\":\"pipeline-stage\""))
-	);
-
-	assert!(
-		Lines
-			.lines()
-			.any(|Each| Each.contains("\"Stage\":\"order-check\""))
+		Lines.lines().any(|Each| Each.contains("\"Stage\":\"order-check\""))
 	);
 
 	assert!(Render_JSON(&Metrics).contains("\"Pipeline\""));
@@ -229,8 +217,9 @@ fn Pipeline_Report_Projects_Stage_Status_Cache_Why_And_Savings() {
 	}));
 }
 
-use crate::Performance::Metrics::Build::Fn as Build;
-use crate::Performance::Metrics::Render::JSON::Fn as Render_JSON;
-use crate::Performance::Metrics::Render::JSONL::Fn as Render_JSONL;
-use crate::Performance::Metrics::Sample::Input::Struct as Sample;
-use crate::Performance::Metrics::Selection::Counts::Struct as Selection;
+use crate::Performance::Metrics::{
+	Build::Fn as Build,
+	Render::{JSON::Fn as Render_JSON, JSONL::Fn as Render_JSONL},
+	Sample::Input::Struct as Sample,
+	Selection::Counts::Struct as Selection,
+};

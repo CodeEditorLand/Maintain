@@ -14,15 +14,16 @@
 //!   the shared contract.
 
 /// Launch the packaged Mountain app and record its observation.
-pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -> Outcome {
+pub(in crate::Runner) fn Fn(
+	Step: &Step,
+	Context: &Context,
+	State: &mut State,
+) -> Outcome {
 	if Context.DryRun {
-		return Skip(String::from(
-			"dry run: packaged launch suppressed",
-		));
+		return Skip(String::from("dry run: packaged launch suppressed"));
 	}
 
-	let Some(Directory) = Arg(Step, Context, "package_directory")
-	else {
+	let Some(Directory) = Arg(Step, Context, "package_directory") else {
 		return Error(String::from(
 			"packaged-launch needs an explicit package_directory (--Scenario-Argument package_directory=...)",
 		));
@@ -30,11 +31,9 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 
 	let Name = Arg_Or(Step, Context, "name", "packaged-mountain");
 
-	let Arguments =
-		Split_Arguments(&Arg_Or(Step, Context, "arguments", ""));
+	let Arguments = Split_Arguments(&Arg_Or(Step, Context, "arguments", ""));
 
-	let Workspace = if let Some(Text) = Arg(Step, Context, "workspace")
-	{
+	let Workspace = if let Some(Text) = Arg(Step, Context, "workspace") {
 		PathBuf::from(Text)
 	} else if let Some(Fixture_Name) = Arg(Step, Context, "fixture") {
 		match Git_Fixture(State, &Fixture_Name) {
@@ -86,47 +85,35 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, State: &mut State) -
 
 	let CDP_Port = Arg(Step, Context, "cdp_port")
 		.and_then(|Value| Value.parse::<u16>().ok())
-		.unwrap_or(
-			Context.Port("cdp_port", Endpoint::WebView2CDP_DefaultPort),
-		);
+		.unwrap_or(Context.Port("cdp_port", Endpoint::WebView2CDP_DefaultPort));
 
-	let REPL_Port = Arg(Step, Context, "repl_port")
-		.and_then(|Value| Value.parse::<u16>().ok())
-		.unwrap_or(Context.Port(
-			"repl_port",
-			Endpoint::MountainDebugREPLProbe_DefaultPort,
-		));
+	let REPL_Port =
+		Arg(Step, Context, "repl_port")
+			.and_then(|Value| Value.parse::<u16>().ok())
+			.unwrap_or(Context.Port(
+				"repl_port",
+				Endpoint::MountainDebugREPLProbe_DefaultPort,
+			));
 
-	let Ready_Timeout =
-		Millis(Step, Context, "ready_timeout_ms", 60000);
+	let Ready_Timeout = Millis(Step, Context, "ready_timeout_ms", 60000);
 
 	let Grace = Millis(Step, Context, "grace_ms", 500);
 
-	let Stdout_Log = match Log_Path(
-		Step,
-		Context,
-		State,
-		"stdout_log",
-		&Name,
-		"stdout.log",
-	) {
-		Ok(Path_Buf) => Path_Buf,
+	let Stdout_Log =
+		match Log_Path(Step, Context, State, "stdout_log", &Name, "stdout.log")
+		{
+			Ok(Path_Buf) => Path_Buf,
 
-		Err(Text) => return Error(Text),
-	};
+			Err(Text) => return Error(Text),
+		};
 
-	let Stderr_Log = match Log_Path(
-		Step,
-		Context,
-		State,
-		"stderr_log",
-		&Name,
-		"stderr.log",
-	) {
-		Ok(Path_Buf) => Path_Buf,
+	let Stderr_Log =
+		match Log_Path(Step, Context, State, "stderr_log", &Name, "stderr.log")
+		{
+			Ok(Path_Buf) => Path_Buf,
 
-		Err(Text) => return Error(Text),
-	};
+			Err(Text) => return Error(Text),
+		};
 
 	let Request = Adapter::Packaged::Request {
 		Name: Name.clone(),
@@ -208,20 +195,28 @@ use std::path::PathBuf;
 
 use Common::Generated::Endpoint;
 
-use crate::Adapter;
-use crate::Fixture;
-use crate::Model::Step;
-use crate::Runner::Context::Struct as Context;
-use crate::Runner::Outcome::Error::Fn as Error;
-use crate::Runner::Outcome::Skip::Fn as Skip;
-use crate::Runner::Outcome::Struct as Outcome;
-use crate::Runner::State::Struct as State;
-use crate::Runner::Step::Assertion::Apply::Fn as Apply_Assertions;
-use crate::Runner::Step::Git::Fixture::Fn as Git_Fixture;
-use crate::Runner::Step::Input::Argument::Fn as Arg;
-use crate::Runner::Step::Input::Argument_Or::Fn as Arg_Or;
-use crate::Runner::Step::Input::Milliseconds::Fn as Millis;
-use crate::Runner::Step::Input::Split_Arguments::Fn as Split_Arguments;
-use crate::Runner::Step::Path::Log_Path::Fn as Log_Path;
-use crate::Runner::Step::Path::Run_Directory::Fn as Run_Directory;
-use crate::Runner::Step::Truncate_Text::Fn as Truncate_Text;
+use crate::{
+	Adapter,
+	Fixture,
+	Model::Step,
+	Runner::{
+		Context::Struct as Context,
+		Outcome::{Error::Fn as Error, Skip::Fn as Skip, Struct as Outcome},
+		State::Struct as State,
+		Step::{
+			Assertion::Apply::Fn as Apply_Assertions,
+			Git::Fixture::Fn as Git_Fixture,
+			Input::{
+				Argument::Fn as Arg,
+				Argument_Or::Fn as Arg_Or,
+				Milliseconds::Fn as Millis,
+				Split_Arguments::Fn as Split_Arguments,
+			},
+			Path::{
+				Log_Path::Fn as Log_Path,
+				Run_Directory::Fn as Run_Directory,
+			},
+			Truncate_Text::Fn as Truncate_Text,
+		},
+	},
+};

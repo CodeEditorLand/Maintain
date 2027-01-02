@@ -10,7 +10,12 @@
 //!   shared contract.
 
 /// Reads a millisecond timeout argument or a default.
-pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, Key: &str, Default: u64) -> Duration {
+pub(in crate::Runner) fn Fn(
+	Step: &Step,
+	Context: &Context,
+	Key: &str,
+	Default: u64,
+) -> Duration {
 	Duration::from_millis(
 		Arg(Step, Context, Key)
 			.and_then(|Value| Value.parse::<u64>().ok())
@@ -20,6 +25,7 @@ pub(in crate::Runner) fn Fn(Step: &Step, Context: &Context, Key: &str, Default: 
 
 use std::time::Duration;
 
-use crate::Model::Step;
-use crate::Runner::Context::Struct as Context;
-use crate::Runner::Step::Input::Argument::Fn as Arg;
+use crate::{
+	Model::Step,
+	Runner::{Context::Struct as Context, Step::Input::Argument::Fn as Arg},
+};

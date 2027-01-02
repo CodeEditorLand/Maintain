@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Rust`: render the typed Rust projection from the descriptor rows and append
-//!   the universal Graph edges.
-//! - `TypeScript`: render the typed TypeScript projection from the same rows and
+//! - `Rust`: render the typed Rust projection from the descriptor rows and
 //!   append the universal Graph edges.
+//! - `TypeScript`: render the typed TypeScript projection from the same rows
+//!   and append the universal Graph edges.
 //! - `ColumnNames`: the stable typed projection column order.
 //! - `Field`: one typed projection field of a descriptor row.
 //! - `ColumnIdentifier`: the packed-column identifier of one column name.

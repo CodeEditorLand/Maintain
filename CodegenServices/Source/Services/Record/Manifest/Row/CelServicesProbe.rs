@@ -2286,7 +2286,9 @@ pub fn Fn() -> Row {
 	}
 }
 
-use crate::Services::Record::BagKey::RecordBagKey as BagKey;
-use crate::Services::Record::FactRef::RecordFactRef as FactRef;
-use crate::Services::Record::Member::RecordMember as Member;
-use crate::Services::Record::Row::RecordRowRow as Row;
+use crate::Services::Record::{
+	BagKey::RecordBagKey as BagKey,
+	FactRef::RecordFactRef as FactRef,
+	Member::RecordMember as Member,
+	Row::RecordRowRow as Row,
+};
